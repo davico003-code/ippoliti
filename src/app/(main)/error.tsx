@@ -1,8 +1,9 @@
 'use client'
 
-import { startTransition, useEffect } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
+import { trackEvent } from '@/lib/analytics'
 
 // Cuando algo falla, la página se hace cargo (no "Ocurrió un error
 // inesperado") y da tres salidas: reintentar, una persona por WhatsApp (en el
@@ -25,6 +26,24 @@ const boton = {
   cursor: 'pointer',
 } as const
 
+// La primera vez que una página falla, se vuelve a pedir entera sin mostrar el
+// cartel. Cubre el caso más común: la pestaña quedó abierta mientras se
+// publicaba una versión nueva de la web y lo que tiene cargado ya no coincide.
+// Una sola vez por página y por minuto: si vuelve a fallar, ahí sí el cartel.
+const CLAVE_RECARGA = 'si.error.recarga'
+const ESPERA_MS = 60_000
+
+function puedeRecargarSola(): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    const previo = JSON.parse(sessionStorage.getItem(CLAVE_RECARGA) ?? 'null') as { ruta: string; t: number } | null
+    if (previo && previo.ruta === window.location.pathname && Date.now() - previo.t < ESPERA_MS) return false
+    return true
+  } catch {
+    return false
+  }
+}
+
 export default function Error({
   error,
   reset,
@@ -34,13 +53,36 @@ export default function Error({
 }) {
   const router = useRouter()
   const pathname = usePathname()
+  const [recargando, setRecargando] = useState(puedeRecargarSola)
+  const avisado = useRef(false)
 
   useEffect(() => {
+    // Para saber qué falló y dónde la próxima vez (antes no quedaba registro).
+    if (!avisado.current) {
+      avisado.current = true
+      trackEvent('error_pagina', {
+        motivo: (error.message || 'sin mensaje').slice(0, 90),
+        recarga_sola: recargando,
+      })
+    }
+    let espera: ReturnType<typeof setTimeout> | undefined
+    if (recargando) {
+      try {
+        sessionStorage.setItem(CLAVE_RECARGA, JSON.stringify({ ruta: window.location.pathname, t: Date.now() }))
+        // Un instante para que el aviso alcance a salir antes de recargar.
+        espera = setTimeout(() => window.location.reload(), 300)
+      } catch {
+        // No se pudo anotar el intento: sin eso no se recarga (podría quedar en
+        // un ciclo), se muestra el cartel.
+        setRecargando(false)
+      }
+    }
     // Log detallado en dev para no quedar ciegos ante crashes data-dependent.
     console.error('[error-boundary] message:', error.message)
     console.error('[error-boundary] digest:', error.digest)
     console.error('[error-boundary] stack:', error.stack)
-  }, [error])
+    return () => clearTimeout(espera)
+  }, [error, recargando])
 
   // Armado en el render (no después de un await): el link ya está listo al tocar.
   const whatsapp = `https://wa.me/5493413340916?text=${encodeURIComponent(
@@ -55,6 +97,9 @@ export default function Error({
       reset()
     })
   }
+
+  // Mientras se vuelve a pedir la página no se muestra el cartel.
+  if (recargando) return <div style={{ minHeight: '60vh' }} aria-busy="true" />
 
   return (
     <div
