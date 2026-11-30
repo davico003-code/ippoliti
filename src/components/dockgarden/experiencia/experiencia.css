@@ -100,7 +100,7 @@
 .dgx .leyenda .norte svg{width:22px;height:22px;flex:none}
 .dgx .leyenda .norte circle{fill:none;stroke:var(--tinta-2);stroke-width:1.2}
 .dgx .leyenda .norte path{fill:var(--verde)}
-.dgx .leyenda .norte .sur{fill:none;stroke:var(--tinta-2);stroke-width:1}
+.dgx .leyenda .norte path.sur{fill:none;stroke:var(--tinta-2);stroke-width:1}
 .dgx .planta .u.on{animation:none;fill:rgba(15,74,45,.62)!important;stroke:var(--verde-2);stroke-width:12}
 .dgx .planta text{font-family:var(--f-num);font-weight:600;font-size:64px;fill:var(--tinta);pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:14px}
 .dgx .planta text.on{fill:#fff;stroke:none}
