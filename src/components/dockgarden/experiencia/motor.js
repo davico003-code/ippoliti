@@ -92,10 +92,10 @@ function elegir(t,n,desdeMaqueta){
 function mostrarCartel(t,x,m){$('cFoto').hidden=!/^Planta baja/.test(t);$('zonaPlanta').hidden=true;$('cartel').hidden=false;$('cTit').textContent=t;$('cTxt').textContent=x;$('cWa').href=wa(m);ponerWa(m)}
 
 function dibujarPlanta(n){
-  var gp=$('plU');gp.innerHTML='';var ch=$('chips');ch.innerHTML='';
+  var gp=$('plU');gp.innerHTML='';var enVenta=0;var ch=$('chips');ch.innerHTML='';
   U.filter(function(u){return u.p===n}).forEach(function(u){
     var e=document.createElementNS(NS,'polygon');e.setAttribute('points',u.pol.map(function(q){return q.join(',')}).join(' '));
-    e.setAttribute('class','u '+(u.e==='d'?'disp':'vend'));e.dataset.id=u.id;e.addEventListener('click',function(){verUnidad(u,true)});gp.appendChild(e);
+    e.setAttribute('class','u '+(u.e==='d'?'disp':'vend'));e.dataset.id=u.id;if(u.e==='d')e.style.setProperty('--i',enVenta++);e.addEventListener('click',function(){verUnidad(u,true)});gp.appendChild(e);
     var t=document.createElementNS(NS,'text');t.setAttribute('x',u.et[0]);t.setAttribute('y',u.et[1]);t.setAttribute('text-anchor','middle');t.dataset.id=u.id;t.textContent=u.c;gp.appendChild(t);
     var b=document.createElement('button');b.type='button';b.dataset.id=u.id;b.setAttribute('aria-pressed','false');
     b.innerHTML='Unidad '+u.c+'<small>'+(u.e==='d'?TIP[u.t].replace('Dúplex de 3 dormitorios','Dúplex'):(u.e==='r'?'Reservada':'Vendida'))+'</small>';
