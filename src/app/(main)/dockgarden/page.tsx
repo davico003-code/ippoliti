@@ -3,7 +3,8 @@ import Link from 'next/link'
 import { MessageCircle, Phone, FileText, CheckCircle2 } from 'lucide-react'
 import { getDockGarden } from '@/lib/brickfy'
 import DockGardenUnits, { DockGardenMedia } from '@/components/dockgarden/DockGardenUnits'
-import { OficinaVentas, SeccionCercanias } from '@/components/dockgarden/Confianza'
+import { SeccionCercanias } from '@/components/dockgarden/Confianza'
+import { UNIDADES_PLANO } from '@/lib/dockgarden'
 import MotorDockGarden from '@/components/dockgarden/experiencia/MotorDockGarden'
 import { DGX_ABAJO, DGX_EXPLORAR, DGX_PORTADA } from '@/components/dockgarden/experiencia/markup'
 import '@/components/dockgarden/experiencia/experiencia.css'
@@ -43,6 +44,12 @@ export const metadata: Metadata = {
     images: [{ url: 'https://siinmobiliaria.com/og-dockgarden.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Dock Garden — Aldea Fisherton' }],
   },
 }
+
+// El cierre ("Vení a conocerlo") va último: se separa del resto de la experiencia
+// para poder poner "qué hay cerca" antes.
+const CORTE = DGX_ABAJO.indexOf('<section class="cierre"')
+const ABAJO_ANTES = CORTE > 0 ? DGX_ABAJO.slice(0, CORTE) : DGX_ABAJO
+const ABAJO_CIERRE = CORTE > 0 ? DGX_ABAJO.slice(CORTE) : ''
 
 export default async function DockGardenPage() {
   const data = await getDockGarden()
@@ -88,6 +95,9 @@ export default async function DockGardenPage() {
   const vivo = Object.fromEntries(
     units.map(u => [u.id.replace(/^DOCK_GARDEN-/, ''), { p: u.price, pref: !!u.preferencial, e: u.status === 'available' ? 'd' : u.status === 'reserved' ? 'r' : 'v' }]),
   )
+
+  // Unidades que la maqueta todavía no conoce (hoy, ninguna).
+  const otras = units.filter(u => !UNIDADES_PLANO[u.id])
 
   const stats = [
     { label: 'Unidades disponibles', value: String(available.length) },
@@ -141,34 +151,35 @@ export default async function DockGardenPage() {
       <div className="dgx" dangerouslySetInnerHTML={{ __html: DGX_EXPLORAR }} />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        {/* Unidades */}
-        <div className="mb-6 flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <h2 className="text-2xl font-bold text-gray-900" style={{ fontFamily: 'Raleway, sans-serif' }}>Unidades y precios</h2>
-            {/* Texto en Raleway (la base del sitio); Poppins queda solo para números. */}
-            <p className="mt-1 text-sm text-gray-400">
-              Listado oficial del desarrollador, actualizado automáticamente
-            </p>
+        {/* Las unidades de la maqueta ya muestran ahí su precio, plano y ficha: acá
+            no se repiten (David, 29-nov). Solo aparece una lista si el
+            desarrollador suma alguna unidad que la maqueta todavía no tiene. */}
+        {otras.length > 0 && (
+          <div className="mb-14">
+            <h2 className="mb-6 text-2xl font-bold text-gray-900" style={{ fontFamily: 'Raleway, sans-serif' }}>Otras unidades</h2>
+            <DockGardenUnits units={otras} />
           </div>
-          {project.brochureUrl && (
-            <a href={project.brochureUrl} target="_blank" rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-[13px] font-bold text-gray-700 transition-colors hover:bg-gray-50">
-              <FileText className="h-4 w-4" /> Brochure PDF
-            </a>
-          )}
-        </div>
+        )}
 
-        <DockGardenUnits units={units} />
-
-        {/* Masterplan + videos */}
-        <div className="mt-14">
-          <DockGardenMedia blueprints={project.blueprintImageUrls || []} videos={videos} />
-        </div>
+        {/* Videos del proyecto (los planos ya están en la maqueta) */}
+        {videos.length > 0 && (
+          <div className="mb-14">
+            <DockGardenMedia blueprints={[]} videos={videos} />
+          </div>
+        )}
 
         {/* Amenities */}
         {project.amenities?.length > 0 && (
-          <div className="mt-14 rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
-            <h3 className="mb-4 text-lg font-bold text-gray-900" style={{ fontFamily: 'Raleway, sans-serif' }}>Amenities y servicios</h3>
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+              <h3 className="text-lg font-bold text-gray-900" style={{ fontFamily: 'Raleway, sans-serif' }}>Amenities y servicios</h3>
+              {project.brochureUrl && (
+                <a href={project.brochureUrl} target="_blank" rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-4 py-2.5 text-[13px] font-bold text-gray-700 transition-colors hover:bg-gray-50">
+                  <FileText className="h-4 w-4" /> Brochure PDF
+                </a>
+              )}
+            </div>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {project.amenities.map(a => (
                 <div key={a} className="flex items-center gap-2 text-sm capitalize text-gray-700">
@@ -181,15 +192,12 @@ export default async function DockGardenPage() {
         )}
       </div>
 
-      {/* Después de la lista: el resto de la experiencia (cómo se vive cada
-          tipología, terminaciones, la obra, quién lo hace) y qué hay cerca. */}
-      <div className="dgx" dangerouslySetInnerHTML={{ __html: DGX_ABAJO }} />
+      {/* El resto de la experiencia (cómo se vive cada tipología, terminaciones,
+          la obra, quién lo hace), qué hay cerca y, al final, el cierre con la
+          oficina de ventas (una sola vez). */}
+      <div className="dgx" dangerouslySetInnerHTML={{ __html: ABAJO_ANTES }} />
       <SeccionCercanias contenedor={CONTENEDOR} />
-      <div className="bg-white pb-12">
-        <div className={CONTENEDOR}>
-          <OficinaVentas className="max-w-md" />
-        </div>
-      </div>
+      <div className="dgx" dangerouslySetInnerHTML={{ __html: ABAJO_CIERRE }} />
 
       {/* Footer compacto — el contacto vive en el FAB de WhatsApp. */}
       <footer className="border-t border-gray-100 bg-white px-4 py-8 text-center">
