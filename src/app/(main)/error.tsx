@@ -1,6 +1,6 @@
 'use client'
 
-import { startTransition, useEffect, useState } from 'react'
+import { startTransition, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { usePathname, useRouter } from 'next/navigation'
 import { trackEvent } from '@/lib/analytics'
@@ -54,17 +54,23 @@ export default function Error({
   const router = useRouter()
   const pathname = usePathname()
   const [recargando, setRecargando] = useState(puedeRecargarSola)
+  const avisado = useRef(false)
 
   useEffect(() => {
     // Para saber qué falló y dónde la próxima vez (antes no quedaba registro).
-    trackEvent('error_pagina', {
-      motivo: (error.message || 'sin mensaje').slice(0, 90),
-      recarga_sola: recargando,
-    })
+    if (!avisado.current) {
+      avisado.current = true
+      trackEvent('error_pagina', {
+        motivo: (error.message || 'sin mensaje').slice(0, 90),
+        recarga_sola: recargando,
+      })
+    }
+    let espera: ReturnType<typeof setTimeout> | undefined
     if (recargando) {
       try {
         sessionStorage.setItem(CLAVE_RECARGA, JSON.stringify({ ruta: window.location.pathname, t: Date.now() }))
-        window.location.reload()
+        // Un instante para que el aviso alcance a salir antes de recargar.
+        espera = setTimeout(() => window.location.reload(), 300)
       } catch {
         // No se pudo anotar el intento: sin eso no se recarga (podría quedar en
         // un ciclo), se muestra el cartel.
@@ -75,6 +81,7 @@ export default function Error({
     console.error('[error-boundary] message:', error.message)
     console.error('[error-boundary] digest:', error.digest)
     console.error('[error-boundary] stack:', error.stack)
+    return () => clearTimeout(espera)
   }, [error, recargando])
 
   // Armado en el render (no después de un await): el link ya está listo al tocar.
