@@ -88,12 +88,16 @@
 .dgx .planta text{font-size:90px}}
 .dgx .planta svg{display:block;width:100%;height:auto}
 .dgx .planta .u{cursor:pointer;transition:fill .25s}
-.dgx .planta .u.disp{fill:rgba(23,97,60,.22);stroke:var(--verde);stroke-width:8}
-.dgx .planta .u.vend{fill:rgba(120,130,126,.22);stroke:#8d9792;stroke-width:6}
-@media (hover:hover){.dgx .planta .u.disp:hover{fill:rgba(23,97,60,.4)}}
+/* 1-dic-2026: el plano de VERS queda de fondo, apagado; las unidades van como fichas llenas (como en Galinda) para que no se mezclen con el dibujo */
+.dgx .planta image{opacity:.3}
+.dgx .planta .u.disp{fill:#dcebe2;stroke:var(--verde);stroke-width:8}
+.dgx .planta .u.vend{fill:#eceeed;stroke:#aab3ae;stroke-width:6}
+@media (hover:hover){.dgx .planta .u.disp:hover{fill:#b9d7c5}}
+@keyframes dgxU{0%,34%,100%{fill:#dcebe2}14%{fill:#9cc7ae}}
+.dgx .planta .u.on{animation:none;fill:var(--verde)!important;stroke:var(--verde-2);stroke-width:12}
+.dgx .planta text.on{fill:#fff;stroke:none}
 /* Como los locales de Galinda!: las unidades en venta se encienden de a una. */
 .dgx .planta .u.disp{animation:dgxU 3.6s ease-in-out infinite;animation-delay:calc(var(--i,0) * 1.2s)}
-@keyframes dgxU{0%,34%,100%{fill:rgba(23,97,60,.22)}14%{fill:rgba(23,97,60,.5)}}
 @media (hover:hover){.dgx .planta .u.disp:hover{animation:none}}
 @media (prefers-reduced-motion:reduce){.dgx .planta .u.disp{animation:none}}
 .dgx .leyenda .norte{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--tinta)}
@@ -101,19 +105,9 @@
 .dgx .leyenda .norte circle{fill:none;stroke:var(--tinta-2);stroke-width:1.2}
 .dgx .leyenda .norte path{fill:var(--verde)}
 .dgx .leyenda .norte path.sur{fill:none;stroke:var(--tinta-2);stroke-width:1}
-.dgx .planta .u.on{animation:none;fill:rgba(15,74,45,.62)!important;stroke:var(--verde-2);stroke-width:12}
 .dgx .planta text{font-family:var(--f-num);font-weight:600;font-size:64px;fill:var(--tinta);pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:14px}
-.dgx .planta text.on{fill:#fff;stroke:none}
-.dgx .chips{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
-.dgx .chips button{border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:8px 16px;font-weight:700;font-size:15px}
-.dgx .chips button small{font-weight:600;color:var(--tinta-2);margin-left:6px}
-.dgx .chips button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
-.dgx .chips button[aria-pressed=true] small{color:#e4efe8}
-.dgx .unidad{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:6px}
+.dgx .unidad{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:28px;align-items:start;margin-top:6px}
 @media (max-width:900px){.dgx .unidad{grid-template-columns:1fr}}
-.dgx .lamina{border:1px solid var(--linea);border-radius:14px;background:#fff;overflow:hidden;position:relative}
-.dgx .lamina img{display:block;width:100%;height:auto}
-.dgx .lamina .agrandar{position:absolute;right:10px;bottom:10px;border:0;background:rgba(23,32,28,.82);color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:700}
 .dgx .ficha h3{margin:0;font-size:30px;line-height:1.1}
 .dgx .ficha .tipo{margin:4px 0 16px;color:var(--verde);font-weight:700}
 .dgx .precio{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin:0 0 16px}
@@ -177,6 +171,53 @@
 @media (max-width:760px){.dgx .fija{display:block;position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--verde);color:#fff;text-align:center;text-decoration:none;font-weight:700;font-size:17px;padding:14px max(16px,env(safe-area-inset-right,0px)) calc(14px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
 .dgx .ficha #uWa{display:none}
 .dgx .firma{padding-bottom:110px}}
-.dgx .visor{position:fixed;inset:0;z-index:40;background:rgba(10,14,12,.92);display:grid;place-items:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px}
-.dgx .visor img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
-.dgx .visor button{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));border:0;background:#fff;color:var(--tinta);border-radius:999px;padding:8px 16px;font-weight:700}
+
+/* ---------- unidad como en Galinda: lista, escena con tres vistas y lupa ---------- */
+.dgx .selector{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.dgx .selector button{border:1px solid var(--linea);background:var(--papel);border-radius:12px;padding:10px 16px;text-align:left;min-width:150px}
+.dgx .selector button small{display:block;font-size:14px;color:var(--tinta-2);font-weight:600}
+.dgx .selector button span{font-family:var(--f-num);font-weight:600;font-size:19px}
+.dgx .selector button[aria-pressed=true]{background:var(--verde);border-color:var(--verde);color:#fff}
+.dgx .selector button[aria-pressed=true] small{color:#dcebe2}
+.dgx .escena{position:relative;background:radial-gradient(ellipse at 50% 60%,#ffffff 0%,#eef3f0 70%,#e4ebe7 100%);border-radius:16px;aspect-ratio:4/3;perspective:1100px;overflow:hidden;touch-action:pan-y}
+.dgx .escena.plano{background:#fff;border:1px solid var(--linea)}
+.dgx .escena img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:60px 20px 26px;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .25s ease-out,opacity .2s;pointer-events:none;filter:drop-shadow(0 22px 26px rgba(20,40,30,.26))}
+.dgx .escena.plano img{padding:60px 12px 12px;transform:none;filter:none;cursor:zoom-in;pointer-events:auto}
+.dgx .escena img.cargando{opacity:0}
+.dgx .escena canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y;cursor:grab}
+.dgx .escena .arriba{position:absolute;left:12px;right:12px;top:12px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;pointer-events:none}
+.dgx .vista{display:inline-flex;background:#fff;border-radius:999px;padding:3px;box-shadow:0 1px 6px rgba(0,0,0,.12);pointer-events:auto}
+.dgx .vista button{border:0;background:transparent;color:var(--tinta-2);padding:7px 14px;border-radius:999px;font-weight:700;font-size:14px;white-space:nowrap}
+.dgx .vista button[aria-pressed=true]{background:var(--tinta);color:#fff}
+.dgx .niveles button[aria-pressed=true]{background:var(--verde)}
+.dgx .escena .ilus{position:absolute;left:12px;bottom:10px;max-width:calc(100% - 24px);font-size:14px;color:var(--tinta-2);background:rgba(255,255,255,.9);padding:5px 10px;border-radius:999px}
+.dgx .escena.plano .ilus{display:none}
+.dgx .zoom{position:absolute;right:12px;bottom:12px;display:flex;gap:6px}
+.dgx .zoom button{border:0;background:#fff;color:var(--tinta);box-shadow:0 1px 6px rgba(0,0,0,.18);border-radius:999px;min-width:44px;height:44px;font-weight:700;font-size:20px;padding:0 14px}
+.dgx .zoom #zTop{font-size:15px}
+.dgx .agrandar{position:absolute;right:12px;bottom:12px;display:inline-flex;align-items:center;gap:8px;border:0;background:var(--tinta);color:#fff;border-radius:999px;padding:10px 16px;font-weight:700;font-size:15px;box-shadow:0 2px 10px rgba(0,0,0,.2);min-height:44px}
+.dgx .agrandar svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.dgx .escena.giro .agrandar{display:none}
+.dgx .ilus-abajo{display:none;margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){.dgx .escena img{transition:none}}
+@media (max-width:760px){
+  .dgx .selector{display:grid;grid-template-columns:1fr 1fr}
+  .dgx .selector button{min-width:0;padding:8px 12px}
+  .dgx .selector button span{font-size:17px}
+  .dgx .escena{aspect-ratio:4/5}
+  .dgx .escena img{padding:112px 10px 70px}
+  .dgx .escena.plano img{padding:112px 8px 66px}
+  .dgx .vista button{min-height:44px;padding:8px 13px;font-size:15px}
+  .dgx .escena .ilus{display:none}
+  .dgx .ilus-abajo{display:block}
+  .dgx .zoom button{min-width:48px;height:48px}
+}
+.dgx .lupa{position:fixed;inset:0;z-index:60;background:#fff;overflow:hidden;touch-action:none;overscroll-behavior:contain}
+.dgx .lupa img{position:absolute;left:0;top:0;transform-origin:0 0;max-width:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dgx .lupa img.arrastra{cursor:grabbing}
+.dgx .lupa-arriba{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 10px max(16px,env(safe-area-inset-left,0px));background:rgba(255,255,255,.92);border-bottom:1px solid var(--linea)}
+.dgx .lupa-arriba strong{font-size:18px}
+.dgx .lupa button{border:0;background:var(--tinta);color:#fff;border-radius:999px;min-width:48px;height:48px;font-size:22px;font-weight:700;padding:0 14px}
+.dgx .lupa-abajo{position:absolute;left:50%;bottom:calc(16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.94);border:1px solid var(--linea);border-radius:999px;padding:6px;box-shadow:0 2px 12px rgba(0,0,0,.12)}
+.dgx .lupa-abajo span{font-size:15px;color:var(--tinta-2);padding:0 10px 0 4px;white-space:nowrap}
+@media (max-width:480px){.dgx .lupa-abajo span{display:none}}
