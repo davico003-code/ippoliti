@@ -196,7 +196,7 @@ export default async function DockGardenPage() {
           la obra, quién lo hace), qué hay cerca y, al final, el cierre con la
           oficina de ventas (una sola vez). */}
       <div className="dgx" dangerouslySetInnerHTML={{ __html: ABAJO_ANTES }} />
-      <SeccionCercanias contenedor={CONTENEDOR} />
+      <SeccionCercanias contenedor={CONTENEDOR} conFotos={false} />
       <div className="dgx" dangerouslySetInnerHTML={{ __html: ABAJO_CIERRE }} />
 
       {/* Footer compacto — el contacto vive en el FAB de WhatsApp. */}

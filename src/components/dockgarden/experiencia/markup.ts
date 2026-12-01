@@ -100,7 +100,6 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
         <p class="tipo" id="uTipo"></p>
         <p class="precio" id="uPrecio"></p>
         <dl class="datos" id="uDatos"></dl>
-        <div class="tours" id="uTours"></div>
         <a class="btn wa" id="uWa" target="_blank" rel="noopener">Consultar</a>
         <a class="btn sec" id="uFicha" target="_blank" rel="noopener">Ver la ficha completa</a>
       </div>

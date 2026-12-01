@@ -185,7 +185,9 @@ const ICONO: Record<Cercania['tipo'], LucideIcon> = {
   autodromo: Car,
 }
 
-export function SeccionCercanias({ contenedor = CONTENEDOR_FUNNEL }: { contenedor?: string }) {
+// conFotos=false: solo la lista y el mapa (en /dockgarden las tarjetas con foto
+// repetían los mismos lugares; David, 1-dic: cada cosa una sola vez).
+export function SeccionCercanias({ contenedor = CONTENEDOR_FUNNEL, conFotos = true }: { contenedor?: string; conFotos?: boolean }) {
   const maximo = Math.max(...CERCANIAS.map(c => c.minutos))
   const conFoto = CERCANIAS.filter(c => c.foto).sort((a, b) => a.minutos - b.minutos)
   return (
@@ -236,6 +238,7 @@ export function SeccionCercanias({ contenedor = CONTENEDOR_FUNNEL }: { contenedo
           </figure>
         </div>
 
+        {conFotos && (
         <ul className="mt-10 grid grid-cols-2 gap-3 md:grid-cols-5">
           {conFoto.map((c, i) => (
             <li key={c.n} className={`overflow-hidden rounded-2xl border border-gray-200 bg-white ${i === conFoto.length - 1 ? 'col-span-2 md:col-span-1' : ''}`}>
@@ -251,6 +254,7 @@ export function SeccionCercanias({ contenedor = CONTENEDOR_FUNNEL }: { contenedo
             </li>
           ))}
         </ul>
+        )}
       </div>
     </section>
   )
