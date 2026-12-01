@@ -32,8 +32,6 @@ export default function FloatingWhatsApp() {
   // cada una trae su FAB con el mensaje del emprendimiento ya escrito. Las
   // páginas propias (fincazul, clientes manuales) no empiezan con ID y lo conservan.
   if (/^\/emprendimientos\/\d+-/.test(pathname)) return null
-  // Hide on /dockgarden — mismo patrón: FAB propio con texto pre-cargado.
-  if (pathname === '/dockgarden') return null
   // Fisherton Work trae su FAB con el mensaje del emprendimiento ya escrito.
   if (pathname === '/emprendimientos/fisherton-work') return null
   // Tierra Nueva, ídem.
