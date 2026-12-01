@@ -1,49 +1,25 @@
-import type { Metadata } from 'next'
 import Link from 'next/link'
 import { MessageCircle, Phone, FileText, CheckCircle2 } from 'lucide-react'
 import { getDockGarden } from '@/lib/brickfy'
 import DockGardenUnits, { DockGardenMedia } from '@/components/dockgarden/DockGardenUnits'
 import { SeccionCercanias } from '@/components/dockgarden/Confianza'
 import { UNIDADES_PLANO } from '@/lib/dockgarden'
-import MotorDockGarden from '@/components/dockgarden/experiencia/MotorDockGarden'
-import { DGX_ABAJO, DGX_EXPLORAR, DGX_PORTADA } from '@/components/dockgarden/experiencia/markup'
-import '@/components/dockgarden/experiencia/experiencia.css'
+import MotorDockGarden from './MotorDockGarden'
+import { DGX_ABAJO, DGX_EXPLORAR, DGX_PORTADA } from './markup'
+import './experiencia.css'
 
-// Landing compartible de Dock Garden (Aldea Fisherton) — versión SI del link
-// de compartir de Brickfy del desarrollador, con todas las unidades, planos,
-// vistas 360 y videos. Se alimenta de la API pública de Brickfy vía ISR.
-// Desde el 25-nov-2026 arriba va la "experiencia" (igual que Galinda!): portada,
-// maqueta con las calles y los pisos de la torre en venta, plano real y ficha
-// por unidad. El HTML lo dibuja el servidor (experiencia/markup.ts) y lo anima
-// experiencia/motor.js; precio y estado de cada unidad le llegan en vivo por el
-// script #dgxVivo. Debajo sigue la lista oficial con todas las unidades.
-// noindex: es una herramienta de venta para enviar por WhatsApp; la página
-// SEO canónica del proyecto sigue siendo /emprendimientos/67173-....
+// La página de Dock Garden (Aldea Fisherton): la "experiencia" igual que Galinda!
+// (portada, maqueta con los pisos de la torre en venta, cada unidad en 3D,
+// amoblada y con su plano) más videos, amenities, terminaciones, obra y qué hay
+// cerca. Vive en /emprendimientos/67173-dockgarden-aldea-fisherton (David,
+// 1-dic-2026: "va dentro de emprendimientos"); /dockgarden redirige ahí.
+// Precio y estado de cada unidad llegan en vivo de Brickfy (script #dgxVivo).
 
-export const revalidate = 3600
-
-const WA_PHONE = '5493413340916'
-const PAGE_URL = 'https://siinmobiliaria.com/dockgarden'
+export type ContactoDockGarden = { whatsapp: string; telefono: string; telefonoLabel: string }
+const CONTACTO_GENERAL: ContactoDockGarden = { whatsapp: '5493413340916', telefono: '+5493413340916', telefonoLabel: '(341) 334-0916' }
+export const URL_DOCKGARDEN = 'https://siinmobiliaria.com/emprendimientos/67173-dockgarden-aldea-fisherton'
 // Mismo ancho que el header y la lista de esta página.
 const CONTENEDOR = 'mx-auto w-full max-w-6xl px-4 sm:px-6'
-
-export const metadata: Metadata = {
-  title: 'Dock Garden — Unidades, precios y vistas 360°',
-  description:
-    'Todas las unidades en venta de Dock Garden Aldea Fisherton: precios, planos, fotos y recorridos 360°. Financiación en cuotas en USD. SI INMOBILIARIA.',
-  robots: { index: false, follow: true },
-  alternates: { canonical: PAGE_URL },
-  openGraph: {
-    title: 'Dock Garden — Unidades, precios y vistas 360°',
-    description:
-      'Condominio y paseo comercial en Aldea Fisherton. Mirá precios, planos y recorridos 360° de todas las unidades.',
-    url: PAGE_URL,
-    // JPEG propio 1200x630 (<300KB) servido desde nuestro dominio: WhatsApp no
-    // siempre renderiza webp de terceros, y el original traía el sello del
-    // desarrollador. Generado del cover de Brickfy recortando la franja del logo.
-    images: [{ url: 'https://siinmobiliaria.com/og-dockgarden.jpg', width: 1200, height: 630, type: 'image/jpeg', alt: 'Dock Garden — Aldea Fisherton' }],
-  },
-}
 
 // El cierre ("Vení a conocerlo") va último: se separa del resto de la experiencia
 // para poder poner "qué hay cerca" antes.
@@ -51,9 +27,9 @@ const CORTE = DGX_ABAJO.indexOf('<section class="cierre"')
 const ABAJO_ANTES = CORTE > 0 ? DGX_ABAJO.slice(0, CORTE) : DGX_ABAJO
 const ABAJO_CIERRE = CORTE > 0 ? DGX_ABAJO.slice(CORTE) : ''
 
-export default async function DockGardenPage() {
+export default async function PaginaDockGarden({ contacto = CONTACTO_GENERAL }: { contacto?: ContactoDockGarden }) {
   const data = await getDockGarden()
-  const whatsappUrl = `https://wa.me/${WA_PHONE}?text=${encodeURIComponent('Hola! Quiero información sobre Dock Garden en Aldea Fisherton')}`
+  const whatsappUrl = `https://wa.me/${contacto.whatsapp}?text=${encodeURIComponent('Hola! Quiero información sobre Dock Garden en Aldea Fisherton')}`
 
   // Fallback si Brickfy no responde y no hay versión cacheada: CTA directa.
   if (!data) {
@@ -68,9 +44,9 @@ export default async function DockGardenPage() {
             className="inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-6 py-3 text-sm font-bold text-white transition-colors hover:bg-[#1ea952]">
             <MessageCircle className="h-5 w-5" /> Consultar por WhatsApp
           </a>
-          <Link href="/emprendimientos/67173-dockgarden-aldea-fisherton"
+          <Link href="/emprendimientos"
             className="inline-flex items-center gap-2 rounded-xl border-2 border-gray-200 px-6 py-3 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50">
-            Ver el emprendimiento
+            Ver más emprendimientos
           </Link>
         </div>
       </div>
@@ -107,8 +83,19 @@ export default async function DockGardenPage() {
     { label: 'Entrega estimada', value: project.deliveryDate },
   ]
 
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'RealEstateListing',
+    name: 'Dock Garden - Aldea Fisherton',
+    description: 'Condominio residencial de baja altura con paseo comercial en Aldea Fisherton, Rosario. Departamentos en venta con financiación.',
+    url: URL_DOCKGARDEN,
+    image: ['https://siinmobiliaria.com/og-dockgarden.jpg'],
+    address: { '@type': 'PostalAddress', addressLocality: 'Rosario', addressRegion: 'Santa Fe', addressCountry: 'AR' },
+  }
+
   return (
     <div className="min-h-screen bg-gray-50">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, '\\u003c') }} />
       {/* Barra propia (el navbar global está oculto en esta ruta) */}
       <header className="sticky top-0 z-50 border-b border-gray-100 bg-white/90 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
@@ -117,9 +104,9 @@ export default async function DockGardenPage() {
             <img src="/logo-si-horizontal.png" alt="SI INMOBILIARIA" className="h-8 w-auto" />
           </Link>
           {/* Único WhatsApp de la página = FAB flotante; el header queda liviano. */}
-          <a href="tel:+5493413340916"
+          <a href={`tel:${contacto.telefono}`}
             className="inline-flex items-center gap-2 rounded-full border border-gray-200 px-4 py-2 text-[13px] font-semibold text-gray-700 transition-colors hover:bg-gray-50">
-            <Phone className="h-4 w-4" /> <span className="hidden font-numeric sm:inline">(341) 334-0916</span><span className="sm:hidden">Llamar</span>
+            <Phone className="h-4 w-4" /> <span className="hidden font-numeric sm:inline">{contacto.telefonoLabel}</span><span className="sm:hidden">Llamar</span>
           </a>
         </div>
       </header>
@@ -147,7 +134,7 @@ export default async function DockGardenPage() {
 
       {/* Elegir la unidad en la maqueta antes de la lista completa. El motor lee
           de acá el precio y el estado de hoy de cada unidad. */}
-      <script id="dgxVivo" type="application/json" dangerouslySetInnerHTML={{ __html: JSON.stringify(vivo).replace(/</g, '\\u003c') }} />
+      <script id="dgxVivo" type="application/json" data-tel={contacto.whatsapp} dangerouslySetInnerHTML={{ __html: JSON.stringify(vivo).replace(/</g, '\\u003c') }} />
       <div className="dgx" dangerouslySetInnerHTML={{ __html: DGX_EXPLORAR }} />
 
       <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
@@ -203,7 +190,7 @@ export default async function DockGardenPage() {
       <footer className="border-t border-gray-100 bg-white px-4 py-8 text-center">
         <p className="text-xs text-gray-400">
           SI INMOBILIARIA · David Flores · Mat. N° 0621 ·{' '}
-          <a href="tel:+5493413340916" className="font-numeric hover:text-gray-600">(341) 334-0916</a> ·{' '}
+          <a href={`tel:${contacto.telefono}`} className="font-numeric hover:text-gray-600">{contacto.telefonoLabel}</a> ·{' '}
           <Link href="/emprendimientos" className="underline decoration-gray-300 underline-offset-2 hover:text-gray-600">
             Ver más emprendimientos
           </Link>

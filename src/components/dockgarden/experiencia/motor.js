@@ -11,7 +11,7 @@
 export function iniciar(){
 
 var $=function(i){return document.getElementById(i)},NS='http://www.w3.org/2000/svg';
-var TEL='5493413340916';
+var TEL=($('dgxVivo')&&$('dgxVivo').dataset.tel)||'5493413340916';
 function wa(t){return 'https://wa.me/'+TEL+'?text='+encodeURIComponent(t)}
 function usd(n){return 'USD '+n.toLocaleString('es-AR')}
 var quieto=window.matchMedia('(prefers-reduced-motion: reduce)').matches;

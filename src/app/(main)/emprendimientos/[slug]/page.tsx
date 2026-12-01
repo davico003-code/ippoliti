@@ -25,6 +25,7 @@ import PixelConsultas from '@/components/emprendimiento/PixelConsultas'
 import BotonVolver from '@/components/BotonVolver'
 import HeroAerea from '@/components/distrito-roldan/HeroAerea'
 import { seccionesDockGarden } from '@/components/dockgarden/Confianza'
+import PaginaDockGarden from '@/components/dockgarden/experiencia/PaginaDockGarden'
 import type { FunnelSecciones } from '@/components/emprendimiento/EmprendimientoFunnel'
 
 // Sitio dedicado del tour 360° de Distrito Roldán (botón del hero).
@@ -194,6 +195,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function DevelopmentPage({ params }: Props) {
+  // Dock Garden tiene su experiencia propia (como Galinda!): maqueta, pisos y
+  // cada unidad en 3D. Va en esta misma dirección (David, 1-dic-2026).
+  if (getDevIdFromSlug(params.slug) === 67173) return <PaginaDockGarden contacto={DEV_CONTACTO[67173]} />
+
   let dev: Development | null = null
 
   try {

@@ -42,7 +42,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min)
 // (el listado /emprendimientos la sigue mostrando).
 // /consulta/: landing de la pauta con UNA sola acción (el formulario); a los
 // segundos le mostraba OTRAS casas al que venía del anuncio y lo sacaba de ahí.
-const HIDE_PREFIXES = ['/conoce-tu-hogar', '/tasar', '/vender', '/tasaciones', '/agentes', '/admin', '/school', '/seleccion', '/autorizacion', '/v/', '/guia/leer', '/propiedades/', '/dockgarden', '/recursos/si-school', '/hausing', '/como-trabajamos', '/emprendimientos/', '/consulta/']
+const HIDE_PREFIXES = ['/conoce-tu-hogar', '/tasar', '/vender', '/tasaciones', '/agentes', '/admin', '/school', '/seleccion', '/autorizacion', '/v/', '/guia/leer', '/propiedades/', '/emprendimientos/67173', '/recursos/si-school', '/hausing', '/como-trabajamos', '/emprendimientos/', '/consulta/']
 
 // Todos los ganchos en verde de marca: el naranja, el azul y el magenta de
 // antes rompían la paleta (blanco + verde). Los distingue la palabra, no el color.

@@ -78,6 +78,9 @@ const nextConfig = {
       // Galinda! también llega en el feed de Hilo como emprendimiento (id 900810):
       // su ficha genérica cae en la landing propia (23-nov-2026).
       { source: '/emprendimientos/:slug(\\d+-galinda.*)', destination: '/emprendimientos/galinda', permanent: true },
+      // Dock Garden vive dentro de emprendimientos (David, 1-dic-2026): el link
+      // corto que ya se compartió por WhatsApp cae en la misma página.
+      { source: '/dockgarden', destination: '/emprendimientos/67173-dockgarden-aldea-fisherton', permanent: true },
       // Redirect vieja guía a la nueva
       {
         source: '/guia-comprador',
