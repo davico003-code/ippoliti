@@ -160,7 +160,7 @@ var giro3d=(function(){
     var ancho=(d.bb[2]-d.bb[0])*k,fondo=(d.bb[3]-d.bb[1])*k;
     grupo=new THREE.Group();largo=ancho>fondo*2;base=Math.max(ancho,fondo)*1.62+3;fAsp=0;base0=base;tDist=dist=base;tPol=0.8;$('zTop').textContent='Desde arriba';
     cv.style.visibility='hidden';cargado=null;
-    var tx=new THREE.TextureLoader().load(P+'top-'+id+'.webp',function(){cargado=id;cv.style.visibility='';if(giro&&clave()===id)imgU.hidden=true});tx.encoding=THREE.sRGBEncoding;tx.anisotropy=R.capabilities.getMaxAnisotropy();
+    var tx=new THREE.TextureLoader().load(P+'top-'+id+'.webp',function(){if(idAct!==id)return;cargado=id;cv.style.visibility='';if(giro&&clave()===id)imgU.hidden=true});tx.encoding=THREE.sRGBEncoding;tx.anisotropy=R.capabilities.getMaxAnisotropy();
     var mx=Math.max(d.w,d.h),sx=d.alt?Math.round(384*d.w/mx):1,sy=d.alt?Math.round(384*d.h/mx):1,geo=new THREE.PlaneGeometry(d.w*k,d.h*k,sx,sy);
     var suelo=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({map:tx,transparent:true,alphaTest:0.5,roughness:0.92,metalness:0}));
     if(d.alt){var ai=new Image();ai.onload=function(){try{var c=document.createElement('canvas');c.width=sx+1;c.height=sy+1;var x=c.getContext('2d');x.drawImage(ai,0,0,sx+1,sy+1);var px=x.getImageData(0,0,sx+1,sy+1).data,pos=geo.attributes.position;for(var i=0;i<pos.count;i++)pos.setZ(i,px[i*4]/255*1.05);pos.needsUpdate=true;geo.computeVertexNormals();suelo.castShadow=true}catch(e){}};ai.src=P+'alt-'+id+'.png'}
@@ -186,9 +186,9 @@ var giro3d=(function(){
   window.addEventListener('resize',function(){if(vivo)mide()},{signal:sg});
   return {
     cargo:function(id){return cargado===id},
-    abre:function(id){prepara(function(){if(!giro||muerto)return;if(idAct!==id)arma(id);mide();if(!vivo){vivo=true;raf=requestAnimationFrame(cuadro)}})},
+    abre:function(){prepara(function(){if(!giro||muerto||!uSel)return;var id=clave();if(!MOD[id])return;if(idAct!==id)arma(id);mide();if(!vivo){vivo=true;raf=requestAnimationFrame(cuadro)}})},
     cierra:function(){vivo=false;cancelAnimationFrame(raf)},
-    suelta:function(){vivo=false;cancelAnimationFrame(raf);if(!R)return;try{if(esc)limpia(esc);R.dispose()}catch(_){}}
+    suelta:function(){vivo=false;cancelAnimationFrame(raf);if(!R)return;try{if(esc)limpia(esc);R.forceContextLoss();R.dispose()}catch(_){}}
   };
 })();
 

@@ -62,7 +62,7 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
   <div id="zonaPlanta" hidden>
     <div class="planta-caja">
       <div class="planta-cab"><span id="pTit"></span>
-        <span class="leyenda"><span class="norte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M12 3.5l3.6 9.5H8.4z"/><path class="sur" d="M12 20.5l3.6-7.5H8.4z"/></svg>Norte arriba</span><span><i style="background:rgba(23,97,60,.35);border:2px solid var(--verde)"></i>En venta</span><span><i style="background:rgba(120,130,126,.3);border:2px solid #8d9792"></i>Vendida</span></span></div>
+        <span class="leyenda"><span class="norte"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5"/><path d="M12 3.5l3.6 9.5H8.4z"/><path class="sur" d="M12 20.5l3.6-7.5H8.4z"/></svg>Norte arriba</span><span><i style="background:#dcebe2;border:2px solid var(--verde)"></i>En venta</span><span><i style="background:#eceeed;border:2px solid #aab3ae"></i>Vendida</span></span></div>
       <div class="planta-scroll"><div class="planta">
         <svg id="planta" viewBox="30 120 3380 1120" role="group" aria-label="Plano del piso. Tocá una unidad.">
           <image id="plImg" href="/images/dockgarden/x/torre2-piso-1.webp" x="0" y="0" width="3780" height="1400"/>
@@ -77,7 +77,7 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
       <div>
         <div class="escena" id="escena">
           <img id="imgU" src="/images/dockgarden/x/p/top-a.webp" alt="" loading="lazy" decoding="async">
-          <canvas id="lienzo3d" hidden aria-label="Modelo 3D de la unidad. Deslizá hacia los costados para girarlo."></canvas>
+          <canvas id="lienzo3d" hidden role="img" aria-label="Modelo 3D de la unidad. Deslizá hacia los costados para girarlo."></canvas>
           <div class="zoom" id="zoom3d" hidden><button type="button" id="zMas" aria-label="Acercar">+</button><button type="button" id="zMen" aria-label="Alejar">−</button><button type="button" id="zTop">Desde arriba</button></div>
           <div class="arriba">
             <div class="vista" role="group" aria-label="Tipo de vista">
@@ -91,7 +91,7 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
             </div>
           </div>
           <span class="ilus" id="ilus"></span>
-          <button type="button" class="agrandar" id="agrandar" aria-label="Ver el plano en grande"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver plano en grande</button>
+          <button type="button" class="agrandar" id="agrandar"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>Ver plano en grande</button>
         </div>
         <p class="nota ilus-abajo" id="ilusAbajo"></p>
       </div>
