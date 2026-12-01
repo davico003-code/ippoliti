@@ -116,7 +116,7 @@ function verUnidad(u,toque){
   [].forEach.call($('plU').children,function(e){e.classList.toggle('on',e.dataset.id===u.id)});
   [].forEach.call($('chips').children,function(b){b.setAttribute('aria-pressed',String(b.dataset.id===u.id))});
   $('uNom').innerHTML='Unidad <span class="num">'+u.c+'</span>';
-  $('uTipo').textContent=TIP[u.t]+' · Torre 2 · '+(u.p===4?'pisos 4 y 5':'piso '+u.p);
+  $('uTipo').textContent=TIP[u.t]+' · Torre 2 · '+(u.p===4?'pisos\u00a04\u00a0y\u00a05':'piso\u00a0'+u.p);
   $('uPrecio').innerHTML=u.e==='d'?'<b>'+(u.$?usd(u.$):'Consultar')+'</b>'+(u.pref?'<span>Valor preferencial SI</span>':''):'<span class="gris">'+(u.e==='r'?'Reservada':'Vendida')+'</span>';
   $('uDatos').innerHTML=u.s.map(function(s){return '<div><dt>'+s[0]+'</dt><dd>'+s[1]+' m²</dd></div>'}).join('')+'<div class="total"><dt>Superficie total</dt><dd>'+u.tot+' m²</dd></div>';
   var tr=TOURS[u.t]||[];$('uTours').innerHTML=tr.map(function(r){return '<a href="'+urlTour(r[0])+'" target="_blank" rel="noopener"><img src="/images/dockgarden/x/360-'+r[2]+'.webp" alt="">360° '+r[1]+'</a>'}).join('');
