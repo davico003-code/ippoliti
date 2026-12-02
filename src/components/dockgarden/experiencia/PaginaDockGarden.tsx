@@ -63,7 +63,7 @@ export default async function PaginaDockGarden({ contacto = CONTACTO_GENERAL }: 
   const videos = (project.videos || []).map(v => ({
     nombre: v.nombre,
     // El iframe de Cloudflare Stream vive en el mismo host que el thumbnail.
-    iframeUrl: v.thumbnailUrl.replace(/\/thumbnails\/.*$/, '/iframe'),
+    iframeUrl: v.thumbnailUrl.replace(/\/thumbnails\/.*$/, '/iframe?autoplay=true'),
     thumbnailUrl: v.thumbnailUrl,
   }))
 
@@ -187,7 +187,7 @@ export default async function PaginaDockGarden({ contacto = CONTACTO_GENERAL }: 
       <div className="dgx" dangerouslySetInnerHTML={{ __html: ABAJO_CIERRE }} />
 
       {/* Footer compacto — el contacto vive en el FAB de WhatsApp. */}
-      <footer className="border-t border-gray-100 bg-white px-4 py-8 text-center">
+      <footer className="border-t border-gray-100 bg-white px-4 pb-24 pt-8 text-center md:pb-8">
         <p className="text-xs text-gray-400">
           SI INMOBILIARIA · David Flores · Mat. N° 0621 ·{' '}
           <a href={`tel:${contacto.telefono}`} className="font-numeric hover:text-gray-600">{contacto.telefonoLabel}</a> ·{' '}
