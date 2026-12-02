@@ -80,9 +80,9 @@ NIV.forEach(function(nv){var b=document.createElement('button');b.type='button';
 
 /* invitación: la Torre 2 entera late suave (todos los pisos a la vez) hasta que
    pasan el mouse o tocan; nunca hay un piso prendido solo por la animación */
-function calma(){g.classList.remove('invita')}
+var calmo=false;function calma(){calmo=true;g.classList.remove('invita')}
 g.addEventListener('pointerenter',calma,{signal:sg});
-var ob=null;if(!quieto){if('IntersectionObserver' in window){ob=new IntersectionObserver(function(en){if(en[0].isIntersecting){ob.disconnect();if(!tocado)g.classList.add('invita')}},{threshold:.4});ob.observe($('axo'));obs.push(ob)}else g.classList.add('invita')}
+var ob=null;if(!quieto){if('IntersectionObserver' in window){ob=new IntersectionObserver(function(en){if(en[0].isIntersecting){ob.disconnect();if(!tocado&&!calmo)g.classList.add('invita')}},{threshold:.4});ob.observe($('axo'));obs.push(ob)}else g.classList.add('invita')}
 
 function elegir(t,n,desdeMaqueta){
   torre=t;piso=n;calma();luz(t,n,'on');

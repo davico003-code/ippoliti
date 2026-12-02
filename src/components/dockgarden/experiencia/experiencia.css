@@ -14,7 +14,7 @@
 
 .dgx{color-scheme:light;
   --papel:#ffffff; --tinta:#17201c; --tinta-2:#56625c; --linea:#dfe6e2; --suave:#f3f6f4;
-  --verde:#17613C; --verde-2:#0f4a2d; --verde-luz:rgba(23,97,60,.45); --gris-u:#c9d1cd;
+  --verde:#17613C; --verde-2:#0f4a2d; --gris-u:#c9d1cd;
   --noche:#0b1210;
   --f-txt:var(--font-raleway),"Helvetica Neue",Arial,sans-serif;
   --f-num:var(--font-poppins),"Helvetica Neue",Arial,sans-serif;}
@@ -52,7 +52,7 @@
 .dgx .axo svg{display:block;width:100%;height:auto}
 .dgx .axo .apaga{fill:#fff;opacity:.42;pointer-events:none}
 .dgx .axo polygon.f{fill:rgba(23,97,60,0);stroke:rgba(255,255,255,.6);stroke-width:4;stroke-linejoin:round;cursor:pointer;transition:fill .25s,stroke .25s}
-.dgx .axo #bandas.invita polygon.f{animation:dgxLate 2.6s ease-in-out infinite}
+.dgx .axo #bandas.invita polygon.f{animation:dgxLate 2.6s ease-in-out 5}
 @keyframes dgxLate{0%,100%{fill:rgba(23,97,60,0)}50%{fill:rgba(23,97,60,.3)}}
 .dgx .axo polygon.f.on{fill:rgba(15,74,45,.72);stroke:#fff;stroke-width:6}
 @media (hover:hover){.dgx .axo polygon.f:hover{fill:rgba(23,97,60,.45);stroke:#fff}
