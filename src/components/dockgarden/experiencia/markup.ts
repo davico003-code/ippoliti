@@ -22,8 +22,7 @@ export const DGX_PORTADA = `<header class="portada">
 
 export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
   <p class="rotulo">Tu departamento</p>
-  <h2>Elegí el piso y tocá tu unidad</h2>
-  <p class="bajada">Hoy está en venta la Torre 2. Tocá un piso en la maqueta. Después elegí tu unidad: se abre amoblada y en 3D para girarla, con su plano, sus metros y el precio.</p>
+  <h2 class="sin-bajada">Elegí el piso y tocá tu unidad</h2>
   <div class="axo">
     <svg id="axo" viewBox="0 -300 3840 2700" role="group" aria-label="Maqueta de Dock Garden. Tocá un piso de la Torre 2 para ver sus departamentos.">
       <image href="/images/dockgarden/x/maqueta-a.webp" x="0" y="0" width="3840" height="2160"/>

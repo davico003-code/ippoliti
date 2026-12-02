@@ -26,6 +26,7 @@
 .dgx .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .dgx section{padding-block:56px}
 .dgx h2{font-weight:700;font-size:clamp(26px,4vw,40px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
+.dgx h2.sin-bajada{margin-bottom:22px}
 .dgx .bajada{color:var(--tinta-2);margin:0 0 24px;max-width:60ch}
 .dgx .rotulo{font-size:14px;letter-spacing:.22em;text-transform:uppercase;font-weight:700;color:var(--verde);margin:0 0 10px}
 .dgx .nota{font-size:15px;color:var(--tinta-2);margin:10px 0 0}

@@ -66,9 +66,9 @@ var TN={},gt=$('torresN');
 Object.keys(TN).forEach(function(k){var t=document.createElementNS(NS,'text');t.setAttribute('class','torre-n');t.setAttribute('x',TN[k][0]);t.setAttribute('y',TN[k][1]);t.setAttribute('text-anchor','middle');t.textContent='TORRE '+k;gt.appendChild(t)});
 function luz(t,n,cls){[].forEach.call(g.children,function(e){e.classList.toggle(cls,+e.dataset.t===t&&+e.dataset.n===n)})}
 
-/* en el celu, la maqueta se acerca a los edificios */
+/* en el celu, la maqueta se acerca a la Torre 2 para que cada piso se pueda tocar con el dedo */
 var mq=window.matchMedia('(max-width:640px)');
-function encuadre(){var c=mq.matches;$('axo').setAttribute('viewBox',c?'300 560 3060 1460':'0 -300 3840 2700');$('rot').style.display=c?'none':''}
+function encuadre(){var c=mq.matches;$('axo').setAttribute('viewBox',c?'1790 640 1260 960':'0 -300 3840 2700');$('rot').style.display=$('calles').style.display=c?'none':''}
 encuadre();if(mq.addEventListener)mq.addEventListener('change',encuadre);
 
 /* botones de piso */
