@@ -50,6 +50,7 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
         <text x="2570" y="2350">COCHERAS</text>
       </g>
     </svg>
+    <div class="axo-nota" id="axoNota" aria-hidden="true" hidden></div>
     <p class="axo-et" id="axoEt" aria-live="polite">Tocá un piso para ver sus departamentos</p>
   </div>
 

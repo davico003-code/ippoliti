@@ -61,7 +61,7 @@ ponerWa(msgBase);$('cierreWa').href=wa(msgBase);
 var g=$('bandas');g.innerHTML='';$('pisos').innerHTML='';$('tabs').innerHTML='';
 Object.keys(BANDAS).forEach(function(tk){var tn=+tk.slice(1);NIV.forEach(function(nv){
   var e=document.createElementNS(NS,'polygon');e.setAttribute('class','f');e.setAttribute('points',BANDAS[tk][nv.k].map(function(q){return q.join(',')}).join(' '));
-  e.dataset.t=tn;e.dataset.n=nv.n;e.addEventListener('click',function(){tocado=true;elegir(tn,nv.n,true)});g.appendChild(e)})});
+  e.dataset.t=tn;e.dataset.n=nv.n;e.addEventListener('click',function(){tocado=true;elegir(tn,nv.n,true)});e.addEventListener('pointerenter',function(ev){if(ev.pointerType==='mouse')nota(tk,nv)},{signal:sg});g.appendChild(e)})});
 var TN={},gt=$('torresN');
 Object.keys(TN).forEach(function(k){var t=document.createElementNS(NS,'text');t.setAttribute('class','torre-n');t.setAttribute('x',TN[k][0]);t.setAttribute('y',TN[k][1]);t.setAttribute('text-anchor','middle');t.textContent='TORRE '+k;gt.appendChild(t)});
 function luz(t,n,cls){[].forEach.call(g.children,function(e){e.classList.toggle(cls,+e.dataset.t===t&&+e.dataset.n===n)})}
@@ -70,6 +70,14 @@ function luz(t,n,cls){[].forEach.call(g.children,function(e){e.classList.toggle(
 var mq=window.matchMedia('(max-width:640px)');
 function encuadre(){var c=mq.matches;$('axo').setAttribute('viewBox',c?'1790 640 1260 960':'0 -300 3840 2700');$('rot').style.display=$('calles').style.display=c?'none':''}
 encuadre();if(mq.addEventListener)mq.addEventListener('change',encuadre);
+
+/* con el mouse, cada piso cuenta que tiene antes del clic: cuantas en venta y desde cuanto */
+function nota(tk,nv){var el=$('axoNota');if(mq.matches)return;
+  var ds=U.filter(function(u){return u.p===nv.n&&u.e==='d'}),ps=ds.map(function(u){return u.$}).filter(function(p){return p>0});
+  var x=nv.n===0?'Paseo comercial':(ds.length?ds.length+' en venta'+(ps.length?' · desde '+usd(Math.min.apply(null,ps)):''):'Sin unidades en venta');
+  el.textContent='';var b=document.createElement('b');b.textContent=nv.t;var s=document.createElement('span');s.textContent=x;el.appendChild(b);el.appendChild(s);
+  var q=BANDAS[tk][nv.k];el.style.left=(q[2][0]/3840*100)+'%';el.style.top=(((q[2][1]+q[3][1])/2+300)/2700*$('axo').clientHeight)+'px';el.hidden=false}
+g.addEventListener('pointerleave',function(){$('axoNota').hidden=true},{signal:sg});
 
 /* botones de piso */
 var disp=function(n){return U.filter(function(u){return u.p===n&&u.e==='d'}).length};
@@ -85,7 +93,7 @@ g.addEventListener('pointerenter',calma,{signal:sg});
 var ob=null;if(!quieto){if('IntersectionObserver' in window){ob=new IntersectionObserver(function(en){if(en[0].isIntersecting){ob.disconnect();if(!tocado&&!calmo)g.classList.add('invita')}},{threshold:.4});ob.observe($('axo'));obs.push(ob)}else g.classList.add('invita')}
 
 function elegir(t,n,desdeMaqueta){
-  torre=t;piso=n;calma();luz(t,n,'on');
+  torre=t;piso=n;calma();$('axoNota').hidden=true;luz(t,n,'on');
   [].forEach.call($('pisos').children,function(b){b.setAttribute('aria-pressed',String(t===2&&+b.dataset.n===n))});
   var nv=NIV[n],nombre='Torre '+t+' · '+nv.t+(n===4?' (pisos 4 y 5)':'');
   $('axoEt').hidden=true;
