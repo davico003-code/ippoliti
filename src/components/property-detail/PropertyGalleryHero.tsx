@@ -8,18 +8,17 @@
 // desktop: 5-col grid with row-span) that unifying forced a tall 2×2 thumb
 // strip on mobile that filled the viewport.
 //
-// Celu (25-oct-2026): la portada ahora se desliza con el dedo, como en
-// cualquier portal (antes era una foto fija y para ver la segunda había que
-// abrir otra capa). Carril con scroll-snap nativo, contador "3 / 22" y tocar
-// una foto abre el visor EN esa foto. Compu: misma grilla, pero cada foto es un
-// botón que abre en ella (antes todas abrían arriba de todo).
+// Celu (2-dic-2026, David): la portada es una foto fija y al tocarla se abren
+// todas una abajo de la otra, "como en Instagram" (del 25-oct al 2-dic se
+// deslizaba para el costado; lo pidió sacar). Compu: misma grilla, cada foto
+// es un botón que abre el visor en ella.
 import { useCallback, useEffect, useState } from 'react'
 import Image from '@/components/Imagen'
 import { Camera, Images } from 'lucide-react'
 import type { TokkoProperty } from '@/lib/tokko'
 import { usePropiedadConFoco } from '@/lib/usePropiedadConFoco'
 import { getAllPhotos, getOperationType, operationBadgeColor, preciosPorOperacion, tituloVisible, translatePropertyType } from '@/lib/tokko'
-import GaleriaDeslizable, { useFotoALaVista } from './GaleriaDeslizable'
+import GaleriaDeslizable from './GaleriaDeslizable'
 
 
 export default function PropertyGalleryHero({ property: propertyOriginal }: { property: TokkoProperty }) {
@@ -53,25 +52,10 @@ export default function PropertyGalleryHero({ property: propertyOriginal }: { pr
   const titulo = tituloVisible(property) || address
   const altFoto = (k: number) => `Foto ${k + 1} de ${n} de ${titulo}`
 
-  // Portada deslizable del celu.
-  const { ref: carrusel, indice, onScroll } = useFotoALaVista(n)
-  // Hasta qué foto del carril hay <img> montada. El HTML trae solo la primera
-  // (priority: es el LCP de la ficha y no se demora). La segunda se pide recién
-  // cuando la primera terminó de cargar o el dedo toca el carril, y al deslizar
-  // se van montando dos más adelante: el que desliza no ve un hueco gris.
-  const [alcance, setAlcance] = useState(0)
-  const verHasta = useCallback((k: number) => setAlcance(a => (k > a ? Math.min(k, n - 1) : a)), [n])
-  useEffect(() => { if (indice > 0) verHasta(indice + 2) }, [indice, verHasta])
-
-  // Al cerrar el visor, la portada queda en la foto que se estaba mirando
-  // (continuidad: cerrás en la 8 y la ficha te muestra la 8, no la 1).
-  const cerrarVisor = useCallback((ultima: number) => {
-    setVisor(null)
-    const c = carrusel.current
-    if (!c || !c.clientWidth) return
-    verHasta(ultima + 1)
-    c.scrollLeft = ultima * c.clientWidth
-  }, [carrusel, verHasta])
+  // Celu (David, 2-dic-2026): "como en Instagram, no deben correrse para el
+  // costado con el dedo". La portada es UNA foto fija; tocarla abre las fotos
+  // una abajo de la otra (GaleriaDeslizable). No volver al carril horizontal.
+  const cerrarVisor = useCallback(() => setVisor(null), [])
 
   if (n === 0) return null
 
@@ -105,64 +89,24 @@ export default function PropertyGalleryHero({ property: propertyOriginal }: { pr
 
   return (
     <>
-      {/* ── MOBILE: portada deslizable (~280px), contador y "Ver las N fotos" ── */}
+      {/* ── MOBILE: portada fija (~280px) y "Ver las N fotos" ── */}
       <div className="md:hidden">
         <div className="relative h-[280px] w-full overflow-hidden rounded-xl bg-gray-100">
-          <div
-            ref={carrusel}
-            onScroll={onScroll}
-            onPointerDown={() => verHasta(indice + 1)}
-            role="region"
-            aria-roledescription="carrusel"
-            aria-label={`Fotos de ${titulo}`}
-            className="flex h-full snap-x snap-mandatory overflow-x-auto overflow-y-hidden overscroll-x-contain scrollbar-none"
+          <button
+            type="button"
+            onClick={() => setVisor(0)}
+            aria-label={n > 1 ? `Ver las ${n} fotos de ${titulo}` : altFoto(0)}
+            className="relative block h-full w-full focus-visible:outline-offset-[-3px]"
           >
-            {photos.map((src, k) => (
-              <button
-                key={`${k}-${src}`}
-                type="button"
-                onClick={() => setVisor(k)}
-                aria-label={altFoto(k)}
-                // Solo la foto a la vista entra en el orden del Tab (no 22 paradas).
-                tabIndex={k === indice ? 0 : -1}
-                className="relative block h-full w-full shrink-0 snap-center snap-always focus-visible:outline-offset-[-3px]"
-              >
-                {k <= alcance && (
-                  <Image
-                    src={src}
-                    alt={altFoto(k)}
-                    fill
-                    className="object-cover"
-                    sizes="100vw"
-                    {...(k === 0
-                      ? { priority: true, onLoad: () => verHasta(1) }
-                      : { loading: 'eager' as const })}
-                  />
-                )}
-              </button>
-            ))}
-          </div>
+            <Image src={photos[0]} alt={altFoto(0)} fill className="object-cover" sizes="100vw" priority />
+          </button>
           {badges}
           {n > 1 && (
-            <>
-              <span
-                aria-hidden="true"
-                className="font-numeric pointer-events-none absolute bottom-3 left-3 rounded-full bg-black/55 px-2.5 py-1 text-[12px] font-semibold text-white backdrop-blur-sm"
-              >
-                {indice + 1} / {n}
-              </span>
-              {/* El área de toque llega a 44px con el padding transparente. */}
-              <button
-                type="button"
-                onClick={() => setVisor(indice)}
-                className="absolute bottom-1.5 right-1.5 p-1.5"
-              >
-                <span className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-[12px] font-semibold text-gray-800 shadow-md backdrop-blur transition-transform duration-150 active:scale-[0.97]">
-                  <Camera className="h-4 w-4" aria-hidden="true" />
-                  Ver las <span className="font-numeric">{n}</span> fotos
-                </span>
-              </button>
-            </>
+            // Cartel, no botón aparte: toda la foto ya abre las fotos.
+            <span className="pointer-events-none absolute bottom-3 right-3 inline-flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-2 text-[12px] font-semibold text-gray-800 shadow-md backdrop-blur">
+              <Camera className="h-4 w-4" aria-hidden="true" />
+              Ver las <span className="font-numeric">{n}</span> fotos
+            </span>
           )}
         </div>
       </div>
