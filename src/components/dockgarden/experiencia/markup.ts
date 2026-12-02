@@ -27,7 +27,10 @@ export const DGX_EXPLORAR = `<section id="explorar"><div class="wrap">
   <div class="axo">
     <svg id="axo" viewBox="0 -300 3840 2700" role="group" aria-label="Maqueta de Dock Garden. Tocá un piso de la Torre 2 para ver sus departamentos.">
       <image href="/images/dockgarden/x/maqueta-a.webp" x="0" y="0" width="3840" height="2160"/>
-      <defs><clipPath id="visT2"><polygon points="1984,780 2900,780 2900,1500 2200,1500 2200,1171 2060,1128 2060,1087 2015,1075 2015,975 1984,975"/></clipPath></defs>
+      <defs><clipPath id="visT2"><polygon points="1984,780 2900,780 2900,1500 2200,1500 2200,1171 2060,1128 2060,1087 2015,1075 2015,975 1984,975"/></clipPath>
+        <filter id="dgxSuave" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="7"/></filter>
+        <mask id="dgxFoco" maskUnits="userSpaceOnUse" x="0" y="0" width="3840" height="2160"><rect width="3840" height="2160" fill="#fff"/><polygon filter="url(#dgxSuave)" fill="#000" points="1984,932 2030,838 2160,780 2330,762 2811,985 2854,1110 2854,1339 2673,1437 2200,1247 2200,1171 2060,1128 2060,1087 2015,1075 2015,975 1984,975"/></mask></defs>
+      <rect class="apaga" width="3840" height="2160" mask="url(#dgxFoco)" aria-hidden="true"/>
       <g id="calles" aria-hidden="true">
         <text class="calle calle-somb" x="2180" y="600" text-anchor="middle" transform="rotate(16 2180 600)">LA REPÚBLICA</text>
         <text class="calle calle-osc" x="740" y="1755" text-anchor="middle" transform="rotate(31.6 740 1755)">JOSÉ INGENIEROS</text>

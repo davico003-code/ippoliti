@@ -26,7 +26,7 @@ function arrancaVideo(){if(muerto||!vp)return;vp.src='/images/dockgarden/x/'+(vp
 function alCargar(){setTimeout(arrancaVideo,400)}
 if(vp&&!quieto&&!lenta){vp.addEventListener('playing',alVer);if(document.readyState==='complete')alCargar();else window.addEventListener('load',alCargar,{once:true})}
 
-var BANDAS={"t2":{"dx":[[1984,932],[2030,838],[2673,1096],[2810,1022],[2854,1110],[2673,1208]],"3":[[1984,932],[2673,1208],[2854,1110],[2854,1170],[2673,1268],[1984,992]],"2":[[1984,992],[2673,1268],[2854,1170],[2854,1228],[2673,1326],[1984,1050]],"1":[[1984,1050],[2673,1326],[2854,1228],[2854,1284],[2673,1382],[1984,1106]],"pb":[[1984,1106],[2673,1382],[2854,1284],[2854,1339],[2673,1437],[1984,1161]]}};
+var BANDAS={"t2":{"dx":[[1984,872],[2673,1148],[2854,1050],[2854,1110],[2673,1208],[1984,932]],"3":[[1984,932],[2673,1208],[2854,1110],[2854,1170],[2673,1268],[1984,992]],"2":[[1984,992],[2673,1268],[2854,1170],[2854,1228],[2673,1326],[1984,1050]],"1":[[1984,1050],[2673,1326],[2854,1228],[2854,1284],[2673,1382],[1984,1106]],"pb":[[1984,1106],[2673,1382],[2854,1284],[2854,1339],[2673,1437],[1984,1161]]}};
 var NIV=[{k:'pb',n:0,t:'Planta baja',s:'Paseo comercial'},{k:'1',n:1,t:'Piso 1'},{k:'2',n:2,t:'Piso 2'},{k:'3',n:3,t:'Piso 3'},{k:'dx',n:4,t:'Dúplex',s:'Pisos 4 y 5'}];
 var TIP={'1d':'1 dormitorio','2d':'2 dormitorios','3d':'3 dormitorios',duplex:'Dúplex de 3 dormitorios'};
 var P3=[[2620,186],[3210,186],[3210,796],[3336,796],[3336,1152],[3210,1152],[3210,1180],[2610,1180],[2610,890],[2720,890],[2720,448],[2620,448]];
@@ -78,13 +78,14 @@ NIV.forEach(function(nv){var b=document.createElement('button');b.type='button';
   b.innerHTML='<b>'+nv.t+'</b><small>'+(nv.n===0?'Locales':d)+'</small>';
   b.addEventListener('click',function(){tocado=true;elegir(2,nv.n,false)});$('pisos').appendChild(b)});
 
-/* invitación: los pisos de la Torre 2 se iluminan solos hasta que tocan uno */
-var paso=0;
-function recorre(){if(tocado||quieto)return;luz(2,paso%5,'luz');paso++;setTimeout(function(){if(tocado)return;if(paso%5===0){luz(-1,-1,'luz');setTimeout(recorre,900)}else recorre()},650)}
-var ob=null;if('IntersectionObserver' in window){ob=new IntersectionObserver(function(en){if(en[0].isIntersecting){ob.disconnect();recorre()}},{threshold:.4});ob.observe($('axo'))}else recorre();
+/* invitación: la Torre 2 entera late suave (todos los pisos a la vez) hasta que
+   pasan el mouse o tocan; nunca hay un piso prendido solo por la animación */
+function calma(){g.classList.remove('invita')}
+g.addEventListener('pointerenter',calma,{signal:sg});
+var ob=null;if(!quieto){if('IntersectionObserver' in window){ob=new IntersectionObserver(function(en){if(en[0].isIntersecting){ob.disconnect();if(!tocado)g.classList.add('invita')}},{threshold:.4});ob.observe($('axo'));obs.push(ob)}else g.classList.add('invita')}
 
 function elegir(t,n,desdeMaqueta){
-  torre=t;piso=n;luz(-1,-1,'luz');luz(t,n,'on');
+  torre=t;piso=n;calma();luz(t,n,'on');
   [].forEach.call($('pisos').children,function(b){b.setAttribute('aria-pressed',String(t===2&&+b.dataset.n===n))});
   var nv=NIV[n],nombre='Torre '+t+' · '+nv.t+(n===4?' (pisos 4 y 5)':'');
   $('axoEt').hidden=true;
