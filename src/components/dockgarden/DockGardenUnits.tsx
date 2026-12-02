@@ -246,23 +246,22 @@ export function DockGardenMedia({
             Videos del proyecto
           </h3>
           <div className="flex gap-3 overflow-x-auto pb-2">
-            {videos.map(v => (
+            {videos.map((v, i) => (
               <button
                 key={v.iframeUrl}
-                onClick={() => setViewer({ kind: 'video', title: `Dock Garden — ${v.nombre}`, url: v.iframeUrl })}
+                onClick={() => setViewer({ kind: 'video', title: 'Dock Garden — Video', url: v.iframeUrl })}
                 className="group relative shrink-0 overflow-hidden rounded-xl border border-gray-100 bg-black text-left shadow-sm transition-all hover:shadow-md"
-                aria-label={`Ver video ${v.nombre}`}
+                aria-label={`Ver video ${i + 1} de ${videos.length}`}
               >
                 <div className="relative aspect-video w-64">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img src={v.thumbnailUrl} alt={v.nombre} loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105" />
+                  <img src={v.thumbnailUrl} alt="" loading="lazy" decoding="async" className="absolute inset-0 h-full w-full object-cover opacity-90 transition-transform duration-500 group-hover:scale-105" />
                   <span className="absolute inset-0 flex items-center justify-center">
                     <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#1A5C38] shadow-md">
                       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
                     </span>
                   </span>
                 </div>
-                <span className="absolute bottom-2 left-2 rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white">{v.nombre}</span>
               </button>
             ))}
           </div>
