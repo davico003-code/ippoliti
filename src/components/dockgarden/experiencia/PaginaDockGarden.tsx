@@ -101,7 +101,7 @@ export default async function PaginaDockGarden({ contacto = CONTACTO_GENERAL }: 
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" aria-label="SI INMOBILIARIA — inicio">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo-si-horizontal.png" alt="SI INMOBILIARIA" className="h-8 w-auto" />
+            <img src="/logo-si-inmobiliaria.svg" alt="SI INMOBILIARIA" width={230} height={32} className="si-theme-logo si-theme-logo--svg h-8 w-auto" />
           </Link>
           {/* Único WhatsApp de la página = FAB flotante; el header queda liviano. */}
           <a href={`tel:${contacto.telefono}`}

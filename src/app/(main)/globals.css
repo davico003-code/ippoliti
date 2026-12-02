@@ -208,6 +208,8 @@ html[data-theme='dark'] .si-tema-icono--luna { display: none; }
 .si-theme-toggle--hero { color: white; border-color: rgba(255,255,255,.65); }
 .si-theme-toggle--hero:hover { background: rgba(255,255,255,.18); }
 html[data-theme='dark'] .si-theme-logo { content: url('/logo-blanco.png'); }
+/* Donde el logo ya es el SVG del kit, en oscuro va su versión blanca (también SVG). */
+html[data-theme='dark'] .si-theme-logo.si-theme-logo--svg { content: url('/si-inmobiliaria-blanco.svg'); }
 html[data-theme='dark'] .si-theme-drawer { background: var(--card-surface); color: var(--foreground); }
 
 /* Also covers dialogs mounted in body portals. Never filter photographs. */
