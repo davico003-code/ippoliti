@@ -256,6 +256,7 @@ if('IntersectionObserver' in window){var oe=new IntersectionObserver(function(en
   function cierra(){L.hidden=true;document.documentElement.style.overflow='';pts={};if(antes&&antes.focus)antes.focus()}
   $('agrandar').addEventListener('click',function(){if(en3d){en3d=false;giro=false;pintaU()}abre()},{signal:sg});
   imgU.addEventListener('click',function(){if(!en3d)abre()},{signal:sg});
+  if(window.matchMedia('(hover:hover) and (pointer:fine)').matches)$('lupaAyuda').textContent='Usá la rueda del mouse o los botones para acercar';
   $('lupaX').addEventListener('click',cierra,{signal:sg});
   $('lupaMas').addEventListener('click',function(){zoom(1.6)},{signal:sg});$('lupaMen').addEventListener('click',function(){zoom(1/1.6)},{signal:sg});
   document.addEventListener('keydown',function(e){if(L.hidden)return;if(e.key==='Escape')cierra();else if(e.key==='+'||e.key==='=')zoom(1.4);else if(e.key==='-')zoom(1/1.4)},{signal:sg});
