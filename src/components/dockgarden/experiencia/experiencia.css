@@ -14,7 +14,7 @@
 
 .dgx{color-scheme:light;
   --papel:#ffffff; --tinta:#17201c; --tinta-2:#56625c; --linea:#dfe6e2; --suave:#f3f6f4;
-  --verde:#17613C; --verde-2:#0f4a2d; --verde-luz:rgba(23,97,60,.45); --gris-u:#c9d1cd;
+  --verde:#17613C; --verde-2:#0f4a2d; --gris-u:#c9d1cd;
   --noche:#0b1210;
   --f-txt:var(--font-raleway),"Helvetica Neue",Arial,sans-serif;
   --f-num:var(--font-poppins),"Helvetica Neue",Arial,sans-serif;}
@@ -50,11 +50,15 @@
 .dgx .btn.pri{display:inline-block;background:#fff;color:var(--tinta);font-size:18px;padding:15px 26px}
 .dgx .axo{position:relative;border:1px solid var(--linea);border-radius:14px;background:#fff;overflow:hidden}
 .dgx .axo svg{display:block;width:100%;height:auto}
-.dgx .axo polygon.f{fill:rgba(23,97,60,0);stroke:rgba(255,255,255,0);stroke-width:5;stroke-linejoin:round;cursor:pointer;transition:fill .35s,stroke .35s}
-.dgx .axo polygon.f.luz{fill:var(--verde-luz);stroke:#fff}
-.dgx .axo polygon.f.on{fill:rgba(15,74,45,.72);stroke:#fff}
-@media (hover:hover){.dgx .axo polygon.f:hover{fill:rgba(23,97,60,.38);stroke:#fff}
+.dgx .axo .apaga{fill:#fff;opacity:.42;pointer-events:none}
+.dgx .axo polygon.f{fill:rgba(23,97,60,0);stroke:rgba(255,255,255,.6);stroke-width:4;stroke-linejoin:round;cursor:pointer;transition:fill .25s,stroke .25s}
+.dgx .axo #bandas.invita polygon.f{animation:dgxLate 2.6s ease-in-out 5}
+@keyframes dgxLate{0%,100%{fill:rgba(23,97,60,0)}50%{fill:rgba(23,97,60,.3)}}
+.dgx .axo polygon.f.on{fill:rgba(15,74,45,.72);stroke:#fff;stroke-width:6}
+@media (hover:hover){.dgx .axo polygon.f:hover{fill:rgba(23,97,60,.45);stroke:#fff}
+.dgx .axo #bandas:hover polygon.f.on:not(:hover){fill:rgba(15,74,45,.18)}
 .dgx .axo polygon.f.on:hover{fill:rgba(15,74,45,.72)}}
+@media (prefers-reduced-motion:reduce){.dgx .axo #bandas.invita polygon.f{animation:none}}
 .dgx .rot path{stroke:var(--tinta);stroke-width:4;fill:none}
 .dgx .rot text{font-family:var(--f-txt);font-weight:700;font-size:58px;letter-spacing:.2em;fill:var(--tinta)}
 .dgx .calle-somb{stroke:rgba(12,20,16,.9)!important;stroke-width:14px!important;filter:drop-shadow(0 0 18px rgba(0,0,0,.75))}
@@ -62,7 +66,7 @@
 .dgx .calle{font-family:var(--f-txt);font-weight:800;font-size:66px;letter-spacing:.2em;fill:#fff;paint-order:stroke;stroke:rgba(40,46,44,.55);stroke-width:6px}
 .dgx .torre-n{font-family:var(--f-num);font-weight:600;font-size:46px;fill:var(--tinta);paint-order:stroke;stroke:#fff;stroke-width:12px;pointer-events:none}
 .dgx .axo-et{margin:0;background:var(--verde);color:#fff;font-weight:700;font-size:16px;padding:10px 14px;text-align:center}
-.dgx .pisos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0}
+.dgx .pisos{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px;margin:16px 0;scroll-margin-top:88px}
 .dgx .pisos button{border:1px solid var(--linea);background:var(--papel);border-radius:12px;padding:12px 8px;text-align:center;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px}
 .dgx .pisos b{display:block;font-size:17px;line-height:1.2;white-space:nowrap}
 .dgx .pisos small{display:block;font-size:14px;color:var(--tinta-2);font-weight:600;line-height:1.2;white-space:nowrap}
