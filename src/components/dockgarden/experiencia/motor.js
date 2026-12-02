@@ -76,7 +76,8 @@ function nota(tk,nv){var el=$('axoNota');if(mq.matches)return;
   var ds=U.filter(function(u){return u.p===nv.n&&u.e==='d'}),ps=ds.map(function(u){return u.$}).filter(function(p){return p>0});
   var x=nv.n===0?'Paseo comercial':(ds.length?ds.length+' en venta'+(ps.length?' · desde '+usd(Math.min.apply(null,ps)):''):'Sin unidades en venta');
   el.textContent='';var b=document.createElement('b');b.textContent=nv.t;var s=document.createElement('span');s.textContent=x;el.appendChild(b);el.appendChild(s);
-  var q=BANDAS[tk][nv.k];el.style.left=(q[2][0]/3840*100)+'%';el.style.top=(((q[2][1]+q[3][1])/2+300)/2700*$('axo').clientHeight)+'px';el.hidden=false}
+  var q=BANDAS[tk][nv.k];el.style.left=(q[2][0]/3840*100)+'%';el.style.top=(((q[2][1]+q[3][1])/2+300)/2700*$('axo').getBoundingClientRect().height)+'px';el.hidden=false;
+  var caja=el.parentNode.clientWidth;el.classList.toggle('izq',q[2][0]/3840*caja+16+el.offsetWidth>caja-8);if(el.classList.contains('izq'))el.style.left=(q[0][0]/3840*100)+'%'}
 g.addEventListener('pointerleave',function(){$('axoNota').hidden=true},{signal:sg});
 
 /* botones de piso */

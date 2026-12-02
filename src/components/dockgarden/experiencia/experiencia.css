@@ -60,7 +60,8 @@
 .dgx .axo #bandas:hover polygon.f.on:not(:hover){fill:rgba(15,74,45,.18)}
 .dgx .axo polygon.f.on:hover{fill:rgba(15,74,45,.72)}}
 @media (prefers-reduced-motion:reduce){.dgx .axo #bandas.invita polygon.f{animation:none}}
-.dgx .axo-nota{position:absolute;transform:translate(16px,-50%);background:#fff;color:var(--tinta);border-radius:10px;padding:9px 14px;box-shadow:0 8px 28px rgba(10,30,20,.22);pointer-events:none;white-space:nowrap;display:grid;gap:1px;font-size:15px;line-height:1.25}
+.dgx .axo-nota{position:absolute;transform:translate(16px,-50%);background:#fff;color:var(--tinta);border-radius:10px;padding:9px 14px;box-shadow:0 8px 28px rgba(10,30,20,.22);pointer-events:none;white-space:nowrap;display:grid;gap:1px;font-size:16px;line-height:1.25}
+.dgx .axo-nota.izq{transform:translate(calc(-100% - 16px),-50%)}
 .dgx .axo-nota[hidden]{display:none}
 .dgx .axo-nota b{font-weight:700;color:var(--verde)}
 .dgx .axo-nota span{font-family:var(--f-num,inherit);font-weight:600}
