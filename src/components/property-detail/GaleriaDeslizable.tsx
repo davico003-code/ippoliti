@@ -1,6 +1,13 @@
 'use client'
 
 // VISOR DE FOTOS A PANTALLA COMPLETA de la ficha (celu y compu, 25-oct-2026).
+//
+// CELU (David, 2-dic-2026): "como en Instagram, no deben correrse para el
+// costado con el dedo". En el celular las fotos van UNA ABAJO DE LA OTRA, a
+// todo el ancho y enteras (sin recorte), y se recorren bajando con el dedo. El
+// deslizamiento horizontal de abajo queda SOLO para la compu (flechas y
+// teclado). No volver a poner el carril horizontal en el celu.
+//
 // Antes era una pila vertical que aparecía de golpe y abría siempre en la foto
 // 1: tocabas la cuarta y caías arriba de todo, sin saber cuántas iban. Ahora
 // abre EN la foto tocada, se pasa de foto deslizando (scroll-snap nativo del
@@ -44,7 +51,7 @@ function scrollSuave(): ScrollBehavior {
  * por ancho). Se lee del scrollLeft en el próximo cuadro: el contador cambia al
  * pasar la mitad, como en Fotos del iPhone, sin re-render en cada píxel.
  */
-export function useFotoALaVista(n: number, inicial = 0) {
+export function useFotoALaVista(n: number, inicial = 0, vertical = false) {
   const ref = useRef<HTMLDivElement>(null)
   const [indice, setIndice] = useState(inicial)
   const raf = useRef(0)
@@ -54,9 +61,24 @@ export function useFotoALaVista(n: number, inicial = 0) {
       raf.current = 0
       const el = ref.current
       if (!el || !el.clientWidth) return
+      if (vertical) {
+        // Pila vertical (celu): cuenta la foto que cruza la mitad de la
+        // pantalla; al llegar al fondo es la última aunque sea bajita.
+        let k = 0
+        if (el.scrollTop + el.clientHeight >= el.scrollHeight - 2) k = n - 1
+        else {
+          const medio = el.scrollTop + el.clientHeight / 2
+          for (let i = 0; i < el.children.length; i++) {
+            if ((el.children[i] as HTMLElement).offsetTop <= medio) k = i
+            else break
+          }
+        }
+        setIndice(Math.min(n - 1, Math.max(0, k)))
+        return
+      }
       setIndice(Math.min(n - 1, Math.max(0, Math.round(el.scrollLeft / el.clientWidth))))
     })
-  }, [n])
+  }, [n, vertical])
   useEffect(() => () => { if (raf.current) cancelAnimationFrame(raf.current) }, [])
   return { ref, indice, onScroll }
 }
@@ -143,7 +165,10 @@ export default function GaleriaDeslizable({
 }) {
   const n = fotos.length
   const primera = Math.min(Math.max(0, inicio), Math.max(0, n - 1))
-  const { ref: carril, indice, onScroll } = useFotoALaVista(n, primera)
+  // Celu = pila vertical; compu = carril horizontal. Se decide una vez al abrir
+  // (el visor solo se monta en el navegador, nunca en el servidor).
+  const [vertical] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-width: 767px)').matches)
+  const { ref: carril, indice, onScroll } = useFotoALaVista(n, primera, vertical)
   const raiz = useRef<HTMLDivElement>(null)
   const botonCerrar = useRef<HTMLButtonElement>(null)
   const indiceRef = useRef(indice)
@@ -195,9 +220,15 @@ export default function GaleriaDeslizable({
   const ir = useCallback((d: number) => {
     const c = carril.current
     if (!c || !c.clientWidth) return
+    if (vertical) {
+      const k = Math.min(n - 1, Math.max(0, indiceRef.current + d))
+      const foto = c.children[k] as HTMLElement | undefined
+      if (foto) c.scrollTo({ top: foto.offsetTop, behavior: scrollSuave() })
+      return
+    }
     const k = Math.min(n - 1, Math.max(0, Math.round(c.scrollLeft / c.clientWidth) + d))
     c.scrollTo({ left: k * c.clientWidth, behavior: scrollSuave() })
-  }, [carril, n])
+  }, [carril, n, vertical])
 
   // Abre parado en la foto tocada ANTES de pintar (sin verse el salto desde la
   // 1), con el foco en la ✕ para el teclado y la entrada corta. Antes de mover
@@ -207,7 +238,8 @@ export default function GaleriaDeslizable({
   useLayoutEffect(() => {
     if (!abridor.current && document.activeElement instanceof HTMLElement) abridor.current = document.activeElement
     const c = carril.current
-    if (c) c.scrollLeft = primera * c.clientWidth
+    if (c && vertical) c.scrollTop = (c.children[primera] as HTMLElement | undefined)?.offsetTop ?? 0
+    else if (c) c.scrollLeft = primera * c.clientWidth
     botonCerrar.current?.focus({ preventScroll: true })
     if (sinMovimiento()) return
     raiz.current?.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: ENTRADA_MS, easing: 'ease-out' })
@@ -222,13 +254,13 @@ export default function GaleriaDeslizable({
     let ancho = carril.current?.clientWidth ?? 0
     const alinear = () => {
       const c = carril.current
-      if (!c || c.clientWidth === ancho) return
+      if (!c || vertical || c.clientWidth === ancho) return
       ancho = c.clientWidth
       c.scrollLeft = indiceRef.current * c.clientWidth
     }
     window.addEventListener('resize', alinear)
     return () => window.removeEventListener('resize', alinear)
-  }, [carril])
+  }, [carril, vertical])
 
   // Teclado (compu): Escape cierra SOLO el visor (en el panel la ficha también
   // se cierra con Escape: se escucha en captura y no se deja seguir); flechas
@@ -334,6 +366,33 @@ export default function GaleriaDeslizable({
       </div>
 
       <div className="relative min-h-0 flex-1">
+        {vertical ? (
+          // CELU: una abajo de la otra. touch-action deja bajar y hacer zoom
+          // con dos dedos, pero nada se corre para el costado.
+          <div
+            ref={carril}
+            onScroll={onScroll}
+            style={{ touchAction: 'pan-y pinch-zoom' }}
+            className="relative flex h-full flex-col gap-1 overflow-y-auto overflow-x-hidden overscroll-contain scrollbar-none"
+          >
+            {fotos.map((src, k) => (
+              <div key={`${k}-${src}`} className="w-full shrink-0 bg-white/[0.06]">
+                {/* width/height solo reservan el lugar (4:3) hasta que carga;
+                    después la foto queda con su proporción real, entera. */}
+                <Image
+                  src={src}
+                  alt={`Foto ${k + 1} de ${n} de ${titulo}`}
+                  width={1200}
+                  height={900}
+                  sizes="100vw"
+                  loading={Math.abs(k - primera) <= 1 ? 'eager' : 'lazy'}
+                  draggable={false}
+                  className="block h-auto w-full select-none"
+                />
+              </div>
+            ))}
+          </div>
+        ) : (
         <div
           ref={carril}
           onScroll={onScroll}
@@ -359,8 +418,9 @@ export default function GaleriaDeslizable({
             </div>
           ))}
         </div>
+        )}
 
-        {n > 1 && (
+        {n > 1 && !vertical && (
           <>
             <button
               type="button"
