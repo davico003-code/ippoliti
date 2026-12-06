@@ -89,7 +89,16 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
       <ul className="casas">
         {visibles.map(c => (
           <li key={c.id}>
-            <button type="button" className="casa" onClick={() => abrir(c)} aria-haspopup="dialog">
+            {/* Link real a la ficha (Google, abrir en otra pestaña); el toque normal abre la casa acá. */}
+            <a
+              href={`/propiedades/${c.slug}`}
+              className="casa"
+              onClick={e => {
+                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                e.preventDefault()
+                abrir(c)
+              }}
+            >
               <span className="casa-foto">
                 {c.fotos[0] && (
                   <Image
@@ -126,7 +135,7 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
                   <span className="ver">Ver la casa</span>
                 </span>
               </span>
-            </button>
+            </a>
           </li>
         ))}
       </ul>

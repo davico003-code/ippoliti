@@ -51,7 +51,7 @@
 .hsx .casas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
 @media (max-width:980px){.hsx .casas{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:640px){.hsx .casas{grid-template-columns:1fr;gap:16px}}
-.hsx .casa{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;border:1px solid var(--linea);border-radius:14px;
+.hsx .casa{text-decoration:none;display:flex;flex-direction:column;width:100%;height:100%;text-align:left;border:1px solid var(--linea);border-radius:14px;
   background:var(--papel);overflow:hidden;cursor:pointer;font:inherit;color:inherit;padding:0;
   transition:border-color .2s,box-shadow .2s,transform .2s}
 @media (hover:hover){.hsx .casa:hover{border-color:var(--verde);box-shadow:0 10px 30px rgba(10,30,20,.12);transform:translateY(-2px)}}
