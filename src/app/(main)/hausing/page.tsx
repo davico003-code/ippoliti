@@ -26,7 +26,7 @@ import "@/components/hausing/hausing.css"
 // barrio de nuestra base (lib/hausing.ts).
 
 export const metadata: Metadata = {
-  title: "Hausing — Casas de autor en los barrios más exclusivos de Funes",
+  title: "Hausing — Casas de diseño en los barrios más exclusivos de Funes",
   description:
     "Casas Hausing en venta en Funes Hills Cadaqués, Vida y Don Mateo. Pileta propia, losa radiante y aberturas con DVH. Fotos, ficha de cada casa, datos de cada barrio y visitas con SI INMOBILIARIA.",
   alternates: { canonical: "https://siinmobiliaria.com/hausing" },
@@ -175,7 +175,7 @@ export default async function HausingPage() {
           </div>
           <div className="pabajo">
             <h1 className="sube" style={{ "--d": "160ms" } as React.CSSProperties}>
-              Casas <b>de autor.</b>
+              Casas <b>de diseño.</b>
             </h1>
             <p className="plugar sube" style={{ "--d": "240ms" } as React.CSSProperties}>
               {n > 0
