@@ -8,6 +8,7 @@ const CASAS_3D: Record<number, string> = {
   7865564: 'v690', // Vida Barrio Cerrado, 430 m² totales
   7879685: 'dm', // Don Mateo, 306 m² totales
   7867761: 'v570', // Vida Barrio Cerrado, lote 59, en una planta
+  7875941: 'cq', // Cadaqués, lote 231
 }
 
 /** Casas de una sola planta: el visor no muestra el selector de planta. */
