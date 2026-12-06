@@ -54,6 +54,7 @@ import FeedbackDetalle from '../feedback/FeedbackDetalle'
 import AvisameSiBaja from './AvisameSiBaja'
 import ListaCercanos, { hayCercanos } from '../ListaCercanos'
 import type { LugarFicha } from '@/lib/cercanos'
+import { casa3dDe } from '@/lib/casas-3d'
 import TiemposViaje from './TiemposViaje'
 import type { TiemposViaje as Tiempos } from '@/lib/tiempos-viaje'
 
@@ -72,6 +73,7 @@ const NearbyPlacesSkeleton = () => (
 
 const PropertyMap = dynamic(() => import('../PropertyMap'), { ssr: false, loading: MapSkeleton })
 const BlueprintGallery = dynamic(() => import('../BlueprintGallery'), { ssr: false, loading: BlueprintSkeleton })
+const Casa3D = dynamic(() => import('./Casa3D'), { ssr: false, loading: MapSkeleton })
 const NearbyPlaces = dynamic(() => import('../NearbyPlaces'), { ssr: false, loading: NearbyPlacesSkeleton })
 
 const R = "var(--font-raleway, 'Raleway'), system-ui, sans-serif"
@@ -186,6 +188,7 @@ export default function PropertyDetailBody({
     )
   ) : null
   const blueprints = getBlueprintPhotos(property)
+  const casa3d = casa3dDe(property.id)
   const recorridos = videosPropios(property.videos)
   const videoOficina = videoOficinaSolo(property.videos)
   const address = property.fake_address || property.address
@@ -490,6 +493,16 @@ export default function PropertyDetailBody({
           </section>
         )
       })()}
+
+      {/* CASA EN 3D — solo las casas que tienen modelo armado (lib/casas-3d) */}
+      {casa3d && (
+        <SectionBoundary name="casa-3d">
+          <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
+            <TituloSeccion>Recorré la casa en 3D</TituloSeccion>
+            <Casa3D key={casa3d} clave={casa3d} />
+          </section>
+        </SectionBoundary>
+      )}
 
       {/* PLANOS */}
       {blueprints.length > 0 && (
