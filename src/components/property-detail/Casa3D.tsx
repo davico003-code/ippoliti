@@ -19,7 +19,6 @@ type Modelo = {
   w: number
   h: number
   mpp: number
-  nom: Record<Piso, [string, number, number][]>
   p: Record<Piso, { rects: number[][]; bb: number[]; alt?: boolean }>
 }
 
@@ -51,7 +50,6 @@ export default function Casa3D({ clave }: { clave: string }) {
   const unaPlanta = CASAS_UNA_PLANTA.has(clave)
   const escRef = useRef<HTMLDivElement>(null)
   const cvRef = useRef<HTMLCanvasElement>(null)
-  const rotRef = useRef<HTMLDivElement>(null)
   const motor = useRef<{ piso: (p: Piso) => void; zoom: (f: number) => void; arriba: (on: boolean) => void; plano: (on: boolean) => void } | null>(null)
   const [piso, setPiso] = useState<Piso>('pb')
   const [arriba, setArriba] = useState(false)
@@ -66,8 +64,7 @@ export default function Casa3D({ clave }: { clave: string }) {
   useEffect(() => {
     const esc = escRef.current
     const cv = cvRef.current
-    const rot = rotRef.current
-    if (!esc || !cv || !rot) return
+    if (!esc || !cv) return
     let vivo = true
     let fin: () => void = () => {}
 
@@ -169,45 +166,6 @@ export default function Casa3D({ clave }: { clave: string }) {
       const ajusta = () => {
         const a = ancho / Math.max(alto, 1)
         return a < 1.2 ? Math.min(1.2 / a, 1.9) : 1
-      }
-
-      let chips: { e: HTMLSpanElement; t: number; v: any }[] = []
-      const rotula = () => {
-        rot.textContent = ''
-        chips = M.nom[pisoAct].map((n) => {
-          const e = document.createElement('span')
-          e.className = s.rot
-          e.textContent = n[0]
-          rot.appendChild(e)
-          return { e, t: n[0].length, v: new THREE.Vector3((n[1] - M.w / 2) * M.mpp, 1.3, (n[2] - M.h / 2) * M.mpp) }
-        })
-      }
-      const vv = new THREE.Vector3()
-      const ubicaRotulos = (w: number, h: number) => {
-        const puestos: number[][] = []
-        chips.forEach((c) => {
-          if (modoPlano) {
-            c.e.style.display = 'none'
-            return
-          }
-          vv.copy(c.v).project(cam)
-          const x = (vv.x * 0.5 + 0.5) * w
-          const y = (-vv.y * 0.5 + 0.5) * h
-          const mw = c.t * 3.7 + 12
-          if (vv.z > 1 || x < mw || x > w - mw || y < 14 || y > h - 14) {
-            c.e.style.display = 'none'
-            return
-          }
-          for (const p of puestos) {
-            if (Math.abs(p[0] - x) < p[2] + mw && Math.abs(p[1] - y) < 26) {
-              c.e.style.display = 'none'
-              return
-            }
-          }
-          puestos.push([x, y, mw])
-          c.e.style.display = ''
-          c.e.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`
-        })
       }
 
       const relieve = () => {
@@ -324,7 +282,6 @@ export default function Casa3D({ clave }: { clave: string }) {
         }
         obj.set(ox, 0, oz * 0.6)
         tDist = dist = dBase
-        rotula()
         R.shadowMap.needsUpdate = true
         sucio = true
       }
@@ -376,7 +333,6 @@ export default function Casa3D({ clave }: { clave: string }) {
         cam.position.set(obj.x + D * si * Math.sin(az), D * Math.cos(pol), obj.z + D * si * Math.cos(az))
         cam.lookAt(obj)
         R.render(escena, cam)
-        ubicaRotulos(ancho, alto)
       }
 
       // Arrastre: horizontal gira; vertical inclina solo con mouse (en el celu
@@ -484,7 +440,6 @@ export default function Casa3D({ clave }: { clave: string }) {
         cv.removeEventListener('pointercancel', suelta)
         cv.removeEventListener('keydown', tecla)
         cv.removeEventListener('webglcontextrestored', vuelve)
-        rot.textContent = ''
         sombra.geometry.dispose()
         sombra.material.dispose()
         motor.current = null
@@ -540,7 +495,6 @@ export default function Casa3D({ clave }: { clave: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img className={s.espera} src={`${base}plano-${piso}.webp`} alt="Plano de la casa" loading="lazy" decoding="async" />
         <canvas ref={cvRef} tabIndex={0} role="img" aria-label="Modelo 3D de la casa. Arrastrá para girarlo; con el teclado, flechas para girar y más o menos para acercar." />
-        <div ref={rotRef} aria-hidden="true" />
         {!error && <div className={s.ayuda}>Arrastrá para girar</div>}
         {error && <div className={s.error}>No se pudo cargar el modelo. Probá recargar la página.</div>}
       </div>

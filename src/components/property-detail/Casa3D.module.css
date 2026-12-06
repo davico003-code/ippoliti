@@ -12,7 +12,6 @@
 .espera{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;padding:6%;opacity:.55}
 .listo .espera{display:none}
 .esc:not(.listo) canvas{visibility:hidden}
-.rot{position:absolute;left:0;top:0;pointer-events:none;font-size:12.5px;font-weight:600;background:rgba(255,255,255,.92);color:#16201b;padding:3px 9px;border-radius:999px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.14);will-change:transform}
 .ayuda{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);background:rgba(22,32,27,.82);color:#fff;font-size:13.5px;font-weight:500;padding:7px 14px;border-radius:999px;pointer-events:none;transition:opacity .4s;white-space:nowrap}
 .tocado .ayuda{opacity:0}
 .error{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:20px;text-align:center;font-weight:600;color:#16201b}
@@ -27,6 +26,5 @@
   .zoom{gap:6px;margin-right:0}
   .zoom button{width:40px}
   .ctl>button{flex:1;min-width:0;padding:0 6px;font-size:13px;white-space:nowrap}
-  .rot{font-size:11.5px;padding:2px 7px}
 }
 @media (prefers-reduced-motion:reduce){.caja *{transition:none!important}}
