@@ -48,6 +48,7 @@ import {
   fotoPrincipalParaBuscadores,
 } from '@/lib/fotos-fijas';
 import { cercanosGuardados } from '@/lib/cercanos';
+import { casa3dDe } from '@/lib/casas-3d';
 import { tiemposGuardados } from '@/lib/tiempos-viaje';
 import { recortarDescripcion, tituloConMarca } from '@/lib/seo/metas';
 import { videosPropios } from '@/lib/video-oficina';
@@ -488,6 +489,7 @@ export default async function PropertyPage({ params }: Props) {
             // sección. Si no, queda un botón visible que no lleva a ningún lado
             // (pasa en ~1 de cada 10 fichas, las que no tienen plano cargado).
             ...(description ? [{ id: 'descripcion', label: 'Descripción' }] : []),
+            ...(casa3dDe(property.id) ? [{ id: 'casa-3d', label: 'Casa en 3D' }] : []),
             ...(getBlueprintPhotos(property).length > 0
               ? [{ id: 'planos', label: 'Planos' }]
               : []),
