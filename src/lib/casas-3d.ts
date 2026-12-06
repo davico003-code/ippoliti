@@ -7,7 +7,11 @@ const CASAS_3D: Record<number, string> = {
   7868679: 'v700', // Vida Barrio Cerrado, 354 m² totales
   7865564: 'v690', // Vida Barrio Cerrado, 430 m² totales
   7879685: 'dm', // Don Mateo, 306 m² totales
+  7867761: 'v570', // Vida Barrio Cerrado, lote 59, en una planta
 }
+
+/** Casas de una sola planta: el visor no muestra el selector de planta. */
+export const CASAS_UNA_PLANTA = new Set(['v570'])
 
 /** Carpeta del modelo 3D de la propiedad, o null si no tiene. */
 export function casa3dDe(propertyId: number | string | null | undefined): string | null {

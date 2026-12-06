@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { trackEvent } from '@/lib/analytics'
+import { CASAS_UNA_PLANTA } from '@/lib/casas-3d'
 import s from './Casa3D.module.css'
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -47,6 +48,7 @@ function traeThree(): Promise<any> {
 }
 
 export default function Casa3D({ clave }: { clave: string }) {
+  const unaPlanta = CASAS_UNA_PLANTA.has(clave)
   const escRef = useRef<HTMLDivElement>(null)
   const cvRef = useRef<HTMLCanvasElement>(null)
   const rotRef = useRef<HTMLDivElement>(null)
@@ -527,10 +529,12 @@ export default function Casa3D({ clave }: { clave: string }) {
 
   return (
     <div className={s.caja}>
-      <div className={s.pisos} role="group" aria-label="Elegir planta">
-        <button type="button" aria-pressed={piso === 'pb'} onClick={() => elige('pb')}>Planta baja</button>
-        <button type="button" aria-pressed={piso === 'pa'} onClick={() => elige('pa')}>Planta alta</button>
-      </div>
+      {!unaPlanta && (
+        <div className={s.pisos} role="group" aria-label="Elegir planta">
+          <button type="button" aria-pressed={piso === 'pb'} onClick={() => elige('pb')}>Planta baja</button>
+          <button type="button" aria-pressed={piso === 'pa'} onClick={() => elige('pa')}>Planta alta</button>
+        </div>
+      )}
 
       <div ref={escRef} className={`${s.esc} ${listo ? s.listo : ''} ${tocado ? s.tocado : ''}`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
