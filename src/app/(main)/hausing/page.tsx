@@ -55,7 +55,6 @@ function lista(xs: string[]): string {
 function casaDe(property: TokkoProperty, ficha: FichaHausing): CasaHausing {
   const titulo = property.publication_title || property.address
   const barrio = ficha.barrio
-  const fb = barrio ? fichaBarrio(barrio) : null
   const construida = ficha.construida ? Math.round(ficha.construida) : null
   const plural = (n: number, uno: string, varios: string) => (n === 1 ? uno : varios)
   return {
@@ -66,7 +65,6 @@ function casaDe(property: TokkoProperty, ficha: FichaHausing): CasaHausing {
     barrioKey: barrio?.key ?? null,
     barrioNombre: barrio?.nombre ?? null,
     barrioHref: barrio?.href ?? null,
-    barrioResumen: fb ? fb.datos.map(d => `${d.label} ${d.valor}${d.unidad ? ` ${d.unidad}` : ""}`).join(" · ") : null,
     estado: ficha.estado,
     fotos: ficha.fotos,
     precio: formatPrice(property),
@@ -204,7 +202,7 @@ export default async function HausingPage() {
       {/* Elegí tu casa */}
       <section id="casas">
         <div className="wrap">
-          <h2>Elegí tu casa</h2>
+          <h2>Las casas</h2>
           {n === 0 ? (
             <p className="vacio">
               Estamos actualizando las casas.{" "}

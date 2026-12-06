@@ -18,7 +18,6 @@ export interface CasaHausing {
   barrioKey: string | null
   barrioNombre: string | null
   barrioHref: string | null
-  barrioResumen: string | null
   estado: { tipo: 'inmediata' | 'obra' | 'estrenar'; label: string } | null
   fotos: string[]
   precio: string
@@ -48,7 +47,7 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
     if (window.history.state?.hsxCasa) window.history.back()
     else {
       setAbierta(null)
-      if (HASH.test(window.location.hash)) window.history.replaceState(null, '', window.location.pathname)
+      if (HASH.test(window.location.hash)) window.history.replaceState(null, '', window.location.pathname + window.location.search)
     }
   }, [])
 
@@ -88,7 +87,7 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
       )}
 
       <ul className="casas">
-        {visibles.map((c, i) => (
+        {visibles.map(c => (
           <li key={c.id}>
             <button type="button" className="casa" onClick={() => abrir(c)} aria-haspopup="dialog">
               <span className="casa-foto">
@@ -97,7 +96,6 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
                     src={c.fotos[0]}
                     alt={`${c.nombre}${c.barrioNombre ? `, ${c.barrioNombre}` : ''}`}
                     fill
-                    priority={i < 2}
                     sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px"
                   />
                 )}
@@ -141,8 +139,15 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
           e.preventDefault()
           cerrar()
         }}
+        // Por si el navegador la cierra por su cuenta (sin pasar por "cancel").
+        onClose={() => {
+          if (abierta) cerrar()
+        }}
+        // Clic en el fondo oscuro (fuera del recuadro) = cerrar.
         onClick={e => {
-          if (e.target === e.currentTarget) cerrar()
+          if (e.target !== e.currentTarget) return
+          const r = e.currentTarget.getBoundingClientRect()
+          if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) cerrar()
         }}
       >
         {abierta && <Casa key={abierta.id} c={abierta} cerrar={cerrar} />}
@@ -162,7 +167,7 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
       width={1200}
       height={800}
       sizes="(max-width:860px) 100vw, 700px"
-      priority={i === 0}
+      loading={i === 0 ? 'eager' : 'lazy'}
     />
   )
   return (
@@ -212,7 +217,6 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
         {c.barrioNombre && (
           <div className="elbarrio">
             <strong>{c.barrioNombre}</strong>
-            {c.barrioResumen && <span>{c.barrioResumen}</span>}
             {c.barrioHref && <Link href={c.barrioHref}>Conocer el barrio</Link>}
           </div>
         )}
@@ -226,7 +230,7 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
 
       <div className="pie-celu solo-celu">
         <HausingWhatsLink mensaje={mensaje} propertyId={c.id} titulo={c.titulo} className="btn wa">
-          Consultar por esta casa
+          Consultar
         </HausingWhatsLink>
       </div>
     </>
