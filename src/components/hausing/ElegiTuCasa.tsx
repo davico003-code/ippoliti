@@ -2,12 +2,13 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, X } from 'lucide-react'
+import { ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react'
 import Image from '@/components/Imagen'
 import HausingWhatsLink from './HausingWhatsLink'
 
-// "Elegí tu casa": las casas de Hausing a la vista, filtradas por barrio, y cada
-// una se abre con un toque (fotos + ficha + consultar) sin salir de la página.
+// "La colección": un escenario a pantalla completa que pasa de casa en casa
+// (como las historias), con las cinco siempre a un toque; cada una se abre
+// (fotos + ficha + consultar) sin salir de la página.
 // En el celular las fotos van una abajo de la otra (regla de la web, 2-dic-2026).
 
 export interface CasaHausing {
@@ -26,18 +27,64 @@ export interface CasaHausing {
 }
 
 const HASH = /^#casa-(\d+)$/
+const PASO_MS = 6000
+const dos = (x: number) => String(x).padStart(2, '0')
 
 export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
-  const [barrio, setBarrio] = useState<string | null>(null)
+  const [i, setI] = useState(0)
+  // Pasa sola de casa en casa (como las historias) hasta que la persona elige una.
+  const [sola, setSola] = useState(true)
+  const [aLaVista, setALaVista] = useState(false)
+  const [encima, setEncima] = useState(false)
+  // "Reducir movimiento" del teléfono: no pasa sola.
+  const [quieto, setQuieto] = useState(false)
+  // Las fotos se piden de a una: la que se ve y la que sigue.
+  const [vistas, setVistas] = useState<Set<number>>(() => new Set())
   const [abierta, setAbierta] = useState<CasaHausing | null>(null)
   const hoja = useRef<HTMLDialogElement>(null)
+  const escenario = useRef<HTMLDivElement>(null)
+  const n = casas.length
+  const actual = casas[Math.min(i, n - 1)]
 
-  const barrios = Array.from(
-    new Map(casas.filter(c => c.barrioKey).map(c => [c.barrioKey!, c.barrioNombre!])).entries(),
+  const elegir = useCallback(
+    (k: number) => {
+      setSola(false)
+      setI(((k % n) + n) % n)
+    },
+    [n],
   )
-  const visibles = barrio ? casas.filter(c => c.barrioKey === barrio) : casas
+
+  useEffect(() => {
+    const el = escenario.current
+    if (!el) return
+    const io = new IntersectionObserver(([e]) => setALaVista(e.isIntersecting), { threshold: 0.5 })
+    io.observe(el)
+    return () => io.disconnect()
+  }, [])
+
+  useEffect(() => {
+    setQuieto(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }, [])
+
+  useEffect(() => {
+    if (!aLaVista) return
+    setVistas(v => {
+      const sig = (i + 1) % n
+      if (v.has(i) && v.has(sig)) return v
+      return new Set(v).add(i).add(sig)
+    })
+  }, [aLaVista, i, n])
+
+  const corriendo = sola && aLaVista && !abierta && !encima && !quieto && n > 1
+
+  useEffect(() => {
+    if (!corriendo) return
+    const t = window.setTimeout(() => setI(x => (x + 1) % n), PASO_MS)
+    return () => window.clearTimeout(t)
+  }, [corriendo, i, n])
 
   const abrir = useCallback((c: CasaHausing, conHistorial = true) => {
+    setSola(false)
     setAbierta(c)
     // El Atrás del teléfono cierra la casa en vez de sacarte de la página.
     if (conHistorial) window.history.pushState({ hsxCasa: c.id }, '', `#casa-${c.id}`)
@@ -70,71 +117,116 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
     if (abierta) d.scrollTop = 0
   }, [abierta])
 
+  const mensaje = `Hola, me interesa la casa Hausing ${actual.nombre}${actual.barrioNombre ? ` en ${actual.barrioNombre}` : ''}. ¿Podemos coordinar una visita?`
+
   return (
     <>
-      {barrios.length > 1 && (
-        <div className="filtros" role="group" aria-label="Filtrar por barrio">
-          <button type="button" aria-pressed={barrio === null} onClick={() => setBarrio(null)}>
-            Todas<small>{casas.length}</small>
-          </button>
-          {barrios.map(([key, nombre]) => (
-            <button key={key} type="button" aria-pressed={barrio === key} onClick={() => setBarrio(key)}>
-              {nombre}
-              <small>{casas.filter(c => c.barrioKey === key).length}</small>
-            </button>
-          ))}
+      <div
+        className="esc"
+        ref={escenario}
+        onFocusCapture={() => setSola(false)}
+        onPointerEnter={e => e.pointerType === 'mouse' && setEncima(true)}
+        onPointerLeave={() => setEncima(false)}
+      >
+        <div className="esc-fotos" aria-hidden="true">
+          {casas.map((c, k) =>
+            c.fotos[0] && vistas.has(k) ? (
+              <Image
+                key={c.id}
+                src={c.fotos[0]}
+                alt=""
+                fill
+                sizes="100vw"
+                className={k === i ? 'on' : ''}
+              />
+            ) : null,
+          )}
         </div>
-      )}
+        <div className="esc-velo" />
+        {n > 1 && (
+          <>
+            <button type="button" className="esc-lado izq" onClick={() => elegir(i - 1)} aria-label="Casa anterior">
+              <ChevronLeft aria-hidden="true" />
+            </button>
+            <button type="button" className="esc-lado der" onClick={() => elegir(i + 1)} aria-label="Casa siguiente">
+              <ChevronRight aria-hidden="true" />
+            </button>
+          </>
+        )}
 
-      <ul className="casas">
-        {visibles.map(c => (
+        <div className="wrap esc-cont">
+          <ol className="esc-tabs">
+            {casas.map((c, k) => (
+              <li key={c.id}>
+                <button
+                  type="button"
+                  onClick={() => elegir(k)}
+                  aria-current={k === i ? 'true' : undefined}
+                  aria-label={`${c.nombre}${c.barrioNombre ? `, ${c.barrioNombre}` : ''}, ${c.precio}`}
+                >
+                  <span className={`barra ${k < i ? 'llena' : ''}`}>
+                    {k === i && <i key={`${i}-${corriendo}`} className={corriendo ? 'corre' : 'llena'} />}
+                  </span>
+                  <span className="num tn">{dos(k + 1)}</span>
+                  <span className="td">
+                    <b>{c.nombre}</b>
+                    {c.barrioNombre && <span>{c.barrioNombre}</span>}
+                  </span>
+                  <span className="num tp">{c.precio}</span>
+                </button>
+              </li>
+            ))}
+          </ol>
+
+          <div className="esc-info" key={actual.id}>
+            <span className="num esc-num" aria-hidden="true">
+              {dos(i + 1)}
+            </span>
+            <div className="esc-txt">
+              {actual.barrioNombre && <p className="rotulo">{actual.barrioNombre}</p>}
+              <h3 onClick={() => abrir(actual)}>{actual.nombre}</h3>
+              {actual.estado && (
+                <p className={`est ${actual.estado.tipo === 'obra' ? 'obra' : ''}`}>
+                  <i aria-hidden="true" />
+                  {actual.estado.label}
+                </p>
+              )}
+              <p className="datos">
+                {actual.resumen.map(([valor, etiqueta]) => (
+                  <span key={etiqueta}>
+                    <b>{valor}</b> {etiqueta}
+                  </span>
+                ))}
+              </p>
+              <p className="num precio">{actual.precio}</p>
+              <div className="esc-bot">
+                {/* Link real a la ficha (Google, abrir en otra pestaña); el toque normal abre la casa acá. */}
+                <a
+                  href={`/propiedades/${actual.slug}`}
+                  className="btn claro"
+                  onClick={e => {
+                    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
+                    e.preventDefault()
+                    abrir(actual)
+                  }}
+                >
+                  Ver la casa <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </a>
+                <HausingWhatsLink mensaje={mensaje} propertyId={actual.id} titulo={actual.titulo} className="btn vidrio solo-compu">
+                  Consultar
+                </HausingWhatsLink>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Las fichas de todas las casas, para Google y lectores de pantalla. */}
+      <ul className="hsx-oculto">
+        {casas.map(c => (
           <li key={c.id}>
-            {/* Link real a la ficha (Google, abrir en otra pestaña); el toque normal abre la casa acá. */}
-            <a
-              href={`/propiedades/${c.slug}`}
-              className="casa"
-              onClick={e => {
-                if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return
-                e.preventDefault()
-                abrir(c)
-              }}
-            >
-              <span className="casa-foto">
-                {c.fotos[0] && (
-                  <Image
-                    src={c.fotos[0]}
-                    alt={`${c.nombre}${c.barrioNombre ? `, ${c.barrioNombre}` : ''}`}
-                    fill
-                    sizes="(max-width:640px) 100vw, (max-width:980px) 50vw, 380px"
-                  />
-                )}
-                {c.estado && (
-                  <span className={`estado ${c.estado.tipo === 'obra' ? 'obra' : ''}`}>
-                    <i aria-hidden="true" />
-                    {c.estado.label}
-                  </span>
-                )}
-                {c.fotos.length > 1 && (
-                  <span className="nfotos">
-                    <span className="num">{c.fotos.length}</span> fotos
-                  </span>
-                )}
-              </span>
-              <span className="casa-txt">
-                {c.barrioNombre && <span className="rotulo">{c.barrioNombre}</span>}
-                <strong className="nombre">{c.nombre}</strong>
-                <span className="datos">
-                  {c.resumen.map(([valor, etiqueta]) => (
-                    <span key={etiqueta}>
-                      <b>{valor}</b> {etiqueta}
-                    </span>
-                  ))}
-                </span>
-                <span className="casa-pie">
-                  <span className="precio">{c.precio}</span>
-                  <span className="ver">Ver la casa</span>
-                </span>
-              </span>
+            <a href={`/propiedades/${c.slug}`}>
+              {c.titulo} — {c.precio}
             </a>
           </li>
         ))}
@@ -199,15 +291,15 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
             {c.precio}
           </p>
           {c.estado && (
-            <span className={`est ${c.estado.tipo === 'obra' ? 'obra' : ''}`}>
+            <p className={`est ${c.estado.tipo === 'obra' ? 'obra' : ''}`}>
               <i aria-hidden="true" />
               {c.estado.label}
-            </span>
+            </p>
           )}
         </div>
 
         <div className="acc solo-compu">
-          <HausingWhatsLink mensaje={mensaje} propertyId={c.id} titulo={c.titulo} className="btn wa">
+          <HausingWhatsLink mensaje={mensaje} propertyId={c.id} titulo={c.titulo} className="btn claro">
             Consultar
           </HausingWhatsLink>
         </div>
@@ -230,7 +322,7 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
           </div>
         )}
 
-        <Link href={`/propiedades/${c.slug}`} className="btn sec">
+        <Link href={`/propiedades/${c.slug}`} className="btn vidrio">
           Ficha completa <ArrowRight className="h-4 w-4" aria-hidden="true" />
         </Link>
       </div>
@@ -238,7 +330,7 @@ function Casa({ c, cerrar }: { c: CasaHausing; cerrar: () => void }) {
       {resto.length > 0 && <div className="fotos resto">{resto.map((src, i) => foto(src, i + 1))}</div>}
 
       <div className="pie-celu solo-celu">
-        <HausingWhatsLink mensaje={mensaje} propertyId={c.id} titulo={c.titulo} className="btn wa">
+        <HausingWhatsLink mensaje={mensaje} propertyId={c.id} titulo={c.titulo} className="btn claro">
           Consultar
         </HausingWhatsLink>
       </div>

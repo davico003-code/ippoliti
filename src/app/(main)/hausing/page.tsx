@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import Image from "@/components/Imagen"
 import Link from "next/link"
-import { Check } from "lucide-react"
 import { getPropertyById, formatPrice, generatePropertySlug } from "@/lib/tokko"
 import type { TokkoProperty } from "@/lib/tokko"
 import {
@@ -19,17 +18,17 @@ import ElegiTuCasa, { type CasaHausing } from "@/components/hausing/ElegiTuCasa"
 import BreadcrumbJsonLd from "@/components/seo/BreadcrumbJsonLd"
 import "@/components/hausing/hausing.css"
 
-// Hausing, versión funcional (dic-2026): portada limpia con un solo botón, las
-// casas a la vista para elegir (filtro por barrio), cada una se abre con un
-// toque sin salir de la página, y cada cosa aparece UNA sola vez (lo que trae
-// cada casa, los barrios). Mismo lenguaje que Dock Garden y Galinda!.
+// Hausing (dic-2026): el impacto de la "Colección" (negro, fotos a sangre,
+// tipografía fina a gran escala) con el uso de la versión funcional: un
+// escenario a pantalla completa que pasa de casa en casa, cada una se abre con
+// un toque sin salir de la página, y cada cosa aparece UNA sola vez.
 // Todo lo que se ve de cada casa sale de su ficha en HILO y los datos de cada
 // barrio de nuestra base (lib/hausing.ts).
 
 export const metadata: Metadata = {
-  title: "Hausing — Casas de autor en los barrios más exclusivos de Funes",
+  title: "Hausing — Casas de diseño en los barrios más exclusivos de Funes",
   description:
-    "Casas Hausing en venta en Funes Hills Cadaqués, Vida y Don Mateo. Pileta propia, losa radiante y aberturas con DVH. Fotos, ficha de cada casa, datos de cada barrio y visitas con SI INMOBILIARIA.",
+    "Casas Hausing en venta en Funes Hills Cadaqués, Vida y Don Mateo. Aberturas línea A30 con DVH, porcelanatos rectificados, losa radiante y piscina. Fotos, ficha de cada casa, datos de cada barrio y visitas con SI INMOBILIARIA.",
   alternates: { canonical: "https://siinmobiliaria.com/hausing" },
   openGraph: {
     title: "Casas Hausing en Funes",
@@ -115,6 +114,7 @@ export default async function HausingPage() {
   const inmediatas = ordenadas.filter(r => r.ficha.estado?.tipo === "inmediata").length
   // La portada usa la 2ª foto de la primera casa (exterior con pileta): la 1ª ya es la de su tarjeta.
   const portada = ordenadas[0]?.ficha.fotos[1] ?? ordenadas[0]?.ficha.fotos[0] ?? null
+  const fotoCierre = ordenadas[1]?.ficha.fotos[1] ?? portada
 
   const cifras: [string, string][] = [
     ["Casas en venta", String(n)],
@@ -150,11 +150,9 @@ export default async function HausingPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(itemListJsonLd).replace(/</g, "\\u003c") }}
       />
 
-      {/* Portada: una frase y un botón */}
+      {/* Portada: foto a sangre (video en el celular), una frase y un botón */}
       <section className="portada">
-        {portada && (
-          <Image src={portada} alt="Casa Hausing en Funes" fill priority sizes="100vw" className="fondo hidden sm:block" />
-        )}
+        {portada && <Image src={portada} alt="Casa Hausing en Funes" fill priority sizes="100vw" className="fondo hidden sm:block" />}
         <video
           className="fondo sm:hidden"
           autoPlay
@@ -170,67 +168,72 @@ export default async function HausingPage() {
         </video>
         <div className="velo" />
         <div className="wrap pcont">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/hausing-logo.svg" alt="Hausing" className="plogo" width={120} height={30} />
-          <div>
-            <h1>Elegí tu casa en Funes.</h1>
-            <p className="plugar">
+          <div className="parriba sube">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/hausing-logo.svg" alt="Hausing" className="plogo" width={120} height={30} />
+            <span>Funes</span>
+          </div>
+          <div className="pabajo">
+            <h1 className="sube" style={{ "--d": "160ms" } as React.CSSProperties}>
+              Casas <b>de diseño.</b>
+            </h1>
+            <p className="plugar sube" style={{ "--d": "240ms" } as React.CSSProperties}>
               {n > 0
-                ? `${PALABRAS[n] ?? n} ${n === 1 ? "casa" : "casas"} Hausing en ${lista(barrios.map(b => b.nombre))}.`
+                ? `${PALABRAS[n] ?? n} ${n === 1 ? "casa" : "casas"} en ${lista(barrios.map(b => b.nombre))}. Elegí la tuya.`
                 : "Casas Hausing en los mejores barrios de Funes."}
             </p>
-            <a href="#casas" className="btn pri">
+            <a href="#casas" className="btn claro sube" style={{ "--d": "320ms" } as React.CSSProperties}>
               Ver las casas
             </a>
+            {n > 0 && (
+              <dl className="cifras sube" style={{ "--d": "420ms" } as React.CSSProperties}>
+                {cifras.map(([label, valor]) => (
+                  <div key={label}>
+                    <dd>{valor}</dd>
+                    <dt>{label}</dt>
+                  </div>
+                ))}
+              </dl>
+            )}
           </div>
         </div>
       </section>
 
-      {n > 0 && (
-        <div className="cifras">
-          <dl className="wrap">
-            {cifras.map(([label, valor]) => (
-              <div key={label}>
-                <dt>{label}</dt>
-                <dd className="num">{valor}</dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-      )}
-
-      {/* Elegí tu casa */}
+      {/* La colección: un escenario que pasa de casa en casa */}
       <section id="casas">
-        <div className="wrap">
-          <h2>Las casas</h2>
-          {n === 0 ? (
-            <p className="vacio">
+        {n === 0 ? (
+          <div className="wrap intro">
+            <p className="b">
               Estamos actualizando las casas.{" "}
-              <HausingWhatsLink mensaje="Hola, quiero información sobre las casas Hausing." className="ver">
+              <HausingWhatsLink mensaje="Hola, quiero información sobre las casas Hausing." className="guia">
                 Escribinos
               </HausingWhatsLink>{" "}
               y te contamos qué hay disponible.
             </p>
-          ) : (
-            <>
-              <p className="bajada">Tocá una casa para ver sus fotos y su ficha.</p>
-              <ElegiTuCasa casas={casas} />
-            </>
-          )}
-        </div>
+          </div>
+        ) : (
+          <ElegiTuCasa casas={casas} />
+        )}
       </section>
 
-      {/* Lo que trae cada casa */}
-      <section className="trae">
+      {/* Lo que tienen todas, una sola vez */}
+      <section className="estandar">
         <div className="wrap">
-          <h2>Lo que trae cada casa</h2>
-          <p className="bajada">Cambian el barrio, el lote y el diseño. Esto lo tienen todas.</p>
-          <ul>
-            {ESTANDAR_HAUSING.map(e => (
+          <div className="cab aparece">
+            <div>
+              <p className="rotulo">En todas las casas</p>
+              <h2>
+                Calidad <b>Hausing.</b>
+              </h2>
+            </div>
+            <p className="b">Cambian el barrio, el lote y el diseño. Lo que sigue lo tienen todas.</p>
+          </div>
+          <ul className="aparece">
+            {ESTANDAR_HAUSING.map((e, i) => (
               <li key={e.titulo}>
-                <Check className="h-5 w-5" aria-hidden="true" />
+                <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <b>{e.titulo}</b>
-                <span>{e.detalle}</span>
+                {e.detalle && <p>{e.detalle}</p>}
               </li>
             ))}
           </ul>
@@ -239,10 +242,14 @@ export default async function HausingPage() {
 
       {/* Los barrios, una sola vez cada uno */}
       {barrios.length > 0 && (
-        <section>
+        <section className="losbarrios">
           <div className="wrap">
-            <h2>Los barrios</h2>
-            <p className="bajada">Los datos de cada barrio, relevados por SI INMOBILIARIA.</p>
+            <div className="aparece">
+              <p className="rotulo">Datos relevados por SI INMOBILIARIA</p>
+              <h2>
+                Los <b>barrios.</b>
+              </h2>
+            </div>
             <div className="barrios">
               {barrios.map(b => (
                 <Barrio key={b.key} barrio={b} casas={casas.filter(c => c.barrioKey === b.key).length} />
@@ -252,22 +259,28 @@ export default async function HausingPage() {
         </section>
       )}
 
-      {/* Cierre */}
+      {/* Cierre: foto a sangre */}
       <section className="cierre">
-        <div className="wrap">
-          <h2>Vení a conocerlas</h2>
-          <p className="bajada">Coordinamos la visita en el horario que te quede cómodo.</p>
+        {fotoCierre && <Image src={fotoCierre} alt="" fill sizes="100vw" />}
+        <div className="velo" />
+        <div className="wrap c aparece">
+          <p className="rotulo sin">Visita privada</p>
+          <h2>
+            Conocelas <b>en persona.</b>
+          </h2>
+          <p className="b">Coordinamos la visita en el horario que te quede cómodo.</p>
           <div className="bot">
-            <HausingWhatsLink mensaje={MENSAJE_GENERAL} className="btn wa">
+            <HausingWhatsLink mensaje={MENSAJE_GENERAL} className="btn claro">
               Consultar
             </HausingWhatsLink>
-            <a href={`tel:${TEL}`} className="btn sec">
+            <a href={`tel:${TEL}`} className="btn vidrio">
               Llamar <span className="num">{TEL_LABEL}</span>
             </a>
           </div>
-          <p className="firma">
-            Construye Hausing · Comercializa SI INMOBILIARIA · <Link href="/propiedades">Todas las propiedades</Link>
-          </p>
+        </div>
+        <div className="wrap firma">
+          <span>Hausing construye · SI INMOBILIARIA comercializa</span>
+          <Link href="/propiedades">Todas las propiedades</Link>
         </div>
       </section>
 
@@ -286,33 +299,36 @@ function Barrio({ barrio, casas }: { barrio: HausingBarrio; casas: number }) {
     <article className="barrio">
       <div className="barrio-foto">
         {foto ? (
-          <Image src={foto} alt={`${barrio.nombre}, Funes`} fill sizes="(max-width:980px) 100vw, 380px" />
+          <Image src={foto} alt={`${barrio.nombre}, Funes`} fill sizes="(max-width:1023px) 100vw, 480px" />
         ) : (
           f.coordenadas && <Satelite lat={f.coordenadas.lat} lon={f.coordenadas.lon} />
         )}
+        <div className="barrio-tit">
+          <p className="rotulo">
+            <span className="num">{casas}</span> {casas === 1 ? "casa" : "casas"} Hausing
+          </p>
+          <h3>{barrio.nombre}</h3>
+          <p>{f.tier} · Funes</p>
+        </div>
       </div>
       <div className="barrio-txt">
-        <div>
-          <h3>{barrio.nombre}</h3>
-          <p className="tier">
-            {f.tier} · <span className="num">{casas}</span> {casas === 1 ? "casa" : "casas"} Hausing
-          </p>
-        </div>
         {f.datos.length > 0 && (
           <dl>
             {f.datos.map(d => (
               <div key={d.label}>
-                <dt>{d.label}</dt>
-                <dd>
+                <dd className={d.valor.length + (d.unidad?.length ?? 0) > 8 ? "largo" : undefined}>
                   {d.valor}
                   {d.unidad && <small>{d.unidad}</small>}
                 </dd>
+                <dt>{d.label}</dt>
               </div>
             ))}
           </dl>
         )}
-        {f.amenities.length > 0 && <p className="am">{f.amenities.join(" · ")}</p>}
-        <Link href={barrio.href}>Guía completa del barrio</Link>
+        {f.amenities.length > 0 && <p className="am">{f.amenities.join("  ·  ")}</p>}
+        <Link href={barrio.href} className="guia">
+          Guía completa del barrio
+        </Link>
       </div>
     </article>
   )
