@@ -90,13 +90,13 @@ export const HAUSING_BARRIOS: HausingBarrio[] = [
 ]
 
 // Lo que tienen TODAS las casas de la colección (verificado en las 6 fichas).
-export const ESTANDAR_HAUSING: { titulo: string; detalle: string }[] = [
-  { titulo: 'Aberturas de aluminio con DVH', detalle: 'Doble vidrio hermético: silencio, aislación térmica y menos consumo.' },
+export const ESTANDAR_HAUSING: { titulo: string; detalle?: string }[] = [
+  { titulo: 'Aberturas línea A30 con DVH', detalle: 'Doble vidrio hermético: silencio, aislación térmica y menos consumo.' },
+  { titulo: 'Porcelanatos rectificados de grandes piezas', detalle: 'Pisos de gran formato, con juntas mínimas.' },
   { titulo: 'Calefacción por losa radiante', detalle: 'Calor parejo en toda la casa, sin radiadores ni equipos a la vista.' },
-  { titulo: 'Porcelanato', detalle: 'Pisos de primera en las áreas sociales, pensados para durar.' },
-  { titulo: 'Pileta propia', detalle: 'Integrada al jardín y a la galería, en cada una de las casas.' },
+  { titulo: 'Piscina', detalle: 'Integrada al jardín y a la galería, en cada una de las casas.' },
   { titulo: 'Galería con parrillero', detalle: 'La vida afuera, semicubierta y equipada para recibir.' },
-  { titulo: 'Suite principal con vestidor', detalle: 'Dormitorio principal con baño propio y vestidor.' },
+  { titulo: 'Cerraduras eléctricas' },
 ]
 
 // Fotos retocadas para la landing (color de arquitectura en todas; las que se

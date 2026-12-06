@@ -28,7 +28,7 @@ import "@/components/hausing/hausing.css"
 export const metadata: Metadata = {
   title: "Hausing — Casas de diseño en los barrios más exclusivos de Funes",
   description:
-    "Casas Hausing en venta en Funes Hills Cadaqués, Vida y Don Mateo. Pileta propia, losa radiante y aberturas con DVH. Fotos, ficha de cada casa, datos de cada barrio y visitas con SI INMOBILIARIA.",
+    "Casas Hausing en venta en Funes Hills Cadaqués, Vida y Don Mateo. Aberturas línea A30 con DVH, porcelanatos rectificados, losa radiante y piscina. Fotos, ficha de cada casa, datos de cada barrio y visitas con SI INMOBILIARIA.",
   alternates: { canonical: "https://siinmobiliaria.com/hausing" },
   openGraph: {
     title: "Casas Hausing en Funes",
@@ -223,7 +223,7 @@ export default async function HausingPage() {
             <div>
               <p className="rotulo">En todas las casas</p>
               <h2>
-                Esto <b>no cambia.</b>
+                Calidad <b>Hausing.</b>
               </h2>
             </div>
             <p className="b">Cambian el barrio, el lote y el diseño. Lo que sigue lo tienen todas.</p>
@@ -233,7 +233,7 @@ export default async function HausingPage() {
               <li key={e.titulo}>
                 <span aria-hidden="true">{String(i + 1).padStart(2, "0")}</span>
                 <b>{e.titulo}</b>
-                <p>{e.detalle}</p>
+                {e.detalle && <p>{e.detalle}</p>}
               </li>
             ))}
           </ul>
