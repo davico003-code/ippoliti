@@ -1,0 +1,162 @@
+/* Hausing: estilos encapsulados bajo .hsx (colores y fondo propios, no dependen
+   del tema por horario de la web). Mismo lenguaje que Dock Garden y Galinda!:
+   blanco, tinta, verde SI como acento, Raleway para textos y Poppins para números. */
+.hsx{color-scheme:light;
+  --papel:#ffffff; --tinta:#17201c; --tinta-2:#56625c; --linea:#dfe6e2; --suave:#f3f6f4;
+  --verde:#17613C; --verde-2:#0f4a2d; --noche:#0b1210; --obra:#8a5a00;
+  --f-txt:var(--font-raleway),"Helvetica Neue",Arial,sans-serif;
+  --f-num:var(--font-poppins),"Helvetica Neue",Arial,sans-serif;
+  background:var(--papel);color:var(--tinta);font-family:var(--f-txt);font-size:17px;line-height:1.5;
+  font-variant-numeric:lining-nums;overflow-x:clip}
+.hsx,.hsx *{box-sizing:border-box}
+.hsx .num{font-family:var(--f-num);font-variant-numeric:lining-nums tabular-nums}
+.hsx .wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.hsx section{padding-block:56px}
+.hsx h2{font-weight:700;font-size:clamp(26px,4vw,40px);line-height:1.12;margin:0 0 8px;text-wrap:balance}
+.hsx .bajada{color:var(--tinta-2);margin:0 0 24px;max-width:60ch}
+.hsx .rotulo{font-size:13px;letter-spacing:.2em;text-transform:uppercase;font-weight:700;color:var(--verde);margin:0 0 6px}
+.hsx :is(a,button):focus-visible{outline:3px solid var(--verde);outline-offset:2px}
+.hsx .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none;font-weight:700;
+  border-radius:12px;padding:14px 22px;font-size:17px;border:0;cursor:pointer;font-family:inherit;min-height:52px;
+  transition:background-color .2s,border-color .2s}
+.hsx .btn.wa{background:var(--verde);color:#fff}
+.hsx .btn.wa:hover{background:var(--verde-2)}
+.hsx .btn.sec{color:var(--tinta);border:1px solid var(--linea);background:var(--papel)}
+.hsx .btn.sec:hover{border-color:var(--tinta-2)}
+.hsx .btn.pri{background:#fff;color:var(--tinta);font-size:18px;padding:15px 26px}
+
+/* Portada */
+.hsx .portada{position:relative;height:min(78svh,760px);min-height:500px;background:var(--noche);overflow:hidden;color:#fff;padding:0}
+.hsx .portada :is(img,video).fondo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hsx .velo{position:absolute;inset:0;background:linear-gradient(180deg,rgba(5,10,8,.5) 0%,rgba(5,10,8,0) 26%,rgba(5,10,8,0) 42%,rgba(5,10,8,.62) 70%,rgba(5,10,8,.92) 100%)}
+.hsx .pcont{position:relative;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding-block:22px 34px}
+.hsx .plogo{height:30px;width:auto;align-self:flex-start;filter:brightness(0) invert(1)}
+.hsx .portada h1{font-weight:700;font-size:clamp(30px,5.6vw,58px);line-height:1.08;margin:0 0 10px;text-wrap:balance;text-shadow:0 2px 6px rgba(0,0,0,.5),0 4px 28px rgba(0,0,0,.5)}
+.hsx .plugar{text-shadow:0 1px 6px rgba(0,0,0,.6);margin:0 0 20px;font-size:clamp(17px,1.8vw,21px);font-weight:600;max-width:34ch}
+
+/* Cifras */
+.hsx .cifras{border-bottom:1px solid var(--linea);padding-block:20px}
+.hsx .cifras dl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:0 auto}
+.hsx .cifras dt{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--tinta-2);font-weight:600}
+.hsx .cifras dd{margin:2px 0 0;font-size:19px;font-weight:600;white-space:nowrap}
+@media (max-width:640px){.hsx .cifras dl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Elegí tu casa */
+.hsx #casas{scroll-margin-top:72px}
+.hsx .filtros{display:flex;gap:8px;margin:0 0 20px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.hsx .filtros::-webkit-scrollbar{display:none}
+.hsx .filtros button{flex:none;border:1px solid var(--linea);background:var(--papel);color:var(--tinta);border-radius:999px;
+  padding:10px 16px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;min-height:44px;white-space:nowrap}
+.hsx .filtros button[aria-pressed=true]{border-color:var(--verde);background:var(--verde);color:#fff}
+.hsx .filtros small{font-family:var(--f-num);font-size:14px;opacity:.75;margin-left:4px}
+.hsx .casas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;list-style:none;margin:0;padding:0}
+@media (max-width:980px){.hsx .casas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.hsx .casas{grid-template-columns:1fr;gap:16px}}
+.hsx .casa{display:flex;flex-direction:column;width:100%;height:100%;text-align:left;border:1px solid var(--linea);border-radius:14px;
+  background:var(--papel);overflow:hidden;cursor:pointer;font:inherit;color:inherit;padding:0;
+  transition:border-color .2s,box-shadow .2s,transform .2s}
+@media (hover:hover){.hsx .casa:hover{border-color:var(--verde);box-shadow:0 10px 30px rgba(10,30,20,.12);transform:translateY(-2px)}}
+.hsx .casa-foto{position:relative;aspect-ratio:3/2;background:var(--suave);width:100%}
+.hsx .casa-foto img{object-fit:cover}
+.hsx .estado{position:absolute;left:10px;top:10px;background:#fff;color:var(--tinta);border-radius:999px;padding:5px 12px 5px 10px;
+  font-size:14px;font-weight:700;display:inline-flex;align-items:center;gap:7px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.hsx .estado i{width:8px;height:8px;border-radius:50%;background:var(--verde);flex:none}
+.hsx .estado.obra i{background:#e0a100}
+.hsx .nfotos{position:absolute;right:10px;bottom:10px;background:rgba(11,18,16,.72);color:#fff;border-radius:999px;padding:4px 11px;font-size:13px;font-weight:600}
+.hsx .casa-foto,.hsx .estado{display:block}
+.hsx .estado{display:inline-flex}
+.hsx .casa-txt{padding:14px 16px 16px;display:flex;flex-direction:column;gap:4px;flex:1}
+.hsx .casa-txt .nombre{font-size:22px;font-weight:700;line-height:1.2}
+.hsx .datos{display:flex;flex-wrap:wrap;gap:4px 14px;margin:6px 0 0;color:var(--tinta-2);font-size:16px;font-weight:500}
+.hsx .datos b{font-family:var(--f-num);font-weight:600;color:var(--tinta)}
+.hsx .casa-pie{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-top:auto;padding-top:12px}
+.hsx .precio{font-family:var(--f-num);font-size:24px;font-weight:600;white-space:nowrap}
+.hsx .ver{color:var(--verde);font-weight:700;font-size:16px;white-space:nowrap}
+.hsx .vacio{color:var(--tinta-2)}
+
+/* La casa abierta (hoja) */
+html:has(dialog.hsx-hoja[open]){overflow:hidden}
+dialog.hsx-hoja{border:0;padding:0;margin:auto;background:var(--papel);color:var(--tinta);width:min(1180px,100vw - 48px);height:min(880px,100dvh - 48px);
+  max-width:none;max-height:none;border-radius:16px;overflow-y:auto;overscroll-behavior:contain}
+dialog.hsx-hoja::backdrop{background:rgba(5,10,8,.6)}
+dialog.hsx-hoja[open]{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(340px,1fr);grid-template-rows:auto 1fr;align-items:start;animation:hsxEntra .22s ease-out}
+@keyframes hsxEntra{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){dialog.hsx-hoja[open]{animation:none}}
+.hsx-hoja .cerrar{position:sticky;top:12px;grid-column:2;grid-row:1;justify-self:end;margin:12px 12px 0 0;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--linea);
+  background:rgba(255,255,255,.95);color:var(--tinta);cursor:pointer;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.15)}
+.hsx-hoja .fotos{grid-column:1;background:var(--suave);display:flex;flex-direction:column;gap:6px}
+.hsx-hoja .fotos.uno{grid-row:1}
+.hsx-hoja .fotos.resto{grid-row:2;padding-top:6px}
+.hsx-hoja .fotos img{display:block;width:100%;height:auto;background:var(--linea)}
+.hsx-hoja .info{grid-column:2;grid-row:1 / span 2;position:sticky;top:0;max-height:min(880px,100dvh - 48px);overflow-y:auto;overscroll-behavior:contain;
+  padding:28px 24px 24px;display:flex;flex-direction:column;gap:18px}
+.hsx-hoja .info h2{font-size:30px;margin:0;padding-right:48px}
+.hsx-hoja .info .precio{font-size:32px}
+.hsx-hoja .est{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:16px;color:var(--verde)}
+.hsx-hoja .est i{width:8px;height:8px;border-radius:50%;background:var(--verde)}
+.hsx-hoja .est.obra{color:var(--obra)}
+.hsx-hoja .est.obra i{background:#e0a100}
+.hsx-hoja dl.ficha{margin:0;border-top:1px solid var(--linea)}
+.hsx-hoja dl.ficha div{display:flex;justify-content:space-between;gap:16px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.hsx-hoja dl.ficha dt{color:var(--tinta-2)}
+.hsx-hoja dl.ficha dd{margin:0;font-family:var(--f-num);font-weight:600;text-align:right}
+.hsx-hoja .acc .btn,.hsx-hoja .info>.btn{width:100%}
+.hsx-hoja .elbarrio{background:var(--suave);border-radius:12px;padding:14px 16px;display:grid;gap:4px}
+.hsx-hoja .elbarrio strong{font-size:18px}
+.hsx-hoja .elbarrio span{color:var(--tinta-2);font-size:16px}
+.hsx-hoja .elbarrio a{color:var(--verde);font-weight:700;font-size:16px;margin-top:4px}
+.hsx-hoja .solo-celu{display:none}
+@media (max-width:860px){
+  dialog.hsx-hoja{width:100vw;height:100dvh;border-radius:0;margin:0}
+  dialog.hsx-hoja[open]{display:block;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+  .hsx-hoja .cerrar{position:fixed;right:12px;margin:0;top:calc(10px + env(safe-area-inset-top,0px))}
+  .hsx-hoja .info{position:static;max-height:none;overflow:visible;padding:18px 16px 16px}
+  .hsx-hoja .info h2{padding-right:0;font-size:26px}
+  .hsx-hoja .solo-celu{display:block}
+  .hsx-hoja .solo-compu{display:none}
+  .hsx-hoja .pie-celu{position:fixed;left:0;right:0;bottom:0;z-index:3;background:var(--papel);border-top:1px solid var(--linea);
+    padding:10px 16px calc(10px + env(safe-area-inset-bottom,0px))}
+  .hsx-hoja .pie-celu .btn{width:100%}
+}
+
+/* Lo que trae cada casa */
+.hsx .trae{background:var(--suave)}
+.hsx .trae ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:900px){.hsx .trae ul{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.hsx .trae ul{grid-template-columns:1fr}}
+.hsx .trae li{background:var(--papel);border:1px solid var(--linea);border-radius:12px;padding:16px;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}
+.hsx .trae svg{color:var(--verde);grid-row:span 2;margin-top:3px}
+.hsx .trae b{font-size:18px;line-height:1.25}
+.hsx .trae span{color:var(--tinta-2);font-size:16px;grid-column:2}
+
+/* Los barrios */
+.hsx .barrios{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+@media (max-width:980px){.hsx .barrios{grid-template-columns:1fr}}
+.hsx .barrio{border:1px solid var(--linea);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:var(--papel)}
+.hsx .barrio-foto{position:relative;aspect-ratio:16/9;background:var(--noche);overflow:hidden}
+.hsx .barrio-foto>img{object-fit:cover}
+.hsx .barrio-txt{padding:16px;display:flex;flex-direction:column;gap:10px;flex:1}
+.hsx .barrio h3{margin:0;font-size:22px;font-weight:700;line-height:1.2}
+.hsx .barrio .tier{color:var(--tinta-2);font-size:16px;margin:2px 0 0}
+.hsx .barrio dl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 12px;margin:0;padding:12px 0;border-block:1px solid var(--linea)}
+.hsx .barrio dt{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-2);font-weight:600}
+.hsx .barrio dd{margin:0;font-family:var(--f-num);font-weight:600;font-size:19px;white-space:nowrap}
+.hsx .barrio dd small{font-size:14px;font-weight:500;color:var(--tinta-2);margin-left:3px}
+.hsx .barrio p.am{margin:0;color:var(--tinta-2);font-size:16px}
+.hsx .barrio a{color:var(--verde);font-weight:700;font-size:16px;margin-top:auto;padding-top:4px}
+
+/* Cierre */
+.hsx .cierre{background:var(--noche);color:#fff;text-align:center;padding-bottom:calc(56px + 20px)}
+.hsx .cierre .bajada{color:#c9d3ce;margin-inline:auto}
+.hsx .cierre .bot{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.hsx .cierre .btn.sec{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.hsx .cierre .firma{margin:28px 0 0;font-size:14px;color:#9fb0a8;letter-spacing:.04em}
+.hsx .cierre .firma a{color:inherit}
+
+/* Barra fija "Consultar" en el celular (ocupa el lugar del botón flotante del sitio) */
+.hsx .fija{display:none}
+@media (max-width:760px){
+  .hsx .fija{display:block;position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--verde);color:#fff;text-align:center;text-decoration:none;
+    font-weight:700;font-size:17px;padding:14px 16px calc(14px + env(safe-area-inset-bottom,0px))}
+  body:has(.hsx) [data-fab-whatsapp]{display:none}
+}
