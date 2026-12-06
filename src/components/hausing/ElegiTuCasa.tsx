@@ -35,6 +35,11 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
   // Pasa sola de casa en casa (como las historias) hasta que la persona elige una.
   const [sola, setSola] = useState(true)
   const [aLaVista, setALaVista] = useState(false)
+  const [encima, setEncima] = useState(false)
+  // "Reducir movimiento" del teléfono: no pasa sola.
+  const [quieto, setQuieto] = useState(false)
+  // Las fotos se piden de a una: la que se ve y la que sigue.
+  const [vistas, setVistas] = useState<Set<number>>(() => new Set())
   const [abierta, setAbierta] = useState<CasaHausing | null>(null)
   const hoja = useRef<HTMLDialogElement>(null)
   const escenario = useRef<HTMLDivElement>(null)
@@ -58,11 +63,25 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
   }, [])
 
   useEffect(() => {
-    if (!sola || !aLaVista || abierta || n < 2) return
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    setQuieto(window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  }, [])
+
+  useEffect(() => {
+    if (!aLaVista) return
+    setVistas(v => {
+      const sig = (i + 1) % n
+      if (v.has(i) && v.has(sig)) return v
+      return new Set(v).add(i).add(sig)
+    })
+  }, [aLaVista, i, n])
+
+  const corriendo = sola && aLaVista && !abierta && !encima && !quieto && n > 1
+
+  useEffect(() => {
+    if (!corriendo) return
     const t = window.setTimeout(() => setI(x => (x + 1) % n), PASO_MS)
     return () => window.clearTimeout(t)
-  }, [sola, aLaVista, abierta, i, n])
+  }, [corriendo, i, n])
 
   const abrir = useCallback((c: CasaHausing, conHistorial = true) => {
     setSola(false)
@@ -98,22 +117,26 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
     if (abierta) d.scrollTop = 0
   }, [abierta])
 
-  const corriendo = sola && aLaVista && !abierta
   const mensaje = `Hola, me interesa la casa Hausing ${actual.nombre}${actual.barrioNombre ? ` en ${actual.barrioNombre}` : ''}. ¿Podemos coordinar una visita?`
 
   return (
     <>
-      <div className="esc" ref={escenario}>
+      <div
+        className="esc"
+        ref={escenario}
+        onFocusCapture={() => setSola(false)}
+        onPointerEnter={e => e.pointerType === 'mouse' && setEncima(true)}
+        onPointerLeave={() => setEncima(false)}
+      >
         <div className="esc-fotos" aria-hidden="true">
           {casas.map((c, k) =>
-            c.fotos[0] ? (
+            c.fotos[0] && vistas.has(k) ? (
               <Image
                 key={c.id}
                 src={c.fotos[0]}
                 alt=""
                 fill
                 sizes="100vw"
-                loading={k === 0 ? 'eager' : 'lazy'}
                 className={k === i ? 'on' : ''}
               />
             ) : null,
@@ -135,7 +158,12 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
           <ol className="esc-tabs">
             {casas.map((c, k) => (
               <li key={c.id}>
-                <button type="button" onClick={() => elegir(k)} aria-current={k === i ? 'true' : undefined}>
+                <button
+                  type="button"
+                  onClick={() => elegir(k)}
+                  aria-current={k === i ? 'true' : undefined}
+                  aria-label={`${c.nombre}${c.barrioNombre ? `, ${c.barrioNombre}` : ''}, ${c.precio}`}
+                >
                   <span className={`barra ${k < i ? 'llena' : ''}`}>
                     {k === i && <i key={`${i}-${corriendo}`} className={corriendo ? 'corre' : 'llena'} />}
                   </span>
@@ -156,7 +184,7 @@ export default function ElegiTuCasa({ casas }: { casas: CasaHausing[] }) {
             </span>
             <div className="esc-txt">
               {actual.barrioNombre && <p className="rotulo">{actual.barrioNombre}</p>}
-              <h3>{actual.nombre}</h3>
+              <h3 onClick={() => abrir(actual)}>{actual.nombre}</h3>
               {actual.estado && (
                 <p className={`est ${actual.estado.tipo === 'obra' ? 'obra' : ''}`}>
                   <i aria-hidden="true" />

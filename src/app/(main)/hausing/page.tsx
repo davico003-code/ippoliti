@@ -171,12 +171,9 @@ export default async function HausingPage() {
           <div className="parriba sube">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src="/hausing-logo.svg" alt="Hausing" className="plogo" width={120} height={30} />
-            <span>Construye Hausing · Comercializa SI INMOBILIARIA</span>
+            <span>Funes</span>
           </div>
           <div className="pabajo">
-            <p className="rotulo sube" style={{ "--d": "80ms" } as React.CSSProperties}>
-              Funes
-            </p>
             <h1 className="sube" style={{ "--d": "160ms" } as React.CSSProperties}>
               Casas <b>de autor.</b>
             </h1>
