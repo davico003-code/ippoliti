@@ -40,6 +40,16 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'x11', web: 7952928, hilo: '34d40d76-f9f4-4295-82fe-7098eaf8cbbc', visor: true }, // Aldea Fisherton, condominio
   { clave: 'x10', web: 900000554, hilo: '07aee45d-20f5-470e-8d6c-d1fb4d8b2256', visor: true }, // Casa de pasillo
   { clave: 'dt', web: 900000658, hilo: 'd30dcda5-fde6-44a3-b877-b3eb56474ca6', visor: true }, // Depto con terraza
+  // Segunda tanda (8-dic-2026)
+  { clave: 'agu', web: 900000634, hilo: 'e538128c-fa27-4955-8e48-3f7b09c290aa', visor: true }, // Aguadas
+  { clave: 'dfc', web: 8426610, hilo: '310d9184-e595-4e0e-9a4a-2b404b95d33b', visor: true }, // Dúplex Funes centro
+  { clave: 'd1f', web: 900000546, hilo: '8d0471fd-66cd-4fc2-befa-22d0700fe93d', visor: true }, // Dúplex 1 dormitorio, Funes
+  { clave: 'pdn', web: 7288517, hilo: '7336d649-03bd-4be4-aed1-55e47da45abe', visor: true }, // Dúplex Paseo del Norte
+  { clave: 'z7a', web: 900000641, hilo: '7ed6b7bd-61f7-4995-af85-4e91492796a1', visor: true }, // Zona 7, Funes
+  { clave: 'z7a', web: 900000640, hilo: '059aff40-ae94-4bb3-9b68-b04bd94331d1', visor: true }, // la misma casa, publicada con otro lote
+  { clave: 'z8f', web: 8356220, hilo: 'e1c60c19-31b6-4f93-804a-b28d8eee5eb0', visor: true }, // Zona 8, Funes
+  { clave: 'lta', web: 900000330, hilo: '0427615b-dfb9-4183-a9b1-a4ca9906ec38', visor: true }, // Las Tardes, Roldán
+  { clave: 'lte', web: 8069800, hilo: '87884b44-a8cd-4adf-9023-3beb0ddc131c', visor: true }, // Las Tardes a estrenar, Roldán
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
