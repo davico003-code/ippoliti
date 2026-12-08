@@ -201,6 +201,8 @@ export async function middleware(request: NextRequest) {
       return NextResponse.next()
     }
     if (esPaginaRonda(pathname) || pathname.startsWith('/api/ronda/')) return NextResponse.next()
+    // Recorridos 3D que abre la ficha (archivos estáticos, sin marca).
+    if (pathname.startsWith('/casas-3d/')) return NextResponse.next()
     if (SLUG_RE.test(pathname)) {
       const slug = pathname.slice(1)
       const url = request.nextUrl.clone()
