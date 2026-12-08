@@ -7,7 +7,6 @@ export type Agent = {
 
 export const AGENTS: Agent[] = [
   { id: 'aldana',    username: 'aldana',    name: 'Aldana Ruiz',          role: 'agent' },
-  { id: 'carolina',  username: 'carolina',  name: 'Carolina Echen',       role: 'agent' },
   { id: 'david',     username: 'david',     name: 'David Flores',         role: 'admin' },
   { id: 'florencia', username: 'florencia', name: 'Florencia Acquarone',  role: 'agent' },
   { id: 'gino',      username: 'gino',      name: 'Gino Pecchenino',      role: 'agent' },
