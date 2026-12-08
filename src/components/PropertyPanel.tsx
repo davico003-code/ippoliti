@@ -6,7 +6,7 @@
 // touched — mobile users navigate to /propiedades/[slug] directly.
 //
 // Content (body, sidebar, gallery, sticky nav) is shared with the full page.
-import { casa3dDe } from '@/lib/casas-3d'
+import { casa3dDe, recorrido3dDe } from '@/lib/casas-3d'
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import Image from '@/components/Imagen'
@@ -45,7 +45,7 @@ function seccionesDe(property: TokkoProperty) {
     { id: 'caracteristicas', label: 'Características' },
     ...(videosPropios(property.videos).length > 0 ? [{ id: 'video', label: 'Video' }] : []),
     ...(getDescription(property) ? [{ id: 'descripcion', label: 'Descripción' }] : []),
-    ...(casa3dDe(property.id) ? [{ id: 'casa-3d', label: 'Casa en 3D' }] : []),
+    ...(casa3dDe(property.id) || recorrido3dDe(property.id, null) ? [{ id: 'casa-3d', label: 'Casa en 3D' }] : []),
     ...(getBlueprintPhotos(property).length > 0 ? [{ id: 'planos', label: 'Planos' }] : []),
     { id: 'ubicacion', label: 'Ubicación' },
     { id: 'similares', label: 'Similares' },
