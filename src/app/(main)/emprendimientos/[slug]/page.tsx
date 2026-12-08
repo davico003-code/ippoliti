@@ -89,10 +89,10 @@ const DEV_SEO: Record<
 
 // Contacto propio por emprendimiento (keyed por ID de Tokko). Sin entrada, el
 // número general. 26-sep-2026 (David): la pauta de Dock Garden manda a esta
-// landing y sus consultas las atiende Carolina Echen.
+// landing. Desde el 8-dic-2026 sus consultas las atiende David Flores.
 type DevContacto = { whatsapp: string; telefono: string; telefonoLabel: string }
 const DEV_CONTACTO: Record<number, DevContacto> = {
-  67173: { whatsapp: '5493416422945', telefono: '+5493416422945', telefonoLabel: '(341) 642-2945' },
+  67173: { whatsapp: '5493413340916', telefono: '+5493413340916', telefonoLabel: '(341) 334-0916' },
 }
 
 // Secciones propias que se intercalan en el funnel (keyed por ID de Tokko).

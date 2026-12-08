@@ -187,7 +187,6 @@ export const AGENTES = [
   ['Mauro Matteucci', 'mauro-matteucci'],
   ['Gino Pecchenino', 'gino-pecchenino'],
   ['Leticia Alexenicer', 'leticia-alexenicer'],
-  ['Carolina Echen', 'carolina-echen'],
   ['Aldana Ruiz', 'aldana-ruiz'],
   ['Mariana Orlate', 'mariana-orlate'],
   ['Micaela Gonzalez', 'micaela-gonzalez'],
