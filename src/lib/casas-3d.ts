@@ -50,6 +50,13 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'z8f', web: 8356220, hilo: 'e1c60c19-31b6-4f93-804a-b28d8eee5eb0', visor: true }, // Zona 8, Funes
   { clave: 'lta', web: 900000330, hilo: '0427615b-dfb9-4183-a9b1-a4ca9906ec38', visor: true }, // Las Tardes, Roldán
   { clave: 'lte', web: 8069800, hilo: '87884b44-a8cd-4adf-9023-3beb0ddc131c', visor: true }, // Las Tardes a estrenar, Roldán
+  // Tanda 3: planos encontrados en la computadora y entre las fotos de la ficha.
+  { clave: 'fhm', web: 8414511, hilo: '39c7d1fe-7598-44fa-b97d-d505ed0603b8', visor: true }, // Funes Hills Miraflores
+  { clave: 'bvi', web: 900000545, hilo: 'a8cb713c-361e-44fe-951b-b1df3227b56e', visor: true }, // Barrio Vida
+  { clave: 'smf', web: 900000610, hilo: 'b29c1a93-21b4-45fa-95d8-29916ef1265c', visor: true }, // Funes Hills San Marino (solo planta baja)
+  { clave: 'rsm', web: 6890652, hilo: '45ac4839-5c80-4967-8236-07cb3f007f28', visor: true }, // San Martín 1200, Roldán
+  { clave: 'rco', web: 5549268, hilo: '265c2a52-1076-4603-adf9-4bdbfd0cc13e', visor: true }, // Cotos de la Alameda, Roldán
+  { clave: 'rc3', web: 4424133, hilo: 'c946e98f-88dd-4556-b4a6-f8a367fd85ff', visor: true }, // 9 de Julio, Roldán
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
