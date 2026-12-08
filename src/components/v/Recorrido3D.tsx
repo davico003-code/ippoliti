@@ -7,6 +7,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Rotate3d, X } from 'lucide-react'
+import { recorrido3dSrc } from '@/lib/casas-3d'
 import { LINEA, TINTA } from './estilos'
 
 export default function Recorrido3D({ clave }: { clave: string }) {
@@ -55,7 +56,7 @@ export default function Recorrido3D({ clave }: { clave: string }) {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src={`${base}portada.webp`}
-          alt="Las dos plantas del dúplex vistas en 3D"
+          alt="La propiedad vista en 3D"
           width={1100}
           height={750}
           loading="lazy"
@@ -106,7 +107,7 @@ export default function Recorrido3D({ clave }: { clave: string }) {
             </button>
           </div>
           <iframe
-            src={`${base}index.html`}
+            src={recorrido3dSrc(clave)}
             title="Modelo 3D de la propiedad"
             style={{ flex: 1, minHeight: 0, width: '100%', border: 0, paddingBottom: 'env(safe-area-inset-bottom)' }}
           />

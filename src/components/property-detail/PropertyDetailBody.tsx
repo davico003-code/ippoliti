@@ -54,7 +54,8 @@ import FeedbackDetalle from '../feedback/FeedbackDetalle'
 import AvisameSiBaja from './AvisameSiBaja'
 import ListaCercanos, { hayCercanos } from '../ListaCercanos'
 import type { LugarFicha } from '@/lib/cercanos'
-import { casa3dDe } from '@/lib/casas-3d'
+import { casa3dDe, recorrido3dDe } from '@/lib/casas-3d'
+import Recorrido3D from '@/components/v/Recorrido3D'
 import TiemposViaje from './TiemposViaje'
 import type { TiemposViaje as Tiempos } from '@/lib/tiempos-viaje'
 
@@ -189,6 +190,7 @@ export default function PropertyDetailBody({
   ) : null
   const blueprints = getBlueprintPhotos(property)
   const casa3d = casa3dDe(property.id)
+  const recorrido3d = casa3d ? null : recorrido3dDe(property.id, null)
   const recorridos = videosPropios(property.videos)
   const videoOficina = videoOficinaSolo(property.videos)
   const address = property.fake_address || property.address
@@ -500,6 +502,15 @@ export default function PropertyDetailBody({
           <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
             <TituloSeccion>Recorré la casa en 3D</TituloSeccion>
             <Casa3D key={casa3d} clave={casa3d} />
+          </section>
+        </SectionBoundary>
+      )}
+
+      {recorrido3d && (
+        <SectionBoundary name="casa-3d">
+          <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
+            <TituloSeccion>Recorrela en 3D</TituloSeccion>
+            <Recorrido3D clave={recorrido3d} />
           </section>
         </SectionBoundary>
       )}

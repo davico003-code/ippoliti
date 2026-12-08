@@ -25,9 +25,27 @@ export function casa3dDe(propertyId: number | string | null | undefined): string
 // ficha para compartir los abre a pantalla completa. Se buscan por el id de la
 // propiedad en la web o, si todavía no está publicada, por su id de Hilo
 // (viene en el origen interno de la ficha).
-const RECORRIDOS_3D: { clave: string; web: number; hilo: string }[] = [
+// Las que llevan `visor` usan el visor común (/casas-3d/visor.html#<clave>): tanda
+// del 8-dic-2026, imagen clara + 3D para las propiedades con plano.
+const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[] = [
   { clave: 'duplex-ep', web: 900000736, hilo: 'ff81f271-5184-4c01-8389-2d677bec47ee' },
+  { clave: 'lt', web: 900000642, hilo: '4b028c7c-4d40-4d5e-b995-d5504f7e00d5', visor: true }, // Los Troncos
+  { clave: 'pv', web: 900000540, hilo: 'dc39e849-6b4e-4ad2-8372-47d92bc8a858', visor: true }, // Palos Verdes
+  { clave: 'vl', web: 900000449, hilo: '425f3ec8-06b6-43dc-8120-eaf5d18a9799', visor: true }, // Vida Lagoon
+  { clave: 'fl', web: 900000138, hilo: '9cc03492-6771-4f92-b7b1-2ac0b4b170ff', visor: true }, // Funes Lakes
+  { clave: 'af', web: 900000072, hilo: 'fb7d756f-a406-4eea-9ffd-b4f91f48a38b', visor: true }, // Aldea Fisherton
+  { clave: 'vcc', web: 900000662, hilo: '59ad5786-4f3d-4893-948d-a9e32be7f0ce', visor: true }, // Vida Club de Campo
+  { clave: 'cad', web: 900000684, hilo: 'f7182e45-248b-4f65-b914-348fb1aa5981', visor: true }, // Cadaqués
+  { clave: 'x11', web: 900000220, hilo: '34d40d76-f9f4-4295-82fe-7098eaf8cbbc', visor: true }, // Aldea Fisherton, condominio
+  { clave: 'x10', web: 900000554, hilo: '07aee45d-20f5-470e-8d6c-d1fb4d8b2256', visor: true }, // Casa de pasillo
+  { clave: 'dt', web: 900000658, hilo: 'd30dcda5-fde6-44a3-b877-b3eb56474ca6', visor: true }, // Depto con terraza
 ]
+
+/** Dirección del modelo a pantalla completa de un recorrido. */
+export function recorrido3dSrc(clave: string): string {
+  const r = RECORRIDOS_3D.find((x) => x.clave === clave)
+  return r?.visor ? `/casas-3d/visor.html#${clave}` : `/casas-3d/${clave}/index.html`
+}
 
 /** Carpeta del recorrido 3D de la propiedad de una ficha para compartir, o null. */
 export function recorrido3dDe(propertyId: number | null | undefined, origen: string | null | undefined): string | null {
