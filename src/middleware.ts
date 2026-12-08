@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server'
 import { jwtVerify } from 'jose'
 import { Redis } from '@upstash/redis'
 import { destinoDeBaja, type DatosBaja } from '@/lib/propiedad-baja'
+import { getAgentById } from '@/lib/agents'
 
 const SECRET = new TextEncoder().encode(process.env.AGENT_JWT_SECRET || '')
 const COOKIE_NAME = 'si_agent_token'
@@ -256,6 +257,11 @@ export async function middleware(request: NextRequest) {
 
   try {
     const { payload } = await jwtVerify(token, SECRET)
+    // Una sesión firmada no alcanza: quien ya no está en la lista del equipo
+    // no entra, aunque su sesión siga vigente.
+    if (!getAgentById(payload.id as string)) {
+      return NextResponse.redirect(new URL('/agentes/login', request.url))
+    }
     const response = NextResponse.next()
     response.headers.set('x-agent-id', payload.id as string)
     response.headers.set('x-agent-name', payload.name as string)
