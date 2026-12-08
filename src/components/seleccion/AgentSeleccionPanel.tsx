@@ -618,7 +618,7 @@ export default function AgentSeleccionPanel({ initialContact }: { initialContact
         style={{ borderColor: THEME.border, color: THEME.text }}
         onFocus={(e) => { e.currentTarget.style.borderColor = THEME.accent }}>
         <option>David Flores</option><option>Laura Flores</option><option>Susana Ippoliti</option>
-        <option>Aldana Ruiz</option><option>Carolina Echen</option><option>Gino Pecchenino</option>
+        <option>Aldana Ruiz</option><option>Gino Pecchenino</option>
         <option>Gisela Ramallo</option><option>Leticia Alexenicer</option><option>Lucia Wilson</option>
         <option>Maria Jose Espilocin</option><option>Mariana Orlate</option><option>Mauro Matteucci</option>
         <option>Micaela Gonzalez</option><option>Jeremías Caraballo</option><option>Florencia Acquarone</option>

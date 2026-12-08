@@ -37,7 +37,6 @@ const AGENTES_CRM: TokkoAgent[] = [
   { id: 3,  name: 'Mauro Matteucci',      email: '', phone: '', cellphone: '', picture: '/team/mauro-matteucci-v2.jpg',      position: '' },
   { id: 4,  name: 'Gino Pecchenino',      email: '', phone: '', cellphone: '', picture: '/team/gino-pecchenino-v2.jpg',      position: '' },
   { id: 5,  name: 'Leticia Alexenicer',   email: '', phone: '', cellphone: '', picture: '/team/leticia-alexenicer-v2.jpg',   position: '' },
-  { id: 6,  name: 'Carolina Echen',       email: '', phone: '', cellphone: '', picture: '/team/carolina-echen.jpg',       position: '' },
   { id: 7,  name: 'Aldana Ruiz',          email: '', phone: '', cellphone: '', picture: '/team/aldana-ruiz.jpg',          position: '' },
   { id: 8,  name: 'Mariana Orlate',       email: '', phone: '', cellphone: '', picture: '/team/mariana-orlate.jpg',       position: '' },
   { id: 9,  name: 'Micaela Gonzalez',     email: '', phone: '', cellphone: '', picture: '/team/micaela-gonzalez.jpg',     position: '' },
