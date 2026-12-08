@@ -19,3 +19,18 @@ export function casa3dDe(propertyId: number | string | null | undefined): string
   const n = Number(propertyId)
   return Number.isFinite(n) ? CASAS_3D[n] ?? null : null
 }
+
+// Recorridos 3D de página propia (7-dic-2026, dúplex de Terrazas al Green: las
+// dos plantas a la vez). Viven en /public/casas-3d/<clave>/index.html y la
+// ficha para compartir los abre a pantalla completa. Se buscan por el id de la
+// propiedad en la web o, si todavía no está publicada, por su id de Hilo
+// (viene en el origen interno de la ficha).
+const RECORRIDOS_3D: { clave: string; web: number; hilo: string }[] = [
+  { clave: 'duplex-ep', web: 900000736, hilo: 'ff81f271-5184-4c01-8389-2d677bec47ee' },
+]
+
+/** Carpeta del recorrido 3D de la propiedad de una ficha para compartir, o null. */
+export function recorrido3dDe(propertyId: number | null | undefined, origen: string | null | undefined): string | null {
+  const r = RECORRIDOS_3D.find((x) => x.web === Number(propertyId) || (!!origen && origen.includes(x.hilo)))
+  return r ? r.clave : null
+}

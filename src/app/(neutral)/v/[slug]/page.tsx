@@ -32,6 +32,8 @@ import { DatosFicha, StatsFicha } from '@/components/v/DatosClave'
 import StructuredDescription from '@/components/v/StructuredDescription'
 import AmenityChips from '@/components/v/AmenityChips'
 import BlueprintGallery from '@/components/v/BlueprintGallery'
+import Recorrido3D from '@/components/v/Recorrido3D'
+import { recorrido3dDe } from '@/lib/casas-3d'
 import LocationMap from '@/components/v/LocationMap'
 import CercaChips from '@/components/v/CercaChips'
 import CompartirMenu from '@/components/v/CompartirMenu'
@@ -207,6 +209,7 @@ export default async function NeutralFichaPage({ params, searchParams }: Props) 
   const hasBlueprints = (s.blueprints?.length ?? 0) > 0
   const tieneAmenities = (s.caracteristicas?.length ?? 0) > 0 || (s.extras?.length ?? 0) > 0
   const isEmbedded = searchParams?.embed === '1'
+  const recorrido3d = recorrido3dDe(ficha.propertyId, ficha.sourceUrl)
 
   const zona = s.zonaCompleta || s.zonaAprox || ''
   // La dirección (David, 5-oct-2026: "exacta, o aproximada si no la tenemos"):
@@ -266,6 +269,13 @@ export default async function NeutralFichaPage({ params, searchParams }: Props) 
           </div>
 
           {tieneAmenities && <AmenityChips caracteristicas={s.caracteristicas} extras={s.extras} />}
+
+          {recorrido3d && (
+            <section style={{ marginTop: 32, minWidth: 0 }}>
+              <h2 style={tituloSeccion}>Recorrelo en 3D</h2>
+              <Recorrido3D clave={recorrido3d} />
+            </section>
+          )}
 
           {(hasBlueprints || hasCoords) && (
             <div className="vf-medios">
