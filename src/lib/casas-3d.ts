@@ -57,6 +57,11 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'rsm', web: 6890652, hilo: '45ac4839-5c80-4967-8236-07cb3f007f28', visor: true }, // San Martín 1200, Roldán
   { clave: 'rco', web: 5549268, hilo: '265c2a52-1076-4603-adf9-4bdbfd0cc13e', visor: true }, // Cotos de la Alameda, Roldán
   { clave: 'rc3', web: 4424133, hilo: 'c946e98f-88dd-4556-b4a6-f8a367fd85ff', visor: true }, // 9 de Julio, Roldán
+  // Tanda 4: más casas de Roldán y una de Rosario.
+  { clave: 'rad', web: 900000539, hilo: '5cc790ef-ab48-4c6b-8567-98183b6232e3', visor: true }, // Acequias del Aire, Roldán
+  { clave: 'rch', web: 900000722, hilo: '3e542b41-14d4-4548-ad44-19666a43aebc', visor: true }, // Chalet centro, Roldán
+  { clave: 'rrb', web: 7978266, hilo: '12cffe8e-e90c-4f89-b16b-cd5f92dcf6c2', visor: true }, // Río Bermejo 794, Roldán
+  { clave: 'rpl', web: 900000413, hilo: 'c22507f2-5b2e-445a-9f09-21c600cdbfc4', visor: true }, // Casa con pileta en terraza, Rosario
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
