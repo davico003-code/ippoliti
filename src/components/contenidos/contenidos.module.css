@@ -130,7 +130,7 @@
 .channelBrand{background:#fff;border-radius:0;padding:12px;margin-left:-12px;box-sizing:content-box}
 /* En oscuro va el logo blanco (lo cambia .si-theme-logo), sin el recuadro. */
 :global(html[data-theme='dark']) .channelBrand{background:none;padding:0;margin-left:0}
-@media(max-width:640px){.heroSocials{gap:7px}.heroSocials a{font-size:11px;padding:8px 9px;gap:6px}.heroSocials a>svg{display:none}.sectionTitle{gap:11px}.sectionIcon{width:40px;height:40px;border-radius:11px}.sectionIcon img{width:23px;height:23px}.sectionKicker{font-size:12px}.sectionTitle h2{font-size:22px}.heading{align-items:center}.section+.section{margin-top:20px}.channel{padding:17px 14px}.channel strong{font-size:14px;gap:10px}.channel .socialIcon{width:27px;height:27px}.channelsGrid{gap:12px}.platformBadge{width:30px;height:30px;top:10px;right:10px}.platformBadge img{width:19px;height:19px}}
+@media(max-width:640px){.heroSocials{gap:7px}.heroSocials a{font-size:12px;padding:8px 9px;gap:6px}.heroSocials a>svg{display:none}.sectionTitle{gap:11px}.sectionIcon{width:40px;height:40px;border-radius:11px}.sectionIcon img{width:23px;height:23px}.sectionKicker{font-size:12px}.sectionTitle h2{font-size:22px}.heading{align-items:center}.section+.section{margin-top:20px}.channel{padding:17px 14px}.channel strong{font-size:14px;gap:10px}.channel .socialIcon{width:27px;height:27px}.channelsGrid{gap:12px}.platformBadge{width:30px;height:30px;top:10px;right:10px}.platformBadge img{width:19px;height:19px}}
 @media(prefers-reduced-motion:reduce){.heroSocials a,.channel{transition:none}}
 
 /* Las portadas 16:9 traen pastilla, logo y título propios: quedan limpias y el play aparece al centro al pasar el mouse. */
