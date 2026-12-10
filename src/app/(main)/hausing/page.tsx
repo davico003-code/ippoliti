@@ -365,7 +365,7 @@ function Satelite({ lat, lon, z = 16 }: { lat: number; lon: number; z?: number }
           />
         ))}
       </div>
-      <span className="absolute bottom-2 right-3 text-[9px] text-white/50">Imagen satelital: Esri</span>
+      <span className="absolute bottom-2 right-3 text-xs text-white/60">Imagen satelital: Esri</span>
     </div>
   )
 }

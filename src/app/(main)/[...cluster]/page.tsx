@@ -20,9 +20,12 @@ import BarriosDeLaZona from '@/components/seo/BarriosDeLaZona'
  * /funes/casas/180000-250000, /roldan/alquileres, etc. — los destinos de las
  * campañas de Google Search, con inventario VIVO del feed.
  *
- * dynamicParams=false + generateStaticParams desde el catálogo CERRADO de
- * clusters.ts: solo existen las URLs listadas ahí; cualquier otra ruta da el
- * 404 normal de Next sin pasar por acá (cero riesgo de pisar rutas reales).
+ * generateStaticParams desde el catálogo CERRADO de clusters.ts: solo existen
+ * las URLs listadas ahí. Cualquier otra dirección que no sea una ruta real del
+ * sitio cae acá (el comodín es lo último que Next prueba, no pisa nada) y sale
+ * con notFound(): así el visitante ve el "No encontramos esa página" del sitio,
+ * con menú y botones, y no el 404 en inglés de Next (que era lo que mostraba
+ * con dynamicParams=false, porque el sitio no tiene un layout raíz único).
  *
  * Si un cluster se queda sin inventario, la landing NO se rompe (§23): muestra
  * alternativas cercanas y el formulario sigue captando — la demanda sin oferta
@@ -30,7 +33,7 @@ import BarriosDeLaZona from '@/components/seo/BarriosDeLaZona'
  */
 
 export const revalidate = 3600
-export const dynamicParams = false
+export const dynamicParams = true
 
 export function generateStaticParams(): { cluster: string[] }[] {
   return CLUSTERS.map((c) => ({ cluster: c.segments }))

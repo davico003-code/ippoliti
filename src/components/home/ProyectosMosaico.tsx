@@ -124,7 +124,7 @@ export default function ProyectosMosaico() {
         .proj-bento .pc .pr{ font:500 13px ${R}; color:rgba(255,255,255,.85); margin:5px 0 0; }
         .proj-bento .pc .go{ max-height:0; opacity:0; overflow:hidden; transition:max-height .4s, opacity .4s, margin .4s; font:700 13px ${R}; color:#fff; margin:0; }
         .proj-bento .tile:hover .pc .go{ max-height:34px; opacity:1; margin-top:10px; }
-        .proj-bento .seehint{ display:block; text-align:right; margin-top:18px; font:700 14px ${R}; color:var(--green); text-decoration:none; }
+        .proj-bento .seehint{ display:block; text-align:right; margin-top:6px; padding:12px 0; font:700 14px ${R}; color:var(--green); text-decoration:none; }
 
         @media(max-width:767px){
           .proj-bento .bento{ grid-template-columns:1fr 1fr; grid-auto-rows:auto; gap:12px; }

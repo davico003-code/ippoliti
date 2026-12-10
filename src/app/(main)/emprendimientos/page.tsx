@@ -49,7 +49,7 @@ export default async function EmprendimientosPage() {
             <p className="max-w-md text-base leading-relaxed text-gray-600 md:text-lg">
               Los desarrollos que comercializamos en Roldán, Funes, Rosario y Añelo (Vaca Muerta).
             </p>
-            <p className="text-[11px] font-bold uppercase tracking-[0.22em] text-[var(--brand)] md:text-xs">
+            <p className="text-xs font-bold uppercase tracking-[0.22em] text-[var(--brand)] md:text-xs">
               <span className="font-numeric">{cards.length}</span> desarrollos · <span className="font-numeric">4</span> zonas
             </p>
           </div>
@@ -86,7 +86,7 @@ function Chips({ chips, accent }: { chips: string[]; accent: string }) {
       {chips.map((chip, i) => (
         <span
           key={chip}
-          className="rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-wide backdrop-blur-md"
+          className="rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide backdrop-blur-md"
           style={
             i === 0
               ? { backgroundColor: accent, color: accent === GOLD ? '#000' : '#fff' }
@@ -146,7 +146,7 @@ function RowCard({ card, reverse, index }: { card: Card; reverse: boolean; index
       <div className="md:col-span-5">
         {card.eyebrow && (
           <p
-            className="text-[11px] font-bold uppercase tracking-[0.2em]"
+            className="text-xs font-bold uppercase tracking-[0.2em]"
             style={{ color: isGold ? '#8A6D2B' : GREEN }}
           >
             {card.eyebrow}

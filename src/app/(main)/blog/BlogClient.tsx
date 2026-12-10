@@ -41,7 +41,7 @@ const CLAY = '#B76E38'
 function Meta({ post, light = false }: { post: PostCard; light?: boolean }) {
   return (
     <div
-      className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-semibold uppercase tracking-[0.12em] ${
+      className={`flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold uppercase tracking-[0.12em] ${
         light ? 'text-white/75' : 'text-gray-500'
       }`}
     >
@@ -85,7 +85,7 @@ function CompactFeature({ post, priority = false }: { post: PostCard; priority?:
         </div>
         <div className="flex min-w-0 flex-col justify-between p-4">
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#B76E38]">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-[#B76E38]">
               {post.category}
             </span>
             <h3 className="mt-1.5 line-clamp-3 text-[15px] font-black leading-snug text-gray-900 transition-colors group-hover:text-[#1A5C38]">
@@ -110,7 +110,7 @@ function PostGridCard({ post }: { post: PostCard }) {
             post={post}
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
           />
-          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-[#1A5C38] shadow-sm backdrop-blur-sm">
+          <span className="absolute left-3 top-3 rounded-full bg-white/95 px-2.5 py-1 text-xs font-bold uppercase tracking-[0.12em] text-[#1A5C38] shadow-sm backdrop-blur-sm">
             {post.category}
           </span>
         </div>
@@ -280,7 +280,7 @@ export default function BlogClient({ posts }: { posts: PostCard[] }) {
 
                 <div className="absolute inset-x-0 bottom-0 p-4 md:p-8 lg:p-10">
                   <span
-                    className="inline-block rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-wide text-white"
+                    className="inline-block rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wide text-white"
                     style={{ backgroundColor: CLAY }}
                   >
                     Destacado · {featured.category}

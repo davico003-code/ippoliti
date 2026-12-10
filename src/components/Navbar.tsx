@@ -286,7 +286,7 @@ export default function Navbar() {
           </button>
 
           {/* Center — logo */}
-          <Link href="/" className="absolute left-1/2 top-1/2 max-[359px]:-ml-3" style={{ transform: 'translate(-50%, -50%)', textDecoration: 'none' }}>
+          <Link href="/" className="absolute left-1/2 top-1/2 flex items-center py-3 max-[359px]:-ml-3" style={{ transform: 'translate(-50%, -50%)', textDecoration: 'none' }}>
             <Image
               src="/LOGO_HORIZONTAL.png"
               alt="SI INMOBILIARIA"
