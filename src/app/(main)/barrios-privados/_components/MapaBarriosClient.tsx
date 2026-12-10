@@ -82,7 +82,7 @@ export default function MapaBarriosClient() {
                     margin: "0 0 4px",
                     fontFamily:
                       "var(--font-poppins), 'Poppins', system-ui, sans-serif",
-                    fontSize: 9.5,
+                    fontSize: 12,
                     fontWeight: 700,
                     letterSpacing: "0.12em",
                     color: "#B8935A",

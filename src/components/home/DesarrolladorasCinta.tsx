@@ -43,7 +43,7 @@ export default function DesarrolladorasCinta() {
         .dev-cinta-pista li:hover .dev-cinta-logo{ opacity:.9; }
         :root[data-theme="dark"] .dev-cinta-logo, .dark .dev-cinta-logo{ filter:brightness(0) invert(1); }
         @keyframes devCinta{ from{ transform:translateX(0); } to{ transform:translateX(calc(-50% - 36px)); } }
-        @media(max-width:767px){ .dev-cinta-pista{ gap:48px; animation-duration:28s; } .dev-cinta-titulo{ font-size:11px; } }
+        @media(max-width:767px){ .dev-cinta-pista{ gap:48px; animation-duration:28s; } .dev-cinta-titulo{ font-size:12px; } }
         @media (prefers-reduced-motion: reduce){ .dev-cinta-pista{ animation:none; flex-wrap:wrap; justify-content:center; width:auto; } .dev-cinta-pista li[aria-hidden]{ display:none; } }
       ` }} />
     </section>

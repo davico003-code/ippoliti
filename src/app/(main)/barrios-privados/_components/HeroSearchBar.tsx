@@ -144,7 +144,7 @@ export default function HeroSearchBar() {
               type="button"
               onClick={() => handleChipClick(chip)}
               style={{
-                padding: "5px 12px",
+                padding: "9px 14px",
                 borderRadius: 999,
                 fontSize: 12.5,
                 fontWeight: 500,

@@ -89,7 +89,7 @@ export default function CardBarrio({ barrio }: { barrio: HubBarrio }) {
             left: 12,
             padding: "6px 11px",
             borderRadius: 999,
-            fontSize: 9.5,
+            fontSize: 12,
             fontWeight: 700,
             letterSpacing: "0.13em",
             textTransform: "uppercase",

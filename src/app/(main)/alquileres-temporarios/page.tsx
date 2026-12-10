@@ -42,7 +42,7 @@ function TarjetaTemporario({ property, condiciones: c }: Temporario) {
           {foto && (
             <Image src={foto} alt={titulo} fill className="object-cover" sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw" />
           )}
-          <span className="absolute top-3 left-3 px-3 py-1 bg-[#DC2626] text-white text-[11px] font-bold rounded-full uppercase tracking-wide">
+          <span className="absolute top-3 left-3 px-3 py-1 bg-[#DC2626] text-white text-xs font-bold rounded-full uppercase tracking-wide">
             Temporario
           </span>
         </div>
@@ -60,7 +60,7 @@ function TarjetaTemporario({ property, condiciones: c }: Temporario) {
             <div className="grid grid-cols-2 gap-2">
               {c.precios.map((p) => (
                 <div key={p.periodo} className="rounded-lg bg-gray-50 px-3 py-2">
-                  <span className="block text-[11px] uppercase tracking-wide text-gray-500">Por {p.periodo}</span>
+                  <span className="block text-xs uppercase tracking-wide text-gray-500">Por {p.periodo}</span>
                   <span className="font-extrabold text-gray-900" style={{ fontVariantNumeric: 'tabular-nums' }}>{p.texto}</span>
                 </div>
               ))}

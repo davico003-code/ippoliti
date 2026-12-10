@@ -49,7 +49,7 @@ export default function CaraAgenteCard({ agente, size = CARA_AGENTE_COMPU }: { a
           color: 'var(--brand)',
           fontFamily: "var(--font-raleway, 'Raleway'), system-ui, sans-serif",
           fontWeight: 800,
-          fontSize: size >= CARA_AGENTE_COMPU ? 12 : 11,
+          fontSize: 12,
           lineHeight: 1.2,
         }}
       >

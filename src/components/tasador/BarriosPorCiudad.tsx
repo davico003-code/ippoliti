@@ -33,7 +33,7 @@ export default function BarriosPorCiudad({ indice, base }: Props) {
                 return (
                   <li key={`${zona.nombre}|${zona.esCiudad}`} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 border-t border-[#E1E6E1] py-3">
                     {/* El nombre es el link principal: "Kentucky Club de Campo" es lo que Google tiene que leer. */}
-                    <Link href={`${base}/${tipos[0].slug}`} className="text-[16px] font-bold leading-tight text-[#121A15] hover:text-[#17613C]">
+                    <Link href={`${base}/${tipos[0].slug}`} className="-my-2 inline-block py-2 text-[16px] font-bold leading-tight text-[#121A15] hover:text-[#17613C]">
                       {zona.esCiudad ? `${ciudad}, fuera de barrios` : zona.nombre}
                     </Link>
                     <span className="flex gap-1.5">

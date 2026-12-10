@@ -56,7 +56,7 @@
 .hsx .cifras div{padding:18px 20px 0 0}
 .hsx .cifras div+div{border-left:1px solid rgba(255,255,255,.22);padding-left:22px}
 .hsx .cifras dd{margin:0;font-family:var(--f-num);font-weight:200;font-size:clamp(19px,2.4vw,40px);line-height:1;white-space:nowrap}
-.hsx .cifras dt{margin-top:10px;font-size:11px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--b50)}
+.hsx .cifras dt{margin-top:10px;font-size:12px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;color:var(--b50)}
 @media (max-width:700px){.hsx .cifras{display:none}.hsx .pabajo{padding-bottom:36px}.hsx .portada{min-height:calc(100svh - 64px - 52px)}}
 
 /* La colección: escenario */
@@ -160,9 +160,9 @@
 .hsx .barrio dd{margin:0;font-family:var(--f-num);font-weight:200;font-size:30px;line-height:1;white-space:nowrap}
 .hsx .barrio dd.largo{font-size:22px}
 .hsx .barrio dd small{font-size:14px;font-weight:300;color:var(--b70);margin-left:4px}
-.hsx .barrio dt{margin-top:8px;font-size:11px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--b50)}
+.hsx .barrio dt{margin-top:8px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;font-weight:600;color:var(--b50)}
 .hsx .barrio p.am{margin:0;padding-top:20px;border-top:1px solid var(--linea);color:rgba(255,255,255,.85);font-weight:300;font-size:16px;line-height:1.8}
-.hsx .barrio a.guia{margin-top:auto;align-self:flex-start;color:#fff;font-weight:600;font-size:15px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:3px}
+.hsx .barrio a.guia{margin-top:auto;align-self:flex-start;padding-top:12px;color:#fff;font-weight:600;font-size:15px;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:3px}
 .hsx .barrio a.guia:hover{border-color:#fff}
 
 /* Cierre */

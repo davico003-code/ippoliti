@@ -85,7 +85,7 @@ export default function RecursosCalculadoras() {
         .r4 .split .lbl{ font:500 13px ${R}; }
         .r4 .split .val{ display:flex; align-items:baseline; font:700 clamp(18px,1.55vw,22px) ${P}; color:var(--theme-accent, #0F3F26); letter-spacing:-.01em; white-space:nowrap; }
         .r4 .split .val .num{ font:inherit; color:inherit; text-align:left; }
-        .r4 .split .val small{ font:500 11px ${P}; color:var(--muted); margin-left:2px; }
+        .r4 .split .val small{ font:500 12px ${P}; color:var(--muted); margin-left:2px; }
 
         .r4 .feats{ list-style:none; margin:18px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); }
         .r4 .feats.cuatro{ grid-template-columns:repeat(4,1fr); }

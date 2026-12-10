@@ -51,7 +51,7 @@ export default function PlacaEditorial({ placa }: { placa: PlacaData }) {
           left: 16,
           padding: "6px 11px",
           borderRadius: 999,
-          fontSize: 9.5,
+          fontSize: 12,
           fontWeight: 700,
           letterSpacing: "0.14em",
           fontFamily: "var(--font-poppins), 'Poppins', system-ui, sans-serif",
