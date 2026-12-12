@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 
 /**
  * Consulta real desde la landing de un emprendimiento (toque a WhatsApp o a
@@ -17,6 +18,7 @@ export default function PixelConsultas({ nombre }: { nombre: string }) {
       if (!a || a.closest('[data-sin-pixel]')) return
       const canal = a.href.startsWith('tel:') ? 'llamada' : 'whatsapp'
       trackFbEvent('Contact', { content_name: nombre, content_category: canal })
+      anotarPaso('emprendimiento_whatsapp', { emprendimiento: nombre, lugar: canal })
     }
     document.addEventListener('click', alClic)
     return () => document.removeEventListener('click', alClic)

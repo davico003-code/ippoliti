@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackEvent, trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 import { iniciar } from './motor'
 
 // De dónde salió cada consulta por WhatsApp, para GA4 (mismo evento que el
@@ -31,6 +32,7 @@ export default function MotorGalinda() {
         trackEvent('click_whatsapp', { origen: `galinda-${ORIGEN[a.id] ?? 'pagina'}` })
         // Consulta real → Contact del píxel: la pauta de Galinda! optimiza a esto.
         trackFbEvent('Contact', { content_name: 'Galinda!', content_category: 'whatsapp' })
+        anotarPaso('emprendimiento_whatsapp', { emprendimiento: 'Galinda!', lugar: ORIGEN[a.id] ?? 'pagina' })
       }
     }
     document.addEventListener('click', alClic)

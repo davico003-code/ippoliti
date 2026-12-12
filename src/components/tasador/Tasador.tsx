@@ -17,7 +17,8 @@
 import Link from 'next/link'
 import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { Check, Share } from 'lucide-react'
-import { trackEvent } from '@/lib/analytics'
+import { trackEvent, trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 import { compartirPagina } from '@/lib/compartir'
 import { EDADES, estimar, porcentaje, resultado, tramoEdad } from '@/lib/tasador/estimar'
 import { HILO_DE, TEXTO_TIPO, TIPOS_TASAR, filtrarOpciones, opcionDeLink, sugeridas, tieneDatos, type OpcionTasar, type TipoTasar } from '@/lib/tasador/opciones'
@@ -190,6 +191,9 @@ export default function Tasador({ opciones, modelo, modo, tipoInicial = 'casa', 
     if (zona.clave === inicial && m2 === String(pIni?.m2Tipico ?? '') && !lote) return
     medido.current = true
     trackEvent('tasar_valor', { barrio: zona.nombre, tipo, modo })
+    // Meta: el paso con más volumen del tasador (los anuncios de captación pueden optimizar a esto).
+    trackFbEvent('Search', { search_string: zona.nombre, content_category: 'tasador' })
+    anotarPaso('tasador_valor', { barrio: zona.nombre, tipo, modo })
   }, [r, zona, m2, lote, inicial, pIni, tipo, modo])
 
   const elegir = (o: OpcionTasar) => {

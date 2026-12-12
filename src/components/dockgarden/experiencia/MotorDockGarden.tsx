@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react'
 import { trackEvent, trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 import { iniciar } from './motor'
 
 // De dónde salió cada consulta por WhatsApp, para GA4 (mismo evento que el
@@ -30,6 +31,7 @@ export default function MotorDockGarden() {
         trackEvent('click_whatsapp', { origen: `dockgarden-${ORIGEN[a.id] ?? 'pagina'}` })
         // Consulta real → Contact del píxel, igual que en Galinda!.
         trackFbEvent('Contact', { content_name: 'Dock Garden', content_category: 'whatsapp' })
+        anotarPaso('emprendimiento_whatsapp', { emprendimiento: 'Dock Garden', lugar: ORIGEN[a.id] ?? 'pagina' })
       }
     }
     document.addEventListener('click', alClic)
