@@ -12,6 +12,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import type { BarrioTasacion, PlazoVenta, TipoTasacion, UtmTasacion } from '@/lib/tasacion/types'
 import { parseTipo, PLAZOS_VENTA, TEXTO_TIPO, normalizarCelularAr } from '@/lib/tasacion/formato'
 import { trackEvent, trackFbCustomEvent, trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 import { barrioParaPedido } from '@/lib/tasacion/barrio-de-zona'
 import PasoVender from './PasoVender'
 import Paso3Pedido from './Paso3Pedido'
@@ -122,6 +123,7 @@ export default function TasacionFlow({ barrios, barrioInicial, tipoInicial, zona
     setPaso(3)
     trackFbCustomEvent('TasacionContacto', { barrio: barrio.nombre, tipo, plazo })
     trackEvent('tasacion_contacto', { barrio: barrio.nombre, tipo, plazo })
+    anotarPaso('tasador_formulario', { barrio: barrio.nombre, tipo, plazo, origen: 'tasaciones' })
   }
 
   const enviarPedido = async () => {
@@ -166,6 +168,8 @@ export default function TasacionFlow({ barrios, barrioInicial, tipoInicial, zona
       // Solo acá: el servidor confirmó que Hilo recibió el pedido.
       trackFbCustomEvent('TasacionPedida', { content_name: 'Tasación', barrio: barrio.nombre, plazo })
       trackEvent('tasacion_pedido', { barrio: barrio.nombre, tipo, plazo })
+      trackFbEvent('SubmitApplication', { content_name: 'Tasación' })
+      anotarPaso('tasador_pedido', { barrio: barrio.nombre, tipo, plazo, origen: 'tasaciones' })
       setEnviando(false)
       setPaso('listo')
     } catch {

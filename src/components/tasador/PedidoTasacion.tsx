@@ -8,7 +8,8 @@
 // Misma medición que /tasaciones: Lead SOLO cuando el servidor confirmó.
 
 import { useEffect, useId, useRef, useState } from 'react'
-import { trackEvent, trackFbCustomEvent } from '@/lib/analytics'
+import { trackEvent, trackFbCustomEvent, trackFbEvent } from '@/lib/analytics'
+import { anotarPaso } from '@/lib/pauta-paso'
 import { escribirContacto, leerContacto } from '@/lib/feed-en-red'
 import { haptico } from '@/lib/haptico'
 import { celularArValido, normalizarCelularAr, PLAZOS_VENTA } from '@/lib/tasacion/formato'
@@ -80,6 +81,7 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
     setEstado('abierto')
     trackFbCustomEvent('TasacionContacto', { barrio: zona.nombre, tipo, origen: modo })
     trackEvent('tasacion_contacto', { barrio: zona.nombre, tipo, origen: `tasador-${modo}` })
+    anotarPaso('tasador_formulario', { barrio: zona.nombre, tipo, origen: `tasador-${modo}` })
     requestAnimationFrame(() => document.getElementById(ids.nombre)?.focus({ preventScroll: true }))
   }
 
@@ -145,6 +147,9 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
       escribirContacto({ nombre: nombre.trim(), whatsapp: digitos })
       trackFbCustomEvent('TasacionPedida', { content_name: 'Tasación', barrio: zona.nombre, plazo: plazo ?? '' })
       trackEvent('tasacion_pedido', { barrio: zona.nombre, tipo, plazo: plazo ?? '', origen: `tasador-${modo}` })
+      // Evento estándar de Meta para el pedido (Lead queda solo para compradores).
+      trackFbEvent('SubmitApplication', { content_name: 'Tasación' })
+      anotarPaso('tasador_pedido', { barrio: zona.nombre, tipo, plazo: plazo ?? '', origen: `tasador-${modo}` })
       setEstado('listo')
     } catch {
       setError('Parece que no hay conexión. Revisá internet y probá de nuevo; tus datos quedan cargados.')

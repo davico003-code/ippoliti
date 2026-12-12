@@ -6,10 +6,13 @@
 
 import { useEffect } from 'react'
 import { marcarVisitaCompartida } from '@/lib/pauta-visita'
+import { guardarUtmDeEntrada } from '@/lib/pauta-paso'
 
 export default function CapturaCompartido() {
   useEffect(() => {
     marcarVisitaCompartida()
+    // Y los utm de cualquier entrada (un anuncio a /tasar): para saber de dónde vino cada paso.
+    guardarUtmDeEntrada()
   }, [])
   return null
 }
