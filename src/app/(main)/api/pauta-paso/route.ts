@@ -9,7 +9,7 @@ export const dynamic = 'force-dynamic'
 
 const HILO_BASE = process.env.HILO_LEADS_URL || 'https://meethilo.com'
 const BOT = /bot|crawl|spider|slurp|facebookexternalhit|whatsapp|preview|headless|lighthouse/i
-const PASOS = ['tasador_valor', 'tasador_formulario', 'tasador_pedido', 'emprendimiento_whatsapp']
+const PASOS = ['tasador_valor', 'tasador_formulario', 'tasador_pedido', 'emprendimiento_whatsapp', 'whatsapp_web']
 const UTM = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content']
 
 const listo = () => new NextResponse(null, { status: 204 })

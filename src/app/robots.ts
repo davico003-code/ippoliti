@@ -7,7 +7,9 @@ import type { MetadataRoute } from 'next'
 // su metadata: si además estuvieran en Disallow, Google tendría prohibido
 // rastrearlas y NUNCA leería el noindex → podrían quedar indexadas "sin
 // descripción disponible" si alguien las linkea.
-const DISALLOW = ['/api/', '/admin/']
+// /w/ = los links que abren WhatsApp (redirigen, no tienen página): un robot
+// que los sigue ensucia el conteo de toques.
+const DISALLOW = ['/api/', '/admin/', '/w/']
 
 // Bots de asistentes de IA (ChatGPT, Claude, Gemini, Perplexity, etc.).
 // Los habilitamos EXPLÍCITAMENTE para que nos puedan leer y citar en sus

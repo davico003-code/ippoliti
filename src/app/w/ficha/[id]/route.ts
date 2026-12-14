@@ -18,6 +18,10 @@ import { metaDelToque } from '@/lib/meta-capi'
  * anuncio: Hilo anota de qué anuncio vino el toque y el agente lo pega al
  * contacto cuando lo carga (David, 1-nov-2026).
  *
+ * Robots (13-dic-2026): 3 de cada 4 "toques" eran rastreadores siguiendo este
+ * link desde el HTML. La página le agrega `h` al link recién cuando una persona
+ * lo toca (lib/pauta-paso.ts → escucharWhatsapp); sin `h` va `sinClic` a Hilo.
+ *
  * Servidor a servidor con HILO_INGEST_SECRET. Si Hilo no contesta a tiempo, va
  * al WhatsApp central de ventas (como antes): el botón nunca queda muerto.
  */
@@ -53,6 +57,9 @@ export async function GET(req: Request, { params }: { params: { id: string } }) 
       body: JSON.stringify({
         propiedad: id,
         mensaje: texto,
+        // Sin la marca `h` nadie tocó el botón: es un rastreador siguiendo el link de
+        // la página. Hilo le da el destino pero no lo anota ni mueve el turno.
+        sinClic: !url.searchParams.has('h'),
         ip,
         userAgent: req.headers.get('user-agent'),
         // Si ya dejó su celular en la web y habla con un agente, Hilo lo manda con ese.

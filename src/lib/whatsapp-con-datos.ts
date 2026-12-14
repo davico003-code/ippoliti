@@ -6,6 +6,7 @@
 // ≥40 dejan datos → se prende para toda la web; <25 → se apaga.
 
 import { visitante } from '@/lib/tinder-contador'
+import { conMarcaDeToque } from '@/lib/pauta-paso'
 
 /** La llave: prendido salvo NEXT_PUBLIC_WHATSAPP_CON_DATOS=off (se apaga sin revertir el merge). */
 export const WHATSAPP_CON_DATOS_ACTIVO = process.env.NEXT_PUBLIC_WHATSAPP_CON_DATOS !== 'off'
@@ -104,7 +105,9 @@ export function urlWhatsappConDatos(hrefFicha: string, nombre: string, agente: A
  * quedaría bloqueado); en la compu, otra pestaña. false = el navegador bloqueó
  * la pestaña (la pantalla tiene que pedir que toque el botón).
  */
-export function abrirWhatsapp(url: string): boolean {
+export function abrirWhatsapp(urlCruda: string): boolean {
+  // Si pasa por Hilo (/w/ficha), sale con la marca de que lo tocó una persona.
+  const url = conMarcaDeToque(urlCruda)
   if (window.matchMedia?.('(pointer: coarse)').matches) {
     window.location.href = url
     return true

@@ -68,6 +68,8 @@ export default function WhatsappConDatos({ href, propertyId, propertyTitle, prop
         target="_blank"
         rel="noopener noreferrer"
         {...rest}
+        // Este toque ya se cuenta acá abajo (/api/propiedades/whatsapp): el aviso general de la web lo saltea.
+        data-toque-contado
         onClick={(e) => {
           events.contactoPropiedad(propertyId, propertyTitle, 'whatsapp')
           // Todo toque cuenta para el embudo de la ficha en Hilo, venga de donde venga
