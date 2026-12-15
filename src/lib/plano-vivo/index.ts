@@ -1,0 +1,98 @@
+// Plano vivo de un barrio: el loteo en grande con lo disponible marcado sobre
+// su lote real. Los contornos salen del PDF del barrio (scripts/plano-vivo/generar.py);
+// el stock y los precios, del mismo feed que el listado.
+
+import { getPropiedadesByBarrio } from '@/lib/tokko/fetch-propiedades-por-barrio'
+import {
+  dormitoriosDe, formatPrice, generatePropertySlug, getLotSurface, getAllPhotos, getMainPhoto, getTotalSurface, isLand,
+  operacionPrincipal, priorizarOperacion, tituloVisible, translatePropertyType, type TokkoProperty,
+} from '@/lib/tokko'
+import { lotesDePublicacion } from './lotes'
+import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
+import vidaLagoon from './datos/vida-lagoon.json'
+import vidaClub from './datos/vida-club-de-campo.json'
+import funesLakes from './datos/funes-lakes.json'
+
+type Datos = { w: number; h: number; lotes: Record<string, Punto[]> }
+
+const PLANOS: Record<string, { nombre: string; datos: Datos }> = {
+  'vida-lagoon': { nombre: 'Vida Lagoon', datos: vidaLagoon as unknown as Datos },
+  'vida-club-de-campo': { nombre: 'Vida Club de Campo', datos: vidaClub as unknown as Datos },
+  'funes-lakes': { nombre: 'Funes Lakes', datos: funesLakes as unknown as Datos },
+}
+
+export const BARRIOS_CON_PLANO_VIVO = Object.keys(PLANOS)
+
+export function tienePlanoVivo(slug: string): boolean {
+  return slug in PLANOS
+}
+
+const m2 = (n: number) => `${Math.round(n).toLocaleString('es-AR')} m²`
+
+function centro(p: Punto[]): Punto {
+  // Centro de masa del polígono (el promedio de vértices se corre en los lotes irregulares).
+  let a = 0, x = 0, y = 0
+  for (let i = 0; i < p.length; i++) {
+    const [x0, y0] = p[i], [x1, y1] = p[(i + 1) % p.length]
+    const c = x0 * y1 - x1 * y0
+    a += c; x += (x0 + x1) * c; y += (y0 + y1) * c
+  }
+  return a ? [x / (3 * a), y / (3 * a)] : p[0]
+}
+
+/** Avisos de varios lotes cuyo precio y superficie son de CADA UNO. En el resto no se afirma. */
+const CADA_UNO = new Set([7817894, 8103576, 8103412])
+
+function aItem(p: TokkoProperty, datos: Datos): ItemPlano {
+  const lotes = lotesDePublicacion(p.id, [p.publication_title, p.fake_address, p.address], (l) => l in datos.lotes)
+  const contornos = lotes.map((l) => datos.lotes[l])
+  const centros = contornos.map(centro)
+  const esLote = isLand(p)
+  const varios = lotes.length > 1
+  const sup = esLote ? getLotSurface(p) ?? getTotalSurface(p) : getTotalSurface(p)
+  const dorm = esLote ? 0 : dormitoriosDe(p)
+  const precio = formatPrice(p)
+  const cargado = p.web_price === false ? null : operacionPrincipal(p)?.prices?.[0]
+  const monto = cargado && cargado.price > 0 ? cargado : null
+  const cadaUno = varios && CADA_UNO.has(p.id) ? ' c/u' : ''
+  const numero = lotes.map((l) => l.replace('-', '')).join(' y ')
+  const tipo = translatePropertyType(p.type?.name)
+  return {
+    id: p.id,
+    esLote,
+    lotes,
+    // La casa no muestra el número de lote: el aviso no lo publica.
+    nombre: esLote ? (numero ? `${varios ? 'Lotes' : 'Lote'} ${numero}` : 'Lote') : dorm ? `${tipo} · ${dorm} dorm.` : tipo,
+    titulo: tituloVisible(p),
+    superficie: sup ? `${m2(sup)}${cadaUno}` : null,
+    m2: sup ?? null,
+    precio: `${precio}${monto ? cadaUno : ''}`,
+    monto: monto?.price ?? null,
+    moneda: monto?.currency ?? null,
+    // El plano con el lote marcado ya es la pantalla: acá va una foto del lugar.
+    foto: getAllPhotos(p).find((u) => !/\/plano-(lote|barrio)-/.test(u)) ?? getMainPhoto(p),
+    href: `/propiedades/${generatePropertySlug(p)}`,
+    contornos,
+    centro: centros.length
+      ? [centros.reduce((s, c) => s + c[0], 0) / centros.length, centros.reduce((s, c) => s + c[1], 0) / centros.length]
+      : null,
+  }
+}
+
+export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null> {
+  const plano = PLANOS[slug]
+  if (!plano) return null
+  const { properties } = await getPropiedadesByBarrio(slug)
+  const items = properties
+    .filter((p) => p.operations?.some((o) => o.operation_type === 'Sale'))
+    .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos))
+    .sort((a, b) => (a.monto ?? Infinity) - (b.monto ?? Infinity))
+  return {
+    slug,
+    nombre: plano.nombre,
+    alto: plano.datos.h,
+    imagen: `/planos-vivos/${slug}.webp`,
+    imagenChica: `/planos-vivos/${slug}-chico.webp`,
+    items,
+  }
+}

@@ -1,0 +1,64 @@
+// Correr: npx tsx --test src/lib/plano-vivo/plano-vivo.test.mjs
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { lotesEnTexto, lotesDePublicacion } from './lotes.ts'
+import { agrupar, ubicarCarteles } from './carteles.ts'
+
+test('lee el lote de los títulos y direcciones reales', () => {
+  assert.deepEqual(lotesEnTexto('Jose Hernandez 1200 - Vida Lagoon Lote 626'), ['626'])
+  assert.deepEqual(lotesEnTexto('Lote nro 396 en venta en Vida Crystal Lagoon, Funes'), ['396'])
+  assert.deepEqual(lotesEnTexto('Funes - Vida Lagoon - Lote 678 y 679'), ['678', '679'])
+  assert.deepEqual(lotesEnTexto('Lote 261 de 605 m² en venta en Vida Lagoon'), ['261'])
+  assert.deepEqual(lotesEnTexto('Lote en venta de 500 m² en Funes Lakes, Funes · Isla B, lote 19'), ['B-19'])
+  assert.deepEqual(lotesEnTexto('Lote 43 - Isla D - Funes Lakes'), ['D-43'])
+})
+
+test('una superficie no es un número de lote', () => {
+  assert.deepEqual(lotesEnTexto('Lote 800 m² en Aguadas'), [])
+  assert.deepEqual(lotesEnTexto('Lote 1.020 m² en Vida'), [])
+  assert.deepEqual(lotesEnTexto('Lote de 648 m² en Vida Lagoon'), [])
+  for (const s of ['Lote 605 mts2 en Vida', 'Lote 600 metros', 'Lote 600 mts', 'Lotes 600 y 650 m²', 'Lotes 600 a 800 m2', 'Lote 20x40', 'Lote 20 x 40', 'Lote 605 m2'])
+    assert.deepEqual(lotesEnTexto(s), [], s)
+})
+
+test('varios lotes en un aviso: todos o ninguno', () => {
+  const tres = ['910', '911', '912']
+  for (const s of ['Lotes 910 al 912', 'Lotes 910, 911 y 912 en Vida', 'Lotes 910/911/912']) assert.deepEqual(lotesEnTexto(s), tres, s)
+  assert.deepEqual(lotesEnTexto('Lotes 678-679'), ['678', '679'])
+  assert.deepEqual(lotesEnTexto('Lotes 910 al 912 y 920'), [])
+  assert.deepEqual(lotesEnTexto('Lote 626 - 3 dormitorios'), ['626'])
+  assert.deepEqual(lotesEnTexto('Lote 261, 605 m² en Vida Lagoon'), ['261'])
+})
+
+test('si el lote no existe en el loteo, queda sin ubicar', () => {
+  assert.deepEqual(lotesDePublicacion(1, ['Lote 9999'], () => false), [])
+  assert.deepEqual(lotesDePublicacion(1, [null, 'Lote 12 en Vida'], (l) => l === '12'), ['12'])
+})
+
+const item = (id, lote, x, y, monto) => ({
+  id, esLote: true, lotes: [lote], nombre: `Lote ${lote}`, titulo: '', superficie: '600 m²', m2: 600 + id,
+  precio: `USD ${monto}`, monto, moneda: 'USD', foto: null, href: '', contornos: [], centro: [x, y],
+})
+
+test('los pegados se juntan en un cartel y se separan al acercar', () => {
+  const tres = [item(1, '910', 100, 100, 78000), item(2, '911', 110, 95, 78000), item(3, '912', 120, 90, 78000)]
+  const lejos = agrupar(tres, 1, 30)
+  assert.equal(lejos.length, 1)
+  assert.equal(lejos[0].nombre, 'Lotes 910 al 912')
+  assert.equal(lejos[0].precio, 'USD 78.000 c/u')
+  assert.equal(agrupar(tres, 5, 30).length, 3)
+})
+
+test('los carteles no se pisan ni se salen', () => {
+  const zona = { x: 0, y: 0, w: 375, h: 500 }
+  const pedidos = [[40, 200], [60, 215], [120, 190], [150, 220], [190, 260], [340, 190], [350, 270], [20, 300]]
+    .map(([x, y], i) => ({ clave: String(i), x, y, w: 92, h: 40 }))
+  const d = ubicarCarteles(pedidos, zona, [])
+  const cajas = pedidos.map((p) => ({ x: p.x + d[p.clave].dx - 46, y: p.y + d[p.clave].dy - 20, w: 92, h: 40 }))
+  for (const c of cajas) assert.ok(c.x >= -1 && c.y >= -1 && c.x + c.w <= 376 && c.y + c.h <= 501)
+  for (let i = 0; i < cajas.length; i++)
+    for (let j = i + 1; j < cajas.length; j++) {
+      const [a, b] = [cajas[i], cajas[j]]
+      assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${i} pisa ${j}`)
+    }
+})
