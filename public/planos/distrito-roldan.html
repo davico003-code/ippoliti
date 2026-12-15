@@ -233,8 +233,8 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
 .tip .pr b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .tip .pr2{margin-top:2px;padding-top:0;border-top:0}
 .tip .pr2 b{font-size:14px;color:rgba(255,255,255,.82)}
-.tip .cta{margin-top:7px;font-size:11px;color:rgba(255,255,255,.55)}
-.tip .cta2{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:12px}
+.tip .tcta{margin-top:7px;font-size:11px;color:rgba(255,255,255,.55)}
+.tip .tcta2{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:12px}
 @media (hover:none){ .tip{display:none} }
 
 /* Tres vistas: el plano dibujado, la foto sola y las dos combinadas.
@@ -371,8 +371,8 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
 .cta-lista{display:none}
 /* Lista de precios (29/30-sep-2026, pedido de David): un lote por fila, sin
    tarjetas ni botones grandes. Arriba el lote (número, m², medidas y hacia dónde
-   da el frente); abajo los cuatro montos con su título, alineados en columnas
-   para comparar de un vistazo. Tocar la fila abre el lote; el ícono de WhatsApp,
+   da el frente); abajo el anticipo y la cuota en grande, y el total y el contado en
+   un renglón chico (15-dic-2026). Tocar la fila abre el lote; el ícono de WhatsApp,
    chico y en el verde del plano, abre el chat directo. */
 .lista{list-style:none;margin:6px 0 0;padding:0}
 .lrow{padding:11px 2px 12px;border-bottom:1px solid var(--line);cursor:pointer;font-variant-numeric:tabular-nums}
@@ -504,8 +504,124 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
   .layers{gap:4px}
   .layers button{padding:6px 6px;gap:4px;font-size:10.5px}
 }
+
+/* ---------- 14-dic-2026: disponibilidad a la vista, plano primero
+   (pedido de David) ---------- */
+/* Sin conteos en ningún lado: el plano lo actualizan los agentes y puede ir atrasado. */
+.layers b{display:none}
+.acciones{margin-left:auto;display:flex;gap:8px}
+.acc{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  font-weight:600;font-size:13.5px;letter-spacing:-.005em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(35,41,31,.05);transition:background .15s ease,border-color .15s ease}
+.acc:hover{border-color:#C6CBC3;background:#F8F9F7}
+.acc svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.acc-p{background:var(--brand);border-color:var(--brand);color:#fff}
+.acc-p:hover{background:#26402F;border-color:#26402F}
+.acc-p[aria-pressed="true"]{background:#fff;color:var(--brand);border-color:var(--brand)}
+@media (max-width:900px){
+  /* Plano primero: en el celular los filtros pasan abajo del plano, como leyenda. */
+  .wrap{display:flex;flex-direction:column}
+  .head{order:0}.guia{order:1}.mapbox{order:2}.bar{order:3;margin:9px 0 0}.pie{order:4}
 }
+@media (max-width:640px){
+  .acciones{width:100%;margin:6px 0 2px}
+  .acc{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;font-size:13.5px}
+}
+
+/* ---------- 14-dic-2026, segunda vuelta (David: "los botones los veo viejos"):
+   todo liso, sin bordecitos ni sombritas; en el celular el plano va de borde a
+   borde y los controles son grandes para el dedo. ---------- */
+body,html.completa body{background:#fff}
+.head h1{letter-spacing:-.03em}
+.acc{border:0;background:#EFF1ED;box-shadow:none;border-radius:14px;min-height:46px;padding:0 18px;font-size:14.5px;font-weight:650;color:#1B211A}
+.acc:hover{background:#E4E7E1;border:0}
+.acc-p,.acc-p[aria-pressed="true"]{background:#1B2A20;color:#fff;border:0}
+.acc-p:hover{background:#0F1A13}
+.acc-p[aria-pressed="true"]{background:#2F4A3A}
+.bar{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.layers button{border:0;background:#EFF1ED;box-shadow:none;border-radius:12px;min-height:40px;padding:8px 14px 8px 12px;font-size:13.5px;color:#4A5143}
+.layers button:hover{background:#E4E7E1;border:0}
+.layers button[aria-pressed="true"]{background:var(--tint);color:#1B211A;box-shadow:none}
+.seg{border-radius:12px;box-shadow:none;background:#EFF1ED;padding:3px}
+.seg button{border-radius:9px;min-height:34px;font-size:13px}
+.seg button[aria-pressed="true"]{box-shadow:0 1px 2px rgba(20,28,16,.14)}
+.bar input[type=search]{border:0;background:#EFF1ED;border-radius:12px;min-height:40px}
+.bar input[type=search]:focus{box-shadow:0 0 0 2px var(--brand)}
+.linkish{border:0;background:#EFF1ED;border-radius:12px;min-height:40px}
+.linkish:hover{background:#E4E7E1}
+.mapbox{border:0;box-shadow:none;border-radius:20px;overflow:hidden}
+.mapscroll{border-radius:20px}
+.vista{background:rgba(18,24,16,.58);box-shadow:none;border-radius:13px;padding:3px}
+.vista button{color:rgba(255,255,255,.86);border-radius:10px}
+.vista button:hover{color:#fff}
+.vista button[aria-pressed="true"]{background:#fff;color:#141A12}
+.btn{border-radius:16px;min-height:54px}
+.btn-p{background:#1B2A20;box-shadow:none}
+.btn-p:hover{background:#0F1A13}
+.closer{border:0;background:#EFF1ED;border-radius:12px}
+.side{border:0}
+@media (max-width:700px){
+  .wrap{padding:0}
+  .head{margin:12px 16px 10px;gap:2px 12px}
+  .head h1{font-size:23px}
+  .head h1 span{display:none}
+  .head .sub{font-size:13.5px}
+  .acciones{margin:10px 0 0;gap:8px}
+  .wrap>*{min-width:0}
+  .acc{min-height:50px;font-size:15px;border-radius:15px;padding:0 8px;flex:1 1 0;min-width:0}
+  .mapbox,.mapscroll{border-radius:0}
+  .bar{margin:14px 12px 0;gap:8px}
+  .layers{gap:8px}
+  .layers button{min-height:44px;font-size:13.5px;padding:8px 10px;border-radius:13px}
+  .layers i{width:10px;height:10px}
+  .seg{padding:3px}
+  .seg button{min-height:38px;font-size:13px}
+  .bar input[type=search]{min-height:44px}
+  .linkish{min-height:44px;width:44px}
+  .pie{margin:12px 16px 16px}
+  .vista{right:10px;top:10px}
+  .vista button{min-height:34px;padding:6px 12px;font-size:13px}
+}
+@media (max-width:560px){
+  /* las tres palabras entran en un renglón sin ensanchar la página */
+  .layers{gap:6px}
+  .layers button{flex:1 1 auto;min-width:0;padding:8px 6px;gap:5px;font-size:12.5px}
+  .lbl-sh{font-weight:650}
+}
+@media (max-width:360px){ .acc{font-size:13px;gap:5px} .head{margin-left:12px;margin-right:12px}
+  .layers{gap:5px} .layers button{font-size:11.5px;padding:8px 4px;gap:4px} .bar{margin-left:8px;margin-right:8px} .seg button{padding:6px 3px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+/* ---------- 15-dic-2026: primero la disponibilidad; el anticipo y las cuotas,
+   bien grandes al tocar un lote (David) ---------- */
+.guia{display:none}
+.precios{display:grid;grid-template-columns:1fr 1fr;align-items:stretch;gap:8px;margin-top:14px;padding-top:0;border-top:0}
+.precios>div{background:#F1F4EC;border-radius:16px;padding:13px 14px 14px;min-width:0}
+.precios .k{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;margin-bottom:5px;white-space:nowrap}
+.precios .v{font-size:22px}
+.precios .v small{display:block;margin-top:5px;font-size:13px;line-height:1.2}
+.total{display:block;margin:12px 2px 0;padding:0;border:0;font-size:13.5px;line-height:1.5;color:var(--ink-2);white-space:normal}
+.total b{display:inline;font-size:inherit;white-space:nowrap}
+.lr-pr{grid-template-columns:1fr 1fr;justify-content:start;gap:4px 12px;margin-top:5px}
+.lr-pr span{font-size:12.5px;font-weight:500;letter-spacing:0;text-transform:none}
+.lr-pr b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.lr-pr p{grid-column:1/-1;margin:1px 0 0;font-size:12.5px;color:var(--ink-2)}
+@media (max-width:900px){
+  .guia{display:flex;align-items:center;gap:8px;margin:0 0 10px;font-size:14px;line-height:1.35;color:var(--ink)}
+  .precios .v{font-size:25px}
+  .guia i{width:14px;height:14px;border-radius:4px;background:#8DC63F;flex:none}
+}
+@media (max-width:700px){
+  .head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
+  .head>div:first-child{display:contents}
+  .head h1{grid-column:1;grid-row:1}
+  .head .sub{grid-column:1/-1;grid-row:2}
+  .acciones{grid-column:2;grid-row:1;margin:0}
+  .acc{flex:none;min-height:42px;font-size:14px;border-radius:13px;padding:0 13px}
+  .guia{margin:0 16px 11px}
+}
+@media (max-width:360px){.guia{margin-left:12px;margin-right:12px;font-size:13px}.precios>div{padding:12px 10px}.precios .v{font-size:19.5px}.precios .k{font-size:12.5px}.total{font-size:12.5px}.lotnum .mz{display:none}
+  .head h1{font-size:19px;white-space:nowrap}.acc{padding:0 12px;font-size:13.5px;gap:5px}}
 </style>
 </head>
 <body>
@@ -518,7 +634,11 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
       <h1 translate="no">Distrito Roldán <span>· Plano de lotes</span></h1>
       <p class="sub">Ruta 9 y María Auxiliadora · Roldán · 180 lotes</p>
     </div>
-    <p class="live" id="live" aria-live="polite">180 lotes</p>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <div class="acciones">
+      <button type="button" class="acc" id="cta-lista">Ver lista
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
   </header>
 
   <div class="bar">
@@ -541,10 +661,7 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
     </button>
   </div>
 
-  <button type="button" class="cta-lista" id="cta-lista">
-    <i></i>Ver lista de lotes a la venta
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
+  <p class="guia"><i></i>Disponibles: tocá uno y mirá anticipo y cuotas</p>
 
   <div class="mapbox" id="mapa">
     <div class="mapscroll" id="mapscroll" tabindex="0" role="region" aria-label="Plano del loteo, desplazable">
@@ -1338,7 +1455,9 @@ let svg=build();
 /* ==========================================================================
    CAPAS DE ESTADO — se prenden y pintan sobre el mapa verde
    ========================================================================== */
-const LAY={d:false,n:false,v:false};
+/* 14-dic-2026: los disponibles arrancan prendidos. Lo que se vende se ve al
+   entrar, sin tocar nada. */
+const LAY={d:true,n:false,v:false};
 const F={tipo:"all",q:""};
 
 function visible(l){
@@ -1349,7 +1468,7 @@ function visible(l){
 function paint(){
   let shown=0;
   for(const l of lots){
-    const on=LAY[l.estado];
+    const on = LAY[l.estado];
     l.face.setAttribute("fill", on ? EST[l.estado].g : baseFill(l));
     l.node.classList.toggle("lit", on && l.estado==="d");
     l.node.classList.toggle("cap", on);
@@ -1360,14 +1479,14 @@ function paint(){
   const act=Object.keys(LAY).filter(k=>LAY[k]);
   box.classList.toggle("con-capas", act.length>0);
   document.getElementById("live").textContent =
-    act.length ? act.map(k=>`${c[k]} ${EST[k].k.toLowerCase()}s`).join(" · ")
-               : `${shown} lotes en el plano`;
+    act.length ? "Marcados: "+act.map(k=>EST[k].k.toLowerCase()+"s").join(", ") : "";
   syncURL();
 }
 function syncURL(){
   const p=new URLSearchParams();
   const act=Object.keys(LAY).filter(k=>LAY[k]);
-  if(act.length)p.set("ver",act.join(","));
+  // Solo disponibles es el arranque: no ensucia el link. "0" = todo apagado.
+  if(act.join(",")!=="d") p.set("ver",act.length?act.join(","):"0");
   if(F.tipo!=="all")p.set("tipo",F.tipo);
   if(sel)p.set("lote",sel);
   if(PANTALLA)p.set("pantalla",PANTALLA);
@@ -1390,8 +1509,8 @@ function say(msg){
   clearTimeout(toastT); toastT=setTimeout(()=>toast.classList.remove("show"),4600);
 }
 const VERBO = () => CAN_HOVER
-  ? "Pasá el mouse por un lote para ver sus valores"
-  : "Tocá un lote para ver sus valores";
+  ? "Pasá el mouse por un lote para ver el anticipo y las cuotas"
+  : "Tocá un lote para ver el anticipo y las cuotas";
 
 document.querySelectorAll("[data-lay]").forEach(b=>b.addEventListener("click",()=>{
   const k=b.dataset.lay, on=!LAY[k];
@@ -1407,8 +1526,8 @@ document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",(
 }));
 document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value.replace(/\D/g,""); paint();});
 document.getElementById("reset").addEventListener("click",()=>{
-  for(const k in LAY) LAY[k]=false;
-  document.querySelectorAll("[data-lay]").forEach(o=>o.setAttribute("aria-pressed","false"));
+  for(const k in LAY) LAY[k]=(k==="d");
+  document.querySelectorAll("[data-lay]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.lay==="d")));
   F.tipo="all"; F.q="";
   document.querySelectorAll("[data-tipo]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.tipo==="all")));
   document.getElementById("q").value="";
@@ -1490,14 +1609,13 @@ function vistaDetalle(l){
   const f=finDe(l);
   return head+(f ? `
     <div class="precios">
-      <div><span class="k">${f.cuotas} cuotas fijas en USD</span><span class="v">${USD(f.cuota)} <small>/ mes</small></span></div>
-      <div class="der"><span class="k">Entrega (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div>
+      <div><span class="k">Anticipo</span><span class="v">${USD(f.entrega)} <small>${f.pct} % del total</small></span></div>
+      <div><span class="k">${f.cuotas} cuotas fijas de</span><span class="v">${USD(f.cuota)} <small>por mes</small></span></div>
     </div>
-    <div class="total"><div><span class="k">Precio total</span><b>${USD(l.precio)}</b></div>
-      <div class="der"><span class="k">Contado, pagando todo junto</span><b>${l.contado!=null?USD(l.contado):"—"}${f.ahorro?` <small>(−${USD(f.ahorro)})</small>`:""}</b></div></div>`
+    <p class="total">Total <b>${USD(l.precio)}</b>${l.contado!=null?` · De contado <b>${USD(l.contado)}</b>`:""}</p>`
     : `<p class="muted">Consultanos el valor de este lote.</p>`)+
     `<button type="button" class="btn btn-p" data-act="consultar">Consultar por este lote</button>
-     <p class="fine">Te escribimos por WhatsApp en minutos. Sin compromiso.</p>
+     <p class="fine">Te escribimos por WhatsApp en minutos.</p>
      <p class="fine"><a class="wa-dir" data-act="wa-lote" data-n="${l.n}" href="${waLote(l)}" target="_blank" rel="noopener noreferrer">${WA_ICO}o escribinos vos directo</a></p>`;
 }
 
@@ -1520,25 +1638,23 @@ function orientacion(l){
 }
 function vistaLista(){
   const disp=lots.filter(l=>l.estado==="d" && (F.tipo==="all" || (l.com?1:0)===+F.tipo))
-    .sort((a,b)=>(a.precio??Infinity)-(b.precio??Infinity) || a.n-b.n);
-  const head=`<div class="row"><div class="lotnum"><b tabindex="-1" id="hoja-ttl">Lotes a la venta</b><span class="mz">${disp.length} de ${lots.length}</span></div>
+    .sort((a,b)=>(a.com?1:0)-(b.com?1:0) || a.n-b.n);   // residenciales primero y por número: muestra disponibilidad, no arranca por el más barato
+  const head=`<div class="row"><div class="lotnum"><b tabindex="-1" id="hoja-ttl">Lotes disponibles</b></div>
       <div class="row-r">${X_BTN}</div></div>`;
   if(!disp.length) return head+`<p class="muted">No hay lotes a la venta con ese filtro. Probá con “Todo tipo”.</p>`;
   const OR={E:"al Este",O:"al Oeste",N:"al Norte",S:"al Sur","N/S":"doble frente"};
-  const $=v=>v==null?"—":nf.format(Math.round(v));
-  return head+`<p class="medidas">Valores en USD. Tocá un lote para verlo en el plano, o el ícono para escribirnos por WhatsApp.</p><ul class="lista">`+disp.map(l=>{
+  return head+`<p class="medidas">Tocá un lote para verlo en el plano.</p><ul class="lista">`+disp.map(l=>{
     const f=finDe(l), o=OR[orientacion(l)];
     return `<li class="lrow" data-act="ir-lote" data-n="${l.n}" tabindex="0" role="button" aria-label="Lote ${l.n}">
       <div class="lr-top"><span class="lr-n">Lote ${l.n}</span><span class="lr-m2">${m2S(l.sup)}</span>
         <span class="lr-dim">${nfx.format(l.frente)}×${nfx.format(l.fondo)} m${o?` · ${o}`:""}</span>
         <a class="lr-wa" data-act="wa-lote" data-n="${l.n}" href="${waLote(l)}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp por el lote ${l.n}"><span>${WA_ICO}</span></a></div>
-      <div class="lr-pr"><div class="ct"><span>Contado</span><b>${$(l.contado)}</b></div>
-        <div><span>Financiado</span><b>${$(l.conPrecio?l.precio:null)}</b></div>
-        <div><span>Entrega</span><b>${$(f&&f.entrega)}</b></div>
-        <div><span>${f?f.cuotas:""} cuotas de</span><b>${$(f&&f.cuota)}</b></div></div>
+      ${f?`<div class="lr-pr"><div><span>Anticipo</span><b>${USD(f.entrega)}</b></div>
+        <div><span>${f.cuotas} cuotas fijas de</span><b>${USD(f.cuota)}</b></div>
+        <p>Total ${USD(l.precio)}${l.contado!=null?` · De contado ${USD(l.contado)}`:""}</p></div>`:""}
     </li>`;
   }).join("")+`</ul>
-    <p class="lista-nota">Financiado: precio total en cuotas fijas en USD. “Al Este” / “al Oeste”: hacia dónde da el frente del lote.</p>`;
+    <p class="lista-nota">Cuotas fijas en dólares. “Al Este” / “al Oeste”: hacia dónde da el frente del lote.</p>`;
 }
 
 function vistaForm(l){
@@ -1562,7 +1678,7 @@ function vistaForm(l){
           <input id="f-wa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="send" maxlength="16" placeholder="Tu número" aria-label="WhatsApp, sin el +54 9" aria-describedby="e-wa" value="${esc(hoja.wa)}"></div>
         <p class="err" id="e-wa" hidden></p></div>
       <div class="hp" aria-hidden="true"><label for="f-web">Sitio web</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-      <ul class="checks"><li>${CHK}Te escribimos en minutos</li><li>${CHK}Solo WhatsApp, sin llamados</li><li>${CHK}Sin compromiso</li></ul>
+      <ul class="checks"><li>${CHK}Te escribimos en minutos</li><li>${CHK}Solo WhatsApp, sin llamados</li></ul>
       <div class="cta">
         <p class="alerta" id="e-send" role="alert" hidden></p>
         <button type="submit" class="btn btn-p" id="btn-send">Consultar por el lote ${l.n}</button>
@@ -1581,7 +1697,7 @@ function vistaListo(l){
       <div class="top"><b>Lote ${l.n} · ${esc(CFG.proyecto)}</b><span>Mz. ${l.mz}</span></div>
       <p class="sub2">${m2S(l.sup)} · ${mS(l.frente)} × ${mS(l.fondo)} · ${tipo}</p>
       ${f ? `<div class="pr"><div><span class="k">${f.cuotas} cuotas fijas en USD</span><span class="v">${USD(f.cuota)} <small>/ mes</small></span></div>
-        <div class="der"><span class="k">Entrega (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div></div>
+        <div class="der"><span class="k">Anticipo (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div></div>
       <p class="fin">Precio total <b>${USD(l.precio)}</b>${l.contado!=null?` · Contado <b>${USD(l.contado)}</b>${f.ahorro?` (−${USD(f.ahorro)} pagando todo junto)`:""}`:""}</p>` : ""}
     </div>
     <a class="btn btn-s" href="${TOUR_360}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 12h17"/></svg>Mientras, mirá el barrio en 360°</a>
@@ -1616,7 +1732,7 @@ function render(enfocar){
 function select(n, opts={}){
   const l=byN.get(n); if(!l) return;
   if(sel!=null && byN.get(sel)) byN.get(sel).node.classList.remove("on");
-  sel=n; l.node.classList.add("on");
+  sel=n; l.node.classList.add("on"); hideTip(); toast.classList.remove("show");
   if(!opts.mantener){ hoja.view="detalle"; hoja.fallos=0; }
   render(!!opts.enfocar);
   if(!opts.mantener){
@@ -1842,7 +1958,22 @@ function acercarLote(l){
 })();
 function bindSvg(s){
   s.addEventListener("click",e=>{
-    const g=e.target.closest(".lot"); if(g && !g.classList.contains("dim")) select(+g.dataset.n);
+    const g=e.target.closest(".lot"); if(!g || g.classList.contains("dim")) return;
+    let n=+g.dataset.n;
+    /* En el celular cada lote mide unos 30 × 16 px y el dedo tapa más que eso:
+       si el toque cayó en un lote apagado pero a un pelo de uno prendido, se
+       abre el prendido, que es el que la persona quiso tocar. */
+    if(!CAN_HOVER && box.classList.contains("con-capas") && !g.classList.contains("cap")){
+      let mejor=null, dist=7;
+      for(const o of lots){
+        if(!o.node.classList.contains("cap") || o.node.classList.contains("dim")) continue;
+        const r=o.node.getBoundingClientRect();
+        const d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right), Math.max(r.top-e.clientY,0,e.clientY-r.bottom));
+        if(d<dist){ dist=d; mejor=o.n; }
+      }
+      if(mejor!=null) n=mejor;
+    }
+    select(n);
   });
   s.addEventListener("keydown",e=>{
     const g=e.target.closest(".lot");
@@ -1853,7 +1984,9 @@ function bindSvg(s){
     if(e.pointerType!=="mouse") return;
     const g=e.target.closest(".lot");
     if(!g||g.classList.contains("dim")) return hideTip();
-    const l=byN.get(+g.dataset.n); if(l) showTip(l,e.clientX,e.clientY);
+    const l=byN.get(+g.dataset.n);
+    if(l && l.n===sel && side.classList.contains("open")) return hideTip();   // ya está su ficha abierta
+    if(l) showTip(l,e.clientX,e.clientY);
   });
   s.addEventListener("pointerleave",hideTip);
   s.addEventListener("focusin",e=>{
@@ -1865,6 +1998,7 @@ function bindSvg(s){
 }
 
 /* ---------- tooltip de hover ---------- */
+
 const tip=document.getElementById("tip");
 let tipOn=false,tipT=null,coolT=null,warm=false,tipLot=null;
 function tipHTML(l){
@@ -1877,10 +2011,10 @@ function tipHTML(l){
       <dt>Superficie</dt><dd>${m2(l.sup)}</dd>
     </dl>
     ${l.conPrecio ? `
-    <div class="pr"><small>Lista</small><b>${usd(l.precio)}</b></div>
-    <div class="pr pr2"><small>Contado</small><b>${usd(l.contado)}</b></div>
-    <div class="cta">Clic para ver financiación y consultar</div>`
-    : `<div class="cta cta2">Este lote no está a la venta</div>`}`;
+    <div class="pr"><small>Anticipo</small><b>${USD(finDe(l).entrega)}</b></div>
+    <div class="pr pr2"><small>${l.fin.cuotas} cuotas de</small><b>${USD(finDe(l).cuota)}</b></div>
+    <div class="tcta">Clic para verlo y consultar</div>`
+    : `<div class="tcta tcta2">Este lote no está a la venta</div>`}`;
 }
 function placeTip(cx,cy){
   const r=box.getBoundingClientRect();
@@ -1954,12 +2088,15 @@ document.getElementById("fecha").textContent = CFG.actualizado || "—";
   /* Arranca en Combinada (los lotes sobre la foto, 27-sep-2026); ?vista=plano
      o ?vista=foto abren en otra. Sin foto cargada queda el plano. */
   setVista(p.get("vista")||"mixta",false);
-  if(p.get("ver")) p.get("ver").split(",").forEach(k=>{
-    const b=document.querySelector(`[data-lay="${k}"]`); if(b&&!LAY[k]){LAY[k]=true;b.setAttribute("aria-pressed","true");}
-  });
+  if(p.get("ver")){
+    const pedidas=p.get("ver").split(",");
+    for(const k in LAY) LAY[k]=pedidas.includes(k);
+  }
+  document.querySelectorAll("[data-lay]").forEach(b=>b.setAttribute("aria-pressed",String(!!LAY[b.dataset.lay])));
   if(p.get("tipo")){const b=document.querySelector(`[data-tipo="${p.get("tipo")}"]`); if(b)b.click();}
   paint(); checkOverflow();
   if(p.get("lote")) select(+p.get("lote"));
+  else if(CAN_HOVER && LAY.d && !LAY.n && !LAY.v) say("En verde claro, los disponibles. "+VERBO());
   /* Le avisamos al contenedor cuánto mide el plano, así el iframe se ajusta y
      no queda ni cortado ni con un hueco debajo.
      Ojo con qué se observa: el <html> siempre mide exactamente el alto del
