@@ -233,8 +233,8 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
 .tip .pr b{font-size:16px;font-weight:800;font-variant-numeric:tabular-nums}
 .tip .pr2{margin-top:2px;padding-top:0;border-top:0}
 .tip .pr2 b{font-size:14px;color:rgba(255,255,255,.82)}
-.tip .cta{margin-top:7px;font-size:11px;color:rgba(255,255,255,.55)}
-.tip .cta2{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:12px}
+.tip .tcta{margin-top:7px;font-size:11px;color:rgba(255,255,255,.55)}
+.tip .tcta2{margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.16);font-size:12px}
 @media (hover:none){ .tip{display:none} }
 
 /* Tres vistas: el plano dibujado, la foto sola y las dos combinadas.
@@ -504,6 +504,44 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
   .layers{gap:4px}
   .layers button{padding:6px 6px;gap:4px;font-size:10.5px}
 }
+
+/* ---------- 14-dic-2026: disponibilidad a la vista, plano primero y buscador
+   por presupuesto (pedido de David) ---------- */
+/* Sin conteos en ningún lado: el plano lo actualizan los agentes y puede ir atrasado. */
+.layers b{display:none}
+.acciones{margin-left:auto;display:flex;gap:8px}
+.acc{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:0 16px;
+  border-radius:999px;border:1.5px solid var(--line);background:#fff;color:var(--ink);
+  font-weight:600;font-size:13.5px;letter-spacing:-.005em;cursor:pointer;white-space:nowrap;
+  box-shadow:0 1px 2px rgba(35,41,31,.05);transition:background .15s ease,border-color .15s ease}
+.acc:hover{border-color:#C6CBC3;background:#F8F9F7}
+.acc svg{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.acc-p{background:var(--brand);border-color:var(--brand);color:#fff}
+.acc-p:hover{background:#26402F;border-color:#26402F}
+.acc-p[aria-pressed="true"]{background:#fff;color:var(--brand);border-color:var(--brand)}
+.presu{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 16px 13px;margin-bottom:14px;
+  box-shadow:0 1px 2px rgba(35,41,31,.05), 0 10px 26px -14px rgba(35,41,31,.3);
+  display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px 22px;align-items:center}
+.presu[hidden]{display:none}
+.presu.contado{grid-template-columns:auto 1fr auto}
+.presu-f[hidden]{display:none}
+.presu-f label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.presu-f label b{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.presu-f input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--brand);cursor:pointer;touch-action:pan-y}
+.presu-x{width:36px;height:36px;margin:0;font-size:19px;grid-column:-2;grid-row:1}
+.presu-r{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
+.presu-r b{color:var(--ink)}
+@media (max-width:900px){
+  /* Plano primero: en el celular los filtros pasan abajo del plano, como leyenda. */
+  .wrap{display:flex;flex-direction:column}
+  .head{order:0}.presu{order:1}.mapbox{order:2}.bar{order:3;margin:9px 0 0}.pie{order:4}
+  .presu{grid-template-columns:1fr auto;gap:6px 12px;padding:10px 14px 11px;margin-bottom:9px;border-radius:16px}
+  .presu.contado{grid-template-columns:1fr auto}
+  .presu-f,.presu-r{grid-column:1/-1}
+}
+@media (max-width:640px){
+  .acciones{width:100%;margin:6px 0 2px}
+  .acc{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;font-size:13.5px}
 }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
 </style>
@@ -518,7 +556,12 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
       <h1 translate="no">Distrito Roldán <span>· Plano de lotes</span></h1>
       <p class="sub">Ruta 9 y María Auxiliadora · Roldán · 180 lotes</p>
     </div>
-    <p class="live" id="live" aria-live="polite">180 lotes</p>
+    <p class="sr" id="live" aria-live="polite"></p>
+    <div class="acciones">
+      <button type="button" class="acc acc-p" id="presu-btn" aria-pressed="false" aria-controls="presu">¿Cuánto podés pagar?</button>
+      <button type="button" class="acc" id="cta-lista">Lista de precios
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+    </div>
   </header>
 
   <div class="bar">
@@ -541,10 +584,26 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
     </button>
   </div>
 
-  <button type="button" class="cta-lista" id="cta-lista">
-    <i></i>Ver lista de lotes a la venta
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-  </button>
+  <section class="presu" id="presu" aria-label="Buscar lotes por presupuesto" hidden>
+    <div class="seg" role="group" aria-label="Forma de pago">
+      <button type="button" data-modo="cuotas" aria-pressed="true">En cuotas</button>
+      <button type="button" data-modo="contado" aria-pressed="false">De contado</button>
+    </div>
+    <div class="presu-f" data-de="cuotas">
+      <label for="p-ant"><span>Anticipo que tenés</span><b id="p-ant-v"></b></label>
+      <input type="range" id="p-ant">
+    </div>
+    <div class="presu-f" data-de="cuotas">
+      <label for="p-cuo"><span>Cuota por mes</span><b id="p-cuo-v"></b></label>
+      <input type="range" id="p-cuo">
+    </div>
+    <div class="presu-f" data-de="contado" hidden>
+      <label for="p-con"><span>Lo que tenés para pagar</span><b id="p-con-v"></b></label>
+      <input type="range" id="p-con">
+    </div>
+    <button type="button" class="closer presu-x" id="presu-x" aria-label="Cerrar el buscador">×</button>
+    <p class="presu-r" id="presu-r" aria-live="polite"></p>
+  </section>
 
   <div class="mapbox" id="mapa">
     <div class="mapscroll" id="mapscroll" tabindex="0" role="region" aria-label="Plano del loteo, desplazable">
@@ -1338,7 +1397,18 @@ let svg=build();
 /* ==========================================================================
    CAPAS DE ESTADO — se prenden y pintan sobre el mapa verde
    ========================================================================== */
-const LAY={d:false,n:false,v:false};
+/* 14-dic-2026: los disponibles arrancan prendidos. Lo que se vende se ve al
+   entrar, sin tocar nada. */
+const LAY={d:true,n:false,v:false};
+/* Buscador por presupuesto: con B.on, en vez de las capas se prenden los lotes
+   residenciales a la venta que entran con esos números (mismo plan publicado:
+   anticipo + cuotas fijas, o contado). */
+const B={on:false,modo:"cuotas",ant:0,cuo:0,con:0};
+function entra(l){
+  if(l.estado!=="d" || !l.conPrecio || l.com) return false;
+  if(B.modo==="contado") return l.contado!=null && l.contado<=B.con;
+  const f=finDe(l); return !!f && f.entrega<=B.ant && f.cuota<=B.cuo;
+}
 const F={tipo:"all",q:""};
 
 function visible(l){
@@ -1349,7 +1419,7 @@ function visible(l){
 function paint(){
   let shown=0;
   for(const l of lots){
-    const on=LAY[l.estado];
+    const on = B.on ? entra(l) : LAY[l.estado];
     l.face.setAttribute("fill", on ? EST[l.estado].g : baseFill(l));
     l.node.classList.toggle("lit", on && l.estado==="d");
     l.node.classList.toggle("cap", on);
@@ -1358,16 +1428,17 @@ function paint(){
   const c={d:0,n:0,v:0}; for(const l of lots) c[l.estado]++;
   document.querySelectorAll("[data-lay]").forEach(b=>{ b.querySelector("b").textContent=c[b.dataset.lay]; });
   const act=Object.keys(LAY).filter(k=>LAY[k]);
-  box.classList.toggle("con-capas", act.length>0);
+  box.classList.toggle("con-capas", B.on || act.length>0);
   document.getElementById("live").textContent =
-    act.length ? act.map(k=>`${c[k]} ${EST[k].k.toLowerCase()}s`).join(" · ")
-               : `${shown} lotes en el plano`;
+    B.on ? "Marcados los lotes que entran en tu presupuesto"
+         : act.length ? "Marcados: "+act.map(k=>EST[k].k.toLowerCase()+"s").join(", ") : "";
   syncURL();
 }
 function syncURL(){
   const p=new URLSearchParams();
   const act=Object.keys(LAY).filter(k=>LAY[k]);
-  if(act.length)p.set("ver",act.join(","));
+  // Solo disponibles es el arranque: no ensucia el link. "0" = todo apagado.
+  if(act.join(",")!=="d") p.set("ver",act.length?act.join(","):"0");
   if(F.tipo!=="all")p.set("tipo",F.tipo);
   if(sel)p.set("lote",sel);
   if(PANTALLA)p.set("pantalla",PANTALLA);
@@ -1394,6 +1465,7 @@ const VERBO = () => CAN_HOVER
   : "Tocá un lote para ver sus valores";
 
 document.querySelectorAll("[data-lay]").forEach(b=>b.addEventListener("click",()=>{
+  if(B.on) cerrarPresu(true);
   const k=b.dataset.lay, on=!LAY[k];
   LAY[k]=on; b.setAttribute("aria-pressed",String(on));
   paint();
@@ -1407,8 +1479,9 @@ document.querySelectorAll("[data-tipo]").forEach(b=>b.addEventListener("click",(
 }));
 document.getElementById("q").addEventListener("input",e=>{F.q=e.target.value.replace(/\D/g,""); paint();});
 document.getElementById("reset").addEventListener("click",()=>{
-  for(const k in LAY) LAY[k]=false;
-  document.querySelectorAll("[data-lay]").forEach(o=>o.setAttribute("aria-pressed","false"));
+  for(const k in LAY) LAY[k]=(k==="d");
+  document.querySelectorAll("[data-lay]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.lay==="d")));
+  if(B.on) cerrarPresu(true);
   F.tipo="all"; F.q="";
   document.querySelectorAll("[data-tipo]").forEach(o=>o.setAttribute("aria-pressed",String(o.dataset.tipo==="all")));
   document.getElementById("q").value="";
@@ -1491,13 +1564,13 @@ function vistaDetalle(l){
   return head+(f ? `
     <div class="precios">
       <div><span class="k">${f.cuotas} cuotas fijas en USD</span><span class="v">${USD(f.cuota)} <small>/ mes</small></span></div>
-      <div class="der"><span class="k">Entrega (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div>
+      <div class="der"><span class="k">Anticipo (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div>
     </div>
     <div class="total"><div><span class="k">Precio total</span><b>${USD(l.precio)}</b></div>
       <div class="der"><span class="k">Contado, pagando todo junto</span><b>${l.contado!=null?USD(l.contado):"—"}${f.ahorro?` <small>(−${USD(f.ahorro)})</small>`:""}</b></div></div>`
     : `<p class="muted">Consultanos el valor de este lote.</p>`)+
     `<button type="button" class="btn btn-p" data-act="consultar">Consultar por este lote</button>
-     <p class="fine">Te escribimos por WhatsApp en minutos. Sin compromiso.</p>
+     <p class="fine">Te escribimos por WhatsApp en minutos.</p>
      <p class="fine"><a class="wa-dir" data-act="wa-lote" data-n="${l.n}" href="${waLote(l)}" target="_blank" rel="noopener noreferrer">${WA_ICO}o escribinos vos directo</a></p>`;
 }
 
@@ -1521,7 +1594,7 @@ function orientacion(l){
 function vistaLista(){
   const disp=lots.filter(l=>l.estado==="d" && (F.tipo==="all" || (l.com?1:0)===+F.tipo))
     .sort((a,b)=>(a.precio??Infinity)-(b.precio??Infinity) || a.n-b.n);
-  const head=`<div class="row"><div class="lotnum"><b tabindex="-1" id="hoja-ttl">Lotes a la venta</b><span class="mz">${disp.length} de ${lots.length}</span></div>
+  const head=`<div class="row"><div class="lotnum"><b tabindex="-1" id="hoja-ttl">Lotes a la venta</b></div>
       <div class="row-r">${X_BTN}</div></div>`;
   if(!disp.length) return head+`<p class="muted">No hay lotes a la venta con ese filtro. Probá con “Todo tipo”.</p>`;
   const OR={E:"al Este",O:"al Oeste",N:"al Norte",S:"al Sur","N/S":"doble frente"};
@@ -1534,7 +1607,7 @@ function vistaLista(){
         <a class="lr-wa" data-act="wa-lote" data-n="${l.n}" href="${waLote(l)}" target="_blank" rel="noopener noreferrer" aria-label="Escribir por WhatsApp por el lote ${l.n}"><span>${WA_ICO}</span></a></div>
       <div class="lr-pr"><div class="ct"><span>Contado</span><b>${$(l.contado)}</b></div>
         <div><span>Financiado</span><b>${$(l.conPrecio?l.precio:null)}</b></div>
-        <div><span>Entrega</span><b>${$(f&&f.entrega)}</b></div>
+        <div><span>Anticipo</span><b>${$(f&&f.entrega)}</b></div>
         <div><span>${f?f.cuotas:""} cuotas de</span><b>${$(f&&f.cuota)}</b></div></div>
     </li>`;
   }).join("")+`</ul>
@@ -1562,7 +1635,7 @@ function vistaForm(l){
           <input id="f-wa" name="whatsapp" type="tel" inputmode="numeric" autocomplete="tel-national" enterkeyhint="send" maxlength="16" placeholder="Tu número" aria-label="WhatsApp, sin el +54 9" aria-describedby="e-wa" value="${esc(hoja.wa)}"></div>
         <p class="err" id="e-wa" hidden></p></div>
       <div class="hp" aria-hidden="true"><label for="f-web">Sitio web</label><input id="f-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
-      <ul class="checks"><li>${CHK}Te escribimos en minutos</li><li>${CHK}Solo WhatsApp, sin llamados</li><li>${CHK}Sin compromiso</li></ul>
+      <ul class="checks"><li>${CHK}Te escribimos en minutos</li><li>${CHK}Solo WhatsApp, sin llamados</li></ul>
       <div class="cta">
         <p class="alerta" id="e-send" role="alert" hidden></p>
         <button type="submit" class="btn btn-p" id="btn-send">Consultar por el lote ${l.n}</button>
@@ -1581,7 +1654,7 @@ function vistaListo(l){
       <div class="top"><b>Lote ${l.n} · ${esc(CFG.proyecto)}</b><span>Mz. ${l.mz}</span></div>
       <p class="sub2">${m2S(l.sup)} · ${mS(l.frente)} × ${mS(l.fondo)} · ${tipo}</p>
       ${f ? `<div class="pr"><div><span class="k">${f.cuotas} cuotas fijas en USD</span><span class="v">${USD(f.cuota)} <small>/ mes</small></span></div>
-        <div class="der"><span class="k">Entrega (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div></div>
+        <div class="der"><span class="k">Anticipo (${f.pct} %)</span><span class="v v2">${USD(f.entrega)}</span></div></div>
       <p class="fin">Precio total <b>${USD(l.precio)}</b>${l.contado!=null?` · Contado <b>${USD(l.contado)}</b>${f.ahorro?` (−${USD(f.ahorro)} pagando todo junto)`:""}`:""}</p>` : ""}
     </div>
     <a class="btn btn-s" href="${TOUR_360}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3.5 12h17"/></svg>Mientras, mirá el barrio en 360°</a>
@@ -1616,7 +1689,7 @@ function render(enfocar){
 function select(n, opts={}){
   const l=byN.get(n); if(!l) return;
   if(sel!=null && byN.get(sel)) byN.get(sel).node.classList.remove("on");
-  sel=n; l.node.classList.add("on");
+  sel=n; l.node.classList.add("on"); hideTip(); toast.classList.remove("show");
   if(!opts.mantener){ hoja.view="detalle"; hoja.fallos=0; }
   render(!!opts.enfocar);
   if(!opts.mantener){
@@ -1631,6 +1704,7 @@ function deselect(){
   sel=null; hoja.view="detalle"; syncURL();
 }
 function prenderDisponibles(){
+  if(B.on) cerrarPresu(true);
   if(!LAY.d){ LAY.d=true; document.querySelector('[data-lay="d"]').setAttribute("aria-pressed","true"); }
   paint();
 }
@@ -1853,7 +1927,9 @@ function bindSvg(s){
     if(e.pointerType!=="mouse") return;
     const g=e.target.closest(".lot");
     if(!g||g.classList.contains("dim")) return hideTip();
-    const l=byN.get(+g.dataset.n); if(l) showTip(l,e.clientX,e.clientY);
+    const l=byN.get(+g.dataset.n);
+    if(l && l.n===sel && side.classList.contains("open")) return hideTip();   // ya está su ficha abierta
+    if(l) showTip(l,e.clientX,e.clientY);
   });
   s.addEventListener("pointerleave",hideTip);
   s.addEventListener("focusin",e=>{
@@ -1865,6 +1941,74 @@ function bindSvg(s){
 }
 
 /* ---------- tooltip de hover ---------- */
+
+/* ---------- buscador por presupuesto ----------
+   Los topes de cada control salen de los lotes residenciales a la venta, y
+   arrancan en el lote que más se repite (nunca en el más barato: regla de
+   David del 22-oct-2026). Sin conteos: se prenden en el plano y listo. */
+const presu=document.getElementById("presu"), presuBtn=document.getElementById("presu-btn");
+const P_ANT=document.getElementById("p-ant"), P_CUO=document.getElementById("p-cuo"), P_CON=document.getElementById("p-con");
+let presuListo=false;
+function presuRangos(){
+  const ls=lots.filter(l=>l.estado==="d" && l.conPrecio && !l.com);
+  presuBtn.hidden = !ls.length;
+  if(!ls.length){ if(B.on) cerrarPresu(); return; }
+  const fs=ls.map(finDe);
+  const piso=(v,s)=>Math.floor(v/s)*s, techo=(v,s)=>Math.ceil(v/s)*s;
+  const rango=(inp,vals,s)=>{ inp.min=piso(Math.min(...vals),s); inp.max=techo(Math.max(...vals),s); inp.step=s; };
+  rango(P_ANT,fs.map(f=>f.entrega),100);
+  rango(P_CUO,fs.map(f=>f.cuota),10);
+  const cs=ls.filter(l=>l.contado!=null).map(l=>l.contado);
+  if(cs.length) rango(P_CON,cs,500);
+  presu.querySelector('[data-modo="contado"]').hidden=!cs.length;
+  if(!presuListo){
+    // el precio que más se repite; si empatan, el más cercano a la mediana
+    const ps=ls.map(l=>l.precio).sort((a,b)=>a-b), med=ps[Math.floor(ps.length/2)], cnt={};
+    for(const p of ps) cnt[p]=(cnt[p]||0)+1;
+    const tip=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || Math.abs(a-med)-Math.abs(b-med))[0];
+    const lt=ls.find(l=>l.precio===tip), ft=finDe(lt);
+    P_ANT.value=techo(ft.entrega,100); P_CUO.value=techo(ft.cuota,10);
+    if(cs.length) P_CON.value=techo(lt.contado!=null?lt.contado:Math.min(...cs),500);
+    presuListo=true;
+  }
+  leerPresu();
+}
+function leerPresu(){
+  B.ant=+P_ANT.value; B.cuo=+P_CUO.value; B.con=+P_CON.value;
+  document.getElementById("p-ant-v").textContent=USD(B.ant);
+  document.getElementById("p-cuo-v").textContent=USD(B.cuo);
+  document.getElementById("p-con-v").textContent=USD(B.con);
+  if(!B.on) return;
+  const hay=lots.some(entra), fin=CFG.financiacion.residencial;
+  document.getElementById("presu-r").innerHTML = hay
+    ? (B.modo==="contado"
+        ? "<b>En verde claro</b>, los lotes residenciales que podés pagar de contado. Tocá uno para verlo."
+        : `<b>En verde claro</b>, los lotes residenciales que entran con ese anticipo y ${fin.cuotas} cuotas fijas en dólares. Tocá uno para verlo.`)
+    : (B.modo==="contado"
+        ? "Con ese monto todavía no entra ninguno. Probá subirlo un poco."
+        : "Con esos números todavía no entra ninguno. Probá subir un poco el anticipo o la cuota.");
+}
+function abrirPresu(){
+  B.on=true; presu.hidden=false; presuBtn.setAttribute("aria-pressed","true");
+  deselect(); leerPresu(); paint(); toast.classList.remove("show");
+  medir("Presupuesto",{},"dr_presupuesto",false);
+}
+function cerrarPresu(sinPintar){
+  B.on=false; presu.hidden=true; presuBtn.setAttribute("aria-pressed","false");
+  if(!sinPintar) paint();
+}
+presuBtn.addEventListener("click",()=>{ if(B.on) cerrarPresu(); else abrirPresu(); });
+document.getElementById("presu-x").addEventListener("click",()=>cerrarPresu());
+for(const i of [P_ANT,P_CUO,P_CON]) i.addEventListener("input",()=>{ leerPresu(); paint(); });
+presu.querySelectorAll("[data-modo]").forEach(b=>b.addEventListener("click",()=>{
+  B.modo=b.dataset.modo;
+  presu.querySelectorAll("[data-modo]").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
+  presu.querySelectorAll("[data-de]").forEach(f=>{ f.hidden = f.dataset.de!==B.modo; });
+  presu.classList.toggle("contado",B.modo==="contado");
+  leerPresu(); paint();
+}));
+presuRangos();
+
 const tip=document.getElementById("tip");
 let tipOn=false,tipT=null,coolT=null,warm=false,tipLot=null;
 function tipHTML(l){
@@ -1879,8 +2023,8 @@ function tipHTML(l){
     ${l.conPrecio ? `
     <div class="pr"><small>Lista</small><b>${usd(l.precio)}</b></div>
     <div class="pr pr2"><small>Contado</small><b>${usd(l.contado)}</b></div>
-    <div class="cta">Clic para ver financiación y consultar</div>`
-    : `<div class="cta cta2">Este lote no está a la venta</div>`}`;
+    <div class="tcta">Clic para ver financiación y consultar</div>`
+    : `<div class="tcta tcta2">Este lote no está a la venta</div>`}`;
 }
 function placeTip(cx,cy){
   const r=box.getBoundingClientRect();
@@ -1954,12 +2098,15 @@ document.getElementById("fecha").textContent = CFG.actualizado || "—";
   /* Arranca en Combinada (los lotes sobre la foto, 27-sep-2026); ?vista=plano
      o ?vista=foto abren en otra. Sin foto cargada queda el plano. */
   setVista(p.get("vista")||"mixta",false);
-  if(p.get("ver")) p.get("ver").split(",").forEach(k=>{
-    const b=document.querySelector(`[data-lay="${k}"]`); if(b&&!LAY[k]){LAY[k]=true;b.setAttribute("aria-pressed","true");}
-  });
+  if(p.get("ver")){
+    const pedidas=p.get("ver").split(",");
+    for(const k in LAY) LAY[k]=pedidas.includes(k);
+  }
+  document.querySelectorAll("[data-lay]").forEach(b=>b.setAttribute("aria-pressed",String(!!LAY[b.dataset.lay])));
   if(p.get("tipo")){const b=document.querySelector(`[data-tipo="${p.get("tipo")}"]`); if(b)b.click();}
   paint(); checkOverflow();
   if(p.get("lote")) select(+p.get("lote"));
+  else if(LAY.d && !LAY.n && !LAY.v) say("En verde claro, los lotes a la venta");
   /* Le avisamos al contenedor cuánto mide el plano, así el iframe se ajusta y
      no queda ni cortado ni con un hueco debajo.
      Ojo con qué se observa: el <html> siempre mide exactamente el alto del
@@ -2040,6 +2187,7 @@ document.getElementById("fecha").textContent = CFG.actualizado || "—";
   if(abierto!=null && byN.get(abierto)) select(abierto,{mantener:true});
   checkOverflow();
   sincroLista();
+  presuRangos(); if(B.on) paint();
 })();
 </script>
 </body>
