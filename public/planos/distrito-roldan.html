@@ -519,25 +519,10 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
 .acc-p{background:var(--brand);border-color:var(--brand);color:#fff}
 .acc-p:hover{background:#26402F;border-color:#26402F}
 .acc-p[aria-pressed="true"]{background:#fff;color:var(--brand);border-color:var(--brand)}
-.presu{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px 16px 13px;margin-bottom:14px;
-  box-shadow:0 1px 2px rgba(35,41,31,.05), 0 10px 26px -14px rgba(35,41,31,.3);
-  display:grid;grid-template-columns:auto 1fr 1fr auto;gap:8px 22px;align-items:center}
-.presu[hidden]{display:none}
-.presu.contado{grid-template-columns:auto 1fr auto}
-.presu-f[hidden]{display:none}
-.presu-f label{display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
-.presu-f label b{font-size:17px;font-weight:800;color:var(--ink);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap}
-.presu-f input[type=range]{display:block;width:100%;height:30px;margin:0;accent-color:var(--brand);cursor:pointer;touch-action:pan-y}
-.presu-x{width:36px;height:36px;margin:0;font-size:19px;grid-column:-2;grid-row:1}
-.presu-r{grid-column:1/-1;margin:0;font-size:13px;line-height:1.45;color:var(--ink-2)}
-.presu-r b{color:var(--ink)}
 @media (max-width:900px){
   /* Plano primero: en el celular los filtros pasan abajo del plano, como leyenda. */
   .wrap{display:flex;flex-direction:column}
   .head{order:0}.presu{order:1}.mapbox{order:2}.bar{order:3;margin:9px 0 0}.pie{order:4}
-  .presu{grid-template-columns:1fr auto;gap:6px 12px;padding:10px 14px 11px;margin-bottom:9px;border-radius:16px}
-  .presu.contado{grid-template-columns:1fr auto}
-  .presu-f,.presu-r{grid-column:1/-1}
 }
 @media (max-width:640px){
   .acciones{width:100%;margin:6px 0 2px}
@@ -571,21 +556,6 @@ body,html.completa body{background:#fff}
 .vista button{color:rgba(255,255,255,.86);border-radius:10px}
 .vista button:hover{color:#fff}
 .vista button[aria-pressed="true"]{background:#fff;color:#141A12}
-.presu{border:0;box-shadow:none;background:#F4F5F2;border-radius:20px;padding:14px 18px 15px}
-.presu .seg{background:#E6E9E3}
-.presu-f label{font-size:13.5px}
-.presu-f label b{font-size:19px}
-.presu-x{border:0;background:#E6E9E3;border-radius:12px}
-.presu-f input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:40px;--p:50%}
-.presu-f input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
-  background:linear-gradient(to right,#2F4A3A var(--p),#D9DDD5 var(--p))}
-.presu-f input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;
-  background:#fff;border:0;margin-top:-12px;box-shadow:0 1px 4px rgba(0,0,0,.32),0 0 0 .5px rgba(0,0,0,.12)}
-.presu-f input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#D9DDD5}
-.presu-f input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#2F4A3A}
-.presu-f input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;
-  box-shadow:0 1px 4px rgba(0,0,0,.32),0 0 0 .5px rgba(0,0,0,.12)}
-.presu-r{font-size:13.5px}
 .btn{border-radius:16px;min-height:54px}
 .btn-p{background:#1B2A20;box-shadow:none}
 .btn-p:hover{background:#0F1A13}
@@ -600,8 +570,6 @@ body,html.completa body{background:#fff}
   .acciones{margin:10px 0 0;gap:8px}
   .wrap>*{min-width:0}
   .acc{min-height:50px;font-size:15px;border-radius:15px;padding:0 8px;flex:1 1 0;min-width:0}
-  .presu{margin:0 12px 10px;padding:12px 16px 14px}
-  .presu-f label b{font-size:21px}
   .mapbox,.mapscroll{border-radius:0}
   .bar{margin:14px 12px 0;gap:8px}
   .layers{gap:8px}
@@ -624,6 +592,34 @@ body,html.completa body{background:#fff}
 @media (max-width:360px){ .acc{font-size:13px;gap:5px} .head{margin-left:12px;margin-right:12px}
   .layers{gap:5px} .layers button{font-size:11.5px;padding:8px 4px;gap:4px} .bar{margin-left:8px;margin-right:8px} .seg button{padding:6px 3px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
+/* ---------- 15-dic-2026: buscador por cuota, una pregunta y un toque ---------- */
+.presu{margin:0 0 12px;display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}
+.presu[hidden],.presu-r[hidden]{display:none}
+.presu-q{margin:0;font-size:14px;font-weight:600;color:var(--ink-2)}
+.presu-ops{display:flex;gap:8px}
+.presu-ops button{min-height:40px;padding:0 16px;border:0;border-radius:12px;background:#EFF1ED;color:var(--ink);
+  font:inherit;font-size:13.5px;font-weight:500;white-space:nowrap;cursor:pointer;transition:background .15s ease,color .15s ease}
+.presu-ops button b{font-weight:800;font-variant-numeric:tabular-nums}
+.presu-ops button:hover{background:#E4E7E1}
+.presu-ops button[aria-pressed="true"]{background:#1B2A20;color:#fff}
+.presu-ops button:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.presu-r{margin:0;flex:1 1 100%;font-size:13.5px;line-height:1.45;color:var(--ink-2)}
+.presu-r b{color:var(--ink)}
+@media (max-width:700px){
+  .head{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 12px}
+  .head>div:first-child{display:contents}
+  .head h1{grid-column:1;grid-row:1}
+  .head .sub{grid-column:1/-1;grid-row:2}
+  .acciones{grid-column:2;grid-row:1;margin:0}
+  .acc{flex:none;min-height:42px;font-size:14px;border-radius:13px;padding:0 13px}
+  .presu{margin:2px 16px 12px;gap:8px}
+  .presu-q{flex:1 1 100%;font-size:15px;color:var(--ink)}
+  .presu-ops{flex:1 1 100%;gap:7px}
+  .presu-ops button{flex:1 1 0;min-width:0;min-height:50px;padding:0 4px;border-radius:14px;font-size:13px;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15}
+  .presu-ops button b{font-size:15.5px}
+}
+@media (max-width:360px){.presu{margin-left:12px;margin-right:12px}.head h1{font-size:19px;white-space:nowrap}.acc{padding:0 10px;font-size:13.5px;gap:5px}}
 </style>
 </head>
 <body>
@@ -638,7 +634,6 @@ body,html.completa body{background:#fff}
     </div>
     <p class="sr" id="live" aria-live="polite"></p>
     <div class="acciones">
-      <button type="button" class="acc acc-p" id="presu-btn" aria-pressed="false" aria-controls="presu">¿Cuánto podés pagar?</button>
       <button type="button" class="acc" id="cta-lista">Lista de precios
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
     </div>
@@ -664,25 +659,10 @@ body,html.completa body{background:#fff}
     </button>
   </div>
 
-  <section class="presu" id="presu" aria-label="Buscar lotes por presupuesto" hidden>
-    <div class="seg" role="group" aria-label="Forma de pago">
-      <button type="button" data-modo="cuotas" aria-pressed="true">En cuotas</button>
-      <button type="button" data-modo="contado" aria-pressed="false">De contado</button>
-    </div>
-    <div class="presu-f" data-de="cuotas">
-      <label for="p-ant"><span>Anticipo que tenés</span><b id="p-ant-v"></b></label>
-      <input type="range" id="p-ant">
-    </div>
-    <div class="presu-f" data-de="cuotas">
-      <label for="p-cuo"><span>Cuota por mes</span><b id="p-cuo-v"></b></label>
-      <input type="range" id="p-cuo">
-    </div>
-    <div class="presu-f" data-de="contado" hidden>
-      <label for="p-con"><span>Lo que tenés para pagar</span><b id="p-con-v"></b></label>
-      <input type="range" id="p-con">
-    </div>
-    <button type="button" class="closer presu-x" id="presu-x" aria-label="Cerrar el buscador">×</button>
-    <p class="presu-r" id="presu-r" aria-live="polite"></p>
+  <section class="presu" id="presu" aria-label="Buscar lotes por cuota" hidden>
+    <p class="presu-q" id="presu-q">¿Qué cuota podés pagar por mes?</p>
+    <div class="presu-ops" id="presu-ops" role="group" aria-labelledby="presu-q"></div>
+    <p class="presu-r" id="presu-r" aria-live="polite" hidden></p>
   </section>
 
   <div class="mapbox" id="mapa">
@@ -1483,11 +1463,10 @@ const LAY={d:true,n:false,v:false};
 /* Buscador por presupuesto: con B.on, en vez de las capas se prenden los lotes
    residenciales a la venta que entran con esos números (mismo plan publicado:
    anticipo + cuotas fijas, o contado). */
-const B={on:false,modo:"cuotas",ant:0,cuo:0,con:0};
+const B={on:false,cuo:0};
 function entra(l){
   if(l.estado!=="d" || !l.conPrecio || l.com) return false;
-  if(B.modo==="contado") return l.contado!=null && l.contado<=B.con;
-  const f=finDe(l); return !!f && f.entrega<=B.ant && f.cuota<=B.cuo;
+  const f=finDe(l); return !!f && f.cuota<=B.cuo;
 }
 const F={tipo:"all",q:""};
 
@@ -2037,75 +2016,58 @@ function bindSvg(s){
 
 /* ---------- tooltip de hover ---------- */
 
-/* ---------- buscador por presupuesto ----------
-   Los topes de cada control salen de los lotes residenciales a la venta, y
-   arrancan en el lote que más se repite (nunca en el más barato: regla de
-   David del 22-oct-2026). Sin conteos: se prenden en el plano y listo. */
-const presu=document.getElementById("presu"), presuBtn=document.getElementById("presu-btn");
-const P_ANT=document.getElementById("p-ant"), P_CUO=document.getElementById("p-cuo"), P_CON=document.getElementById("p-con");
-let presuListo=false;
+/* ---------- buscador por cuota ----------
+   Una sola pregunta y un toque (David, 15-dic-2026: "mucho más sencillo").
+   El anticipo y la cuota salen los dos del precio, así que alcanza con la
+   cuota. Las opciones salen de los lotes residenciales a la venta; la primera
+   es la del lote que más se repite (nunca la del más barato). Sin conteos. */
+const presu=document.getElementById("presu"), presuOps=document.getElementById("presu-ops"), presuR=document.getElementById("presu-r");
+let presuClave="";
 function presuRangos(){
   const ls=lots.filter(l=>l.estado==="d" && l.conPrecio && !l.com);
-  presuBtn.hidden = !ls.length;
-  if(!ls.length){ if(B.on) cerrarPresu(); return; }
-  const fs=ls.map(finDe);
-  const piso=(v,s)=>Math.floor(v/s)*s, techo=(v,s)=>Math.ceil(v/s)*s;
-  const rango=(inp,vals,s)=>{ inp.min=piso(Math.min(...vals),s); inp.max=techo(Math.max(...vals),s); inp.step=s; };
-  rango(P_ANT,fs.map(f=>f.entrega),100);
-  rango(P_CUO,fs.map(f=>f.cuota),10);
-  const cs=ls.filter(l=>l.contado!=null).map(l=>l.contado);
-  if(cs.length) rango(P_CON,cs,500);
-  presu.querySelector('[data-modo="contado"]').hidden=!cs.length;
-  if(!presuListo){
-    // el precio que más se repite; si empatan, el más cercano a la mediana
+  let ops=[];
+  if(ls.length){
+    const techo=v=>Math.ceil(v/50)*50, cu=ls.map(l=>finDe(l).cuota);
     const ps=ls.map(l=>l.precio).sort((a,b)=>a-b), med=ps[Math.floor(ps.length/2)], cnt={};
     for(const p of ps) cnt[p]=(cnt[p]||0)+1;
     const tip=+Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a] || Math.abs(a-med)-Math.abs(b-med))[0];
-    const lt=ls.find(l=>l.precio===tip), ft=finDe(lt);
-    P_ANT.value=techo(ft.entrega,100); P_CUO.value=techo(ft.cuota,10);
-    if(cs.length) P_CON.value=techo(lt.contado!=null?lt.contado:Math.min(...cs),500);
-    presuListo=true;
+    const a=techo(finDe(ls.find(l=>l.precio===tip)).cuota), z=techo(Math.max(...cu)), m=techo((a+z)/2);
+    let antes=-1;
+    for(const v of [a,m,z].sort((x,y)=>x-y)){
+      const n=cu.filter(c=>c<=v).length;
+      if(n>antes){ ops.push(v); antes=n; }   // una opción que no suma lotes no va
+    }
+    if(ops.length<2) ops=[];
   }
-  leerPresu();
-}
-function leerPresu(){
-  B.ant=+P_ANT.value; B.cuo=+P_CUO.value; B.con=+P_CON.value;
-  document.getElementById("p-ant-v").textContent=USD(B.ant);
-  document.getElementById("p-cuo-v").textContent=USD(B.cuo);
-  document.getElementById("p-con-v").textContent=USD(B.con);
-  for(const i of [P_ANT,P_CUO,P_CON]){
-    const a=+i.min, z=+i.max;
-    i.style.setProperty("--p", (z>a ? (+i.value-a)/(z-a)*100 : 100)+"%");
+  presu.hidden=!ops.length;
+  if(B.on && !ops.includes(B.cuo)) cerrarPresu();
+  const clave=ops.join(",");
+  if(clave!==presuClave){
+    presuClave=clave;
+    presuOps.innerHTML=ops.map(v=>`<button type="button" data-cuo="${v}" aria-pressed="false">Hasta <b>${USD(v)}</b></button>`).join("");
   }
-  if(!B.on) return;
-  const hay=lots.some(entra), fin=CFG.financiacion.residencial;
-  document.getElementById("presu-r").innerHTML = hay
-    ? (B.modo==="contado"
-        ? "<b>En verde claro</b>, los lotes residenciales que podés pagar de contado. Tocá uno para verlo."
-        : `<b>En verde claro</b>, los lotes residenciales que entran con ese anticipo y ${fin.cuotas} cuotas fijas en dólares. Tocá uno para verlo.`)
-    : (B.modo==="contado"
-        ? "Con ese monto todavía no entra ninguno. Probá subirlo un poco."
-        : "Con esos números todavía no entra ninguno. Probá subir un poco el anticipo o la cuota.");
+  marcarPresu();
 }
-function abrirPresu(){
-  B.on=true; presu.hidden=false; presuBtn.setAttribute("aria-pressed","true");
-  deselect(); leerPresu(); paint(); toast.classList.remove("show");
-  medir("Presupuesto",{},"dr_presupuesto",false);
+function marcarPresu(){
+  presuOps.querySelectorAll("[data-cuo]").forEach(b=>b.setAttribute("aria-pressed",String(B.on && +b.dataset.cuo===B.cuo)));
+  const dentro=B.on ? lots.filter(entra) : [];
+  presuR.hidden=!dentro.length;
+  if(dentro.length){
+    const ant=Math.max(...dentro.map(l=>finDe(l).entrega)), fin=CFG.financiacion.residencial;
+    presuR.innerHTML=`Anticipo de hasta <b>${USD(ant)}</b> y ${fin.cuotas} cuotas fijas en dólares. Tocá un lote en verde claro.`;
+  }
 }
 function cerrarPresu(sinPintar){
-  B.on=false; presu.hidden=true; presuBtn.setAttribute("aria-pressed","false");
+  B.on=false; marcarPresu();
   if(!sinPintar) paint();
 }
-presuBtn.addEventListener("click",()=>{ if(B.on) cerrarPresu(); else abrirPresu(); });
-document.getElementById("presu-x").addEventListener("click",()=>cerrarPresu());
-for(const i of [P_ANT,P_CUO,P_CON]) i.addEventListener("input",()=>{ leerPresu(); paint(); });
-presu.querySelectorAll("[data-modo]").forEach(b=>b.addEventListener("click",()=>{
-  B.modo=b.dataset.modo;
-  presu.querySelectorAll("[data-modo]").forEach(o=>o.setAttribute("aria-pressed",String(o===b)));
-  presu.querySelectorAll("[data-de]").forEach(f=>{ f.hidden = f.dataset.de!==B.modo; });
-  presu.classList.toggle("contado",B.modo==="contado");
-  leerPresu(); paint();
-}));
+presuOps.addEventListener("click",e=>{
+  const b=e.target.closest("[data-cuo]"); if(!b) return;
+  const v=+b.dataset.cuo;
+  if(B.on && B.cuo===v){ cerrarPresu(); return; }
+  B.on=true; B.cuo=v; deselect(); marcarPresu(); paint(); toast.classList.remove("show");
+  medir("Presupuesto",{},"dr_presupuesto",false);
+});
 presuRangos();
 
 const tip=document.getElementById("tip");
