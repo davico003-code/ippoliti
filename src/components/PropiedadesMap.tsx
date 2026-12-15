@@ -14,6 +14,8 @@ import {
   generatePropertySlug,
   operacionPrincipal,
   tituloVisible,
+  dormitoriosDe,
+  isMonoambiente,
 } from '@/lib/tokko'
 import type { Zona } from '@/lib/zonas' // used for ZonaFlyTo
 import { formatUbicacion } from '@/lib/ubicacion'
@@ -67,7 +69,7 @@ function groupByDevelopment(properties: TokkoProperty[]): { standalone: TokkoPro
       : 'Consultar'
 
     // Dorm range
-    const dorms = units.map(u => u.suite_amount || u.room_amount || 0).filter(d => d > 0).sort((a, b) => a - b)
+    const dorms = units.map(u => dormitoriosDe(u)).filter(d => d > 0).sort((a, b) => a - b)
     const uniqueDorms = Array.from(new Set(dorms))
     const dormRange = uniqueDorms.length === 0 ? '' :
       uniqueDorms.length === 1 ? `${uniqueDorms[0]} dorm.` :
@@ -387,8 +389,9 @@ const PinPropiedad = memo(function PinPropiedad({ property, isSelected, isHovere
             {area != null && area > 0 && (
               <span><span style={{ fontFamily: "var(--font-poppins, 'Poppins'),system-ui,sans-serif", fontWeight: 600, color: 'var(--theme-ink, #0a0a0a)' }}>{area}</span> m²</span>
             )}
-            {(property.suite_amount || property.room_amount) > 0 && (
-              <span><span style={{ fontFamily: "var(--font-poppins, 'Poppins'),system-ui,sans-serif", fontWeight: 600, color: 'var(--theme-ink, #0a0a0a)' }}>{property.suite_amount || property.room_amount}</span> dorm.</span>
+            {isMonoambiente(property) && <span>Monoambiente</span>}
+            {dormitoriosDe(property) > 0 && (
+              <span><span style={{ fontFamily: "var(--font-poppins, 'Poppins'),system-ui,sans-serif", fontWeight: 600, color: 'var(--theme-ink, #0a0a0a)' }}>{dormitoriosDe(property)}</span> dorm.</span>
             )}
             {property.bathroom_amount > 0 && (
               <span><span style={{ fontFamily: "var(--font-poppins, 'Poppins'),system-ui,sans-serif", fontWeight: 600, color: 'var(--theme-ink, #0a0a0a)' }}>{property.bathroom_amount}</span> baño{property.bathroom_amount > 1 ? 's' : ''}</span>

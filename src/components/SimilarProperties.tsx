@@ -14,6 +14,7 @@ import {
   translatePropertyType,
   operationBadgeColor,
   tituloVisible,
+  textoDormitorios,
 } from '@/lib/tokko'
 import { formatDireccionCompleta } from '@/lib/ubicacion'
 
@@ -60,12 +61,12 @@ export default function SimilarProperties({ properties }: Props) {
             : operacion === 'Alquiler temporario'
               ? 'Temporario'
               : null
-          const beds = property.suite_amount || property.room_amount || 0
+          const dorm = textoDormitorios(property)
           const baths = property.bathroom_amount || 0
           const m2 = (n: number) => `${n.toLocaleString('es-AR')} m²`
           const sizeLabel = area && area > 0 ? m2(area) : null
           const specsBits: string[] = []
-          if (beds > 0) specsBits.push(`${beds} dorm`)
+          if (dorm) specsBits.push(dorm)
           if (baths > 0) specsBits.push(`${baths} baño${baths > 1 ? 's' : ''}`)
           if (sizeLabel) specsBits.push(sizeLabel)
           const addr = property.fake_address || property.address

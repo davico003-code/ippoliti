@@ -7,6 +7,7 @@ import {
   getTotalSurface,
   translatePropertyType,
   getOperationType,
+  textoDormitorios,
 } from '@/lib/tokko'
 
 export const runtime = 'nodejs'
@@ -26,7 +27,7 @@ export async function GET(
   const tipo = translatePropertyType(property.type?.name).toUpperCase()
   const titulo = property.publication_title || property.fake_address || property.address
   const superficie = getTotalSurface(property)
-  const dormitorios = property.suite_amount || property.room_amount || null
+  const dormitorios = textoDormitorios(property, 'dorm.')
   const banos = property.bathroom_amount || null
   const foto = getMainPhoto(property)
 
@@ -171,7 +172,7 @@ export async function GET(
                   padding: '12px 36px',
                 }}
               >
-                {dormitorios} dorm.
+                {dormitorios}
               </div>
             ) : null}
             {banos ? (

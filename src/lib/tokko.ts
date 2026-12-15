@@ -715,7 +715,9 @@ export function isLand(property: TokkoProperty): boolean {
 // suite_amount, caía al fallback room_amount (= 1). Detectarlo deja mostrar
 // "Monoambiente" en vez de "1 dorm". Se restringe a departamentos: hay casas
 // con suite_amount 0 por dato faltante que NO son monoambientes.
-export function isMonoambiente(property: TokkoProperty): boolean {
+type DatosDormitorios = Pick<TokkoProperty, 'suite_amount' | 'room_amount'> & { type?: { id?: number; name?: string } | null };
+
+export function isMonoambiente(property: DatosDormitorios): boolean {
   const typeName = (property.type?.name ?? '').toLowerCase();
   const isApartment =
     property.type?.id === 2 ||
@@ -723,6 +725,18 @@ export function isMonoambiente(property: TokkoProperty): boolean {
     typeName === 'departamento' ||
     typeName === 'depto';
   return isApartment && property.suite_amount === 0 && (property.room_amount ?? 0) <= 1;
+}
+
+// Dormitorios para MOSTRAR: un monoambiente tiene 0, nunca cae a room_amount (= 1).
+export function dormitoriosDe(property: DatosDormitorios): number {
+  return isMonoambiente(property) ? 0 : property.suite_amount || property.room_amount || 0;
+}
+
+// "2 dorm" / "Monoambiente" / null: el dato de las tarjetas, siempre desde acá.
+export function textoDormitorios(property: DatosDormitorios, unidad = 'dorm'): string | null {
+  if (isMonoambiente(property)) return 'Monoambiente';
+  const n = dormitoriosDe(property);
+  return n > 0 ? `${n} ${unidad}` : null;
 }
 
 // ─── Traducciones inglés → español ──────────────────────────────────────────

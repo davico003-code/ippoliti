@@ -10,6 +10,8 @@ import {
   getTotalSurface,
   tituloVisible,
   translatePropertyType,
+  dormitoriosDe,
+  textoDormitorios,
 } from '@/lib/tokko'
 import { type ItemFeed, superficiesTarjeta, tipoHogarDeTokko } from '@/lib/feed-en-red'
 import { formatDireccionCompleta } from '@/lib/ubicacion'
@@ -44,7 +46,7 @@ export function precioVentaUsd(p: TokkoProperty): number | null {
 export function itemDeNuestra(p: TokkoProperty): ItemFeed {
   const fotos = getAllPhotos(p)
   const principal = getMainPhoto(p)
-  const beds = p.suite_amount || p.room_amount || 0
+  const beds = dormitoriosDe(p)
   const baths = p.bathroom_amount || 0
   const m2 = getTotalSurface(p)
   return {
@@ -54,7 +56,7 @@ export function itemDeNuestra(p: TokkoProperty): ItemFeed {
     precio: formatPrice(p),
     datos: [
       translatePropertyType(p.type?.name),
-      beds ? `${beds} dorm` : null,
+      textoDormitorios(p),
       baths ? `${baths} baño${baths > 1 ? 's' : ''}` : null,
       m2 ? `${Math.round(m2).toLocaleString('es-AR')} m²` : null,
     ]

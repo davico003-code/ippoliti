@@ -17,6 +17,7 @@ import {
   propertyTypeLabelById,
   type TokkoProperty,
   tituloVisible,
+  textoDormitorios,
 } from '@/lib/tokko'
 import { formatDireccionCompleta } from '@/lib/ubicacion'
 import EncabezadoSeccion from './EncabezadoSeccion'
@@ -63,7 +64,7 @@ export default async function SeleccionCarousel() {
           // Superficie TOTAL (cubierta + semicubierta), como el resto de las tarjetas.
           const total = getTotalSurface(p)
           const land = isLand(p)
-          const beds = p.suite_amount ?? p.room_amount
+          const dorm = textoDormitorios(p)
           const baths = p.bathroom_amount
           const address = p.fake_address || p.address
           const direccion = formatDireccionCompleta(p, address, ' | ')
@@ -76,7 +77,7 @@ export default async function SeleccionCarousel() {
           const espacio = agente ? espacioCaraAgente(CARA_AGENTE_CELU) : null
 
           const specs: string[] = []
-          if (!land && beds != null && beds > 0) specs.push(`${beds} dorm`)
+          if (!land && dorm) specs.push(dorm)
           if (!land && baths != null && baths > 0) specs.push(`${baths} baño${baths > 1 ? 's' : ''}`)
           if (!land && total != null && total > 0) specs.push(`${total.toLocaleString('es-AR')} m²`)
           const lot = getLotSurface(p)
