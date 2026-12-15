@@ -237,8 +237,9 @@ p{text-wrap:pretty}
 .chapter-subtitle{font-size:1.18rem;color:var(--ink-2);line-height:1.45}
 .chapter-meta{display:flex;align-items:center;gap:8px;margin-top:20px;font-size:.9rem;font-weight:700;color:var(--muted)}
 .chapter-meta .sep{opacity:.5}
-.share-btn{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 4px;font-weight:700;color:var(--verde-txt)}
-.share-btn svg{width:17px;height:17px}
+.share-btn{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;margin-top:40px!important;padding:0 20px;border-radius:999px;background:var(--verde-soft);font-weight:700;color:var(--verde-txt);text-align:center}
+.share-btn svg{width:22px;height:22px;flex:none}
+.share-btn:active{transform:scale(.98)}
 
 .chapter-intro{font-size:1.28rem;line-height:1.5;font-weight:600;color:var(--ink);padding-left:18px;border-left:3px solid var(--verde-txt)}
 
@@ -612,16 +613,9 @@ footer{
 footer b{display:block;color:var(--ink);font-weight:700}
 
 /* Aviso corto (link copiado) */
-.toast{
-  position:fixed;left:50%;bottom:calc(var(--dock-h) + 18px + env(safe-area-inset-bottom));z-index:90;
-  transform:translate(-50%,20px);opacity:0;pointer-events:none;
-  background:var(--ink);color:var(--bg);font-size:.95rem;font-weight:700;padding:12px 20px;border-radius:99px;
-  transition:opacity .25s ease,transform .25s ease;white-space:nowrap;
-}
-.toast.on{opacity:1;transform:translate(-50%,0)}
 
 @media print{
-  .top-bar,.dock,.side-nav,.backdrop,#progress-bar,.chapter-next,.chapter-meta,.gloss-search,.check-hint,.toast{display:none!important}
+  .top-bar,.dock,.side-nav,.backdrop,#progress-bar,.chapter-next,.share-btn,.chapter-meta,.gloss-search,.check-hint{display:none!important}
   body{padding:0;font-size:11pt}
   .js .reveal{opacity:1!important;transform:none!important}
   .chapter{break-inside:avoid-page;padding:24pt 0}
@@ -903,7 +897,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Primer paso</span>
           <h2>¿Estás realmente en<br><em>condiciones de comprar?</em></h2>
           <p class="chapter-subtitle">Antes de salir a buscar, ordená tu realidad.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -945,6 +939,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-2"><small>Siguiente capítulo</small><b><span>02</span>Zona, entorno y futuro</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -957,7 +953,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Ubicación estratégica</span>
           <h2>Zona, entorno<br><em>y futuro.</em></h2>
           <p class="chapter-subtitle">La ubicación sostiene el valor de tu propiedad en el tiempo.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1007,6 +1003,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-3"><small>Siguiente capítulo</small><b><span>03</span>La visita: qué mirar de verdad</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1019,7 +1017,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">La visita</span>
           <h2>Lo que las fotos<br><em>no muestran.</em></h2>
           <p class="chapter-subtitle">Una visita no es un paseo. Es una revisión técnica.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1070,6 +1068,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-4"><small>Siguiente capítulo</small><b><span>04</span>Checklist técnico y emocional</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1082,7 +1082,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Checklist</span>
           <h2>Técnico<br><em>y emocional.</em></h2>
           <p class="chapter-subtitle">Hay que analizar la propiedad en dos planos. Ambos cuentan.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1113,6 +1113,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-5"><small>Siguiente capítulo</small><b><span>05</span>Documentación clave</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1125,7 +1127,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Papeles</span>
           <h2>Documentación<br><em>clave.</em></h2>
           <p class="chapter-subtitle">Lo que tenés que pedir sí o sí antes de avanzar.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1189,6 +1191,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-6"><small>Siguiente capítulo</small><b><span>06</span>Reserva, seña y boleto</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1201,7 +1205,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Operación legal</span>
           <h2>Reserva, seña<br><em>y boleto.</em></h2>
           <p class="chapter-subtitle">Cada paso tiene un valor legal distinto. No son lo mismo.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1243,6 +1247,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-7"><small>Siguiente capítulo</small><b><span>07</span>Gastos ocultos que nadie te avisa</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1255,7 +1261,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Presupuesto real</span>
           <h2>Gastos ocultos<br><em>que nadie te avisa.</em></h2>
           <p class="chapter-subtitle">Por qué tenés que sumar un 10% extra al valor publicado.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1317,6 +1323,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-8"><small>Siguiente capítulo</small><b><span>08</span>Casos reales para evitar</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1329,7 +1337,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Casos reales</span>
           <h2>Lo que aprendemos<br><em>cuando otros se equivocan.</em></h2>
           <p class="chapter-subtitle">Errores que se pudieron evitar. Casos reales en Funes y Roldán.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1374,6 +1382,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-9"><small>Siguiente capítulo</small><b><span>09</span>Cómo negociar sin miedo</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1386,7 +1396,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Negociación</span>
           <h2>Cómo negociar<br><em>sin miedo y con ventaja.</em></h2>
           <p class="chapter-subtitle">Comprar bien no es suerte: es estrategia.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1442,6 +1452,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-10"><small>Siguiente capítulo</small><b><span>10</span>Formas de pago</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1454,7 +1466,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Forma de pago</span>
           <h2>Cómo se paga<br><em>una propiedad.</em></h2>
           <p class="chapter-subtitle">Dólar billete, transferencias y cuotas. Opciones según el caso.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1514,6 +1526,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-11"><small>Siguiente capítulo</small><b><span>11</span>¿Es esta propiedad para vos?</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1526,7 +1540,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">La decisión final</span>
           <h2>¿Es esta propiedad<br><em>realmente para vos?</em></h2>
           <p class="chapter-subtitle">La pregunta que hay que responder antes de firmar.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1557,6 +1571,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-12"><small>Siguiente capítulo</small><b><span>12</span>Preguntas frecuentes</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1569,7 +1585,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">FAQ</span>
           <h2>Preguntas<br><em>frecuentes.</em></h2>
           <p class="chapter-subtitle">Respuestas directas a las dudas que siempre aparecen.</p>
-          <div class="chapter-meta"><span>2 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>2 min de lectura</span></div>
         </div>
       </header>
 
@@ -1640,6 +1656,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </div>
 
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+
       <nav class="chapter-next" aria-label="Capítulo siguiente"><a href="#cap-13"><small>Siguiente capítulo</small><b><span>13</span>Glosario de términos</b><i aria-hidden="true">→</i></a></nav>
     </section>
 
@@ -1652,7 +1670,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           <span class="chapter-eyebrow">Vocabulario</span>
           <h2>Glosario<br><em>de términos clave.</em></h2>
           <p class="chapter-subtitle">Las palabras que vas a escuchar en cada operación.</p>
-          <div class="chapter-meta"><span>1 min de lectura</span><span class="sep" aria-hidden="true">·</span><button type="button" class="share-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>Compartir</button></div>
+          <div class="chapter-meta"><span>1 min de lectura</span></div>
         </div>
       </header>
 
@@ -1709,7 +1727,8 @@ footer b{display:block;color:var(--ink);font-weight:700}
         </div>
       </dl>
 
-      </section>
+      <a class="share-btn" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar a un amigo</a>
+    </section>
 
   </main>
 </div>
@@ -1858,6 +1877,7 @@ footer b{display:block;color:var(--ink);font-weight:700}
           Ver propiedades
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
         </a>
+        <a class="btn-outline" data-amigo href="https://wa.me/?text=Mir%C3%A1%20esta%20Gu%C3%ADa%20del%20Comprador%2C%20te%20puede%20servir%3A%20https%3A%2F%2Fsiinmobiliaria.com%2Fguia%3Futm_source%3Damigo" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17.6 6.3A7.9 7.9 0 0 0 12 4c-4.4 0-8 3.6-8 8 0 1.4.4 2.8 1 4L4 20l4.1-1c1.2.7 2.5 1 3.9 1 4.4 0 8-3.6 8-8 0-2.1-.8-4.2-2.4-5.7z"/></svg>Enviar la guía a un amigo</a>
       </div>
       <div class="final-contacts">
         <div class="final-contact">
@@ -1900,7 +1920,6 @@ footer b{display:block;color:var(--ink);font-weight:700}
     <a class="dock-arrow" id="dock-next" href="#cap-1" aria-label="Capítulo siguiente"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg></a>
   </div>
 </nav>
-<div class="toast" role="status" aria-live="polite"></div>
 
 <script>
 (function(){
@@ -2116,15 +2135,15 @@ footer b{display:block;color:var(--ink);font-weight:700}
     });
   })();
 
-  /* ── Compartir un capítulo ── */
-  var toast=$('.toast'), toastT;
-  function say(t){toast.textContent=t;toast.classList.add('on');clearTimeout(toastT);toastT=setTimeout(function(){toast.classList.remove('on')},2200)}
-  $$('.share-btn').forEach(function(b){
-    b.addEventListener('click',function(){
-      var ch=b.closest('.chapter'), url=location.origin+location.pathname+'#'+ch.id;
-      var title=$('h2',ch).textContent.replace(/\s+/g,' ').trim()+' · Guía del Comprador';
-      if(navigator.share){navigator.share({title:title,url:url}).catch(function(){})}
-      else if(navigator.clipboard){navigator.clipboard.writeText(url).then(function(){say('Link copiado')},function(){})}
+  /* ── Enviar a un amigo: abre WhatsApp con el mensaje y el link listos ── */
+  $$('[data-amigo]').forEach(function(a){
+    var ch=a.closest('.chapter'), n=ch?chapters.indexOf(ch)+1:0;
+    if(n){
+      var url='https://siinmobiliaria.com/guia?utm_source=amigo#'+ch.id;
+      a.href='https://wa.me/?text='+encodeURIComponent('Mirá esto de la Guía del Comprador, te puede servir. '+titles[n-1]+': '+url);
+    }
+    a.addEventListener('click',function(){
+      if(typeof gtag==='function') gtag('event','guia_enviada_amigo',n?{capitulo:n}:{});
     });
   });
 
