@@ -543,6 +543,86 @@ html.completa body{min-height:100%;display:flex;flex-direction:column;justify-co
   .acciones{width:100%;margin:6px 0 2px}
   .acc{flex:1 1 0;min-width:0;min-height:44px;padding:0 10px;font-size:13.5px}
 }
+
+/* ---------- 14-dic-2026, segunda vuelta (David: "los botones los veo viejos"):
+   todo liso, sin bordecitos ni sombritas; en el celular el plano va de borde a
+   borde y los controles son grandes para el dedo. ---------- */
+body,html.completa body{background:#fff}
+.head h1{letter-spacing:-.03em}
+.acc{border:0;background:#EFF1ED;box-shadow:none;border-radius:14px;min-height:46px;padding:0 18px;font-size:14.5px;font-weight:650;color:#1B211A}
+.acc:hover{background:#E4E7E1;border:0}
+.acc-p,.acc-p[aria-pressed="true"]{background:#1B2A20;color:#fff;border:0}
+.acc-p:hover{background:#0F1A13}
+.acc-p[aria-pressed="true"]{background:#2F4A3A}
+.bar{background:none;border:0;box-shadow:none;padding:0;border-radius:0}
+.layers button{border:0;background:#EFF1ED;box-shadow:none;border-radius:12px;min-height:40px;padding:8px 14px 8px 12px;font-size:13.5px;color:#4A5143}
+.layers button:hover{background:#E4E7E1;border:0}
+.layers button[aria-pressed="true"]{background:var(--tint);color:#1B211A;box-shadow:none}
+.seg{border-radius:12px;box-shadow:none;background:#EFF1ED;padding:3px}
+.seg button{border-radius:9px;min-height:34px;font-size:13px}
+.seg button[aria-pressed="true"]{box-shadow:0 1px 2px rgba(20,28,16,.14)}
+.bar input[type=search]{border:0;background:#EFF1ED;border-radius:12px;min-height:40px}
+.bar input[type=search]:focus{box-shadow:0 0 0 2px var(--brand)}
+.linkish{border:0;background:#EFF1ED;border-radius:12px;min-height:40px}
+.linkish:hover{background:#E4E7E1}
+.mapbox{border:0;box-shadow:none;border-radius:20px;overflow:hidden}
+.mapscroll{border-radius:20px}
+.vista{background:rgba(18,24,16,.58);box-shadow:none;border-radius:13px;padding:3px}
+.vista button{color:rgba(255,255,255,.86);border-radius:10px}
+.vista button:hover{color:#fff}
+.vista button[aria-pressed="true"]{background:#fff;color:#141A12}
+.presu{border:0;box-shadow:none;background:#F4F5F2;border-radius:20px;padding:14px 18px 15px}
+.presu .seg{background:#E6E9E3}
+.presu-f label{font-size:13.5px}
+.presu-f label b{font-size:19px}
+.presu-x{border:0;background:#E6E9E3;border-radius:12px}
+.presu-f input[type=range]{-webkit-appearance:none;appearance:none;background:transparent;height:40px;--p:50%}
+.presu-f input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:99px;
+  background:linear-gradient(to right,#2F4A3A var(--p),#D9DDD5 var(--p))}
+.presu-f input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:30px;height:30px;border-radius:50%;
+  background:#fff;border:0;margin-top:-12px;box-shadow:0 1px 4px rgba(0,0,0,.32),0 0 0 .5px rgba(0,0,0,.12)}
+.presu-f input[type=range]::-moz-range-track{height:6px;border-radius:99px;background:#D9DDD5}
+.presu-f input[type=range]::-moz-range-progress{height:6px;border-radius:99px;background:#2F4A3A}
+.presu-f input[type=range]::-moz-range-thumb{width:30px;height:30px;border-radius:50%;background:#fff;border:0;
+  box-shadow:0 1px 4px rgba(0,0,0,.32),0 0 0 .5px rgba(0,0,0,.12)}
+.presu-r{font-size:13.5px}
+.btn{border-radius:16px;min-height:54px}
+.btn-p{background:#1B2A20;box-shadow:none}
+.btn-p:hover{background:#0F1A13}
+.closer{border:0;background:#EFF1ED;border-radius:12px}
+.side{border:0}
+@media (max-width:700px){
+  .wrap{padding:0}
+  .head{margin:12px 16px 10px;gap:2px 12px}
+  .head h1{font-size:23px}
+  .head h1 span{display:none}
+  .head .sub{font-size:13.5px}
+  .acciones{margin:10px 0 0;gap:8px}
+  .wrap>*{min-width:0}
+  .acc{min-height:50px;font-size:15px;border-radius:15px;padding:0 8px;flex:1 1 0;min-width:0}
+  .presu{margin:0 12px 10px;padding:12px 16px 14px}
+  .presu-f label b{font-size:21px}
+  .mapbox,.mapscroll{border-radius:0}
+  .bar{margin:14px 12px 0;gap:8px}
+  .layers{gap:8px}
+  .layers button{min-height:44px;font-size:13.5px;padding:8px 10px;border-radius:13px}
+  .layers i{width:10px;height:10px}
+  .seg{padding:3px}
+  .seg button{min-height:38px;font-size:13px}
+  .bar input[type=search]{min-height:44px}
+  .linkish{min-height:44px;width:44px}
+  .pie{margin:12px 16px 16px}
+  .vista{right:10px;top:10px}
+  .vista button{min-height:34px;padding:6px 12px;font-size:13px}
+}
+@media (max-width:560px){
+  /* las tres palabras entran en un renglón sin ensanchar la página */
+  .layers{gap:6px}
+  .layers button{flex:1 1 auto;min-width:0;padding:8px 6px;gap:5px;font-size:12.5px}
+  .lbl-sh{font-weight:650}
+}
+@media (max-width:360px){ .acc{font-size:13px;gap:5px} .head{margin-left:12px;margin-right:12px}
+  .layers{gap:5px} .layers button{font-size:11.5px;padding:8px 4px;gap:4px} .bar{margin-left:8px;margin-right:8px} .seg button{padding:6px 3px} }
 @media (prefers-reduced-motion:reduce){ *{transition:none !important;animation:none !important} }
 </style>
 </head>
@@ -1916,7 +1996,22 @@ function acercarLote(l){
 })();
 function bindSvg(s){
   s.addEventListener("click",e=>{
-    const g=e.target.closest(".lot"); if(g && !g.classList.contains("dim")) select(+g.dataset.n);
+    const g=e.target.closest(".lot"); if(!g || g.classList.contains("dim")) return;
+    let n=+g.dataset.n;
+    /* En el celular cada lote mide unos 30 × 16 px y el dedo tapa más que eso:
+       si el toque cayó en un lote apagado pero a un pelo de uno prendido, se
+       abre el prendido, que es el que la persona quiso tocar. */
+    if(!CAN_HOVER && box.classList.contains("con-capas") && !g.classList.contains("cap")){
+      let mejor=null, dist=7;
+      for(const o of lots){
+        if(!o.node.classList.contains("cap") || o.node.classList.contains("dim")) continue;
+        const r=o.node.getBoundingClientRect();
+        const d=Math.hypot(Math.max(r.left-e.clientX,0,e.clientX-r.right), Math.max(r.top-e.clientY,0,e.clientY-r.bottom));
+        if(d<dist){ dist=d; mejor=o.n; }
+      }
+      if(mejor!=null) n=mejor;
+    }
+    select(n);
   });
   s.addEventListener("keydown",e=>{
     const g=e.target.closest(".lot");
@@ -1978,6 +2073,10 @@ function leerPresu(){
   document.getElementById("p-ant-v").textContent=USD(B.ant);
   document.getElementById("p-cuo-v").textContent=USD(B.cuo);
   document.getElementById("p-con-v").textContent=USD(B.con);
+  for(const i of [P_ANT,P_CUO,P_CON]){
+    const a=+i.min, z=+i.max;
+    i.style.setProperty("--p", (z>a ? (+i.value-a)/(z-a)*100 : 100)+"%");
+  }
   if(!B.on) return;
   const hay=lots.some(entra), fin=CFG.financiacion.residencial;
   document.getElementById("presu-r").innerHTML = hay
