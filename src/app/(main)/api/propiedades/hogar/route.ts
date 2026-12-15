@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { getProperties, priorizarOperacion, sanitizeProperty, type TokkoProperty } from '@/lib/tokko'
+import { dormitoriosDe, getProperties, priorizarOperacion, sanitizeProperty, type TokkoProperty } from '@/lib/tokko'
 import {
   type FeedEnRed,
   type ItemFeed,
@@ -111,7 +111,7 @@ export async function GET(request: NextRequest) {
       ({ p, precio }) =>
         entraEnTope(precio, tope) &&
         // Mismo dato que muestra la tarjeta del mazo (itemDeNuestra).
-        entraEnDorm(p.suite_amount || p.room_amount || null, dorm) &&
+        entraEnDorm(dormitoriosDe(p) || null, dorm) &&
         entraEnBarrio(p.barrio_cerrado, barrio),
     )
   // Hilo ya filtra por dormitorios; esto cubre el rato en que todavía no lo hace.

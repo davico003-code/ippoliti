@@ -60,6 +60,8 @@ export interface SeleccionItem {
   title: string
   location: string
   rooms: number
+  /** Departamento sin dormitorio aparte: se muestra "Monoambiente". */
+  mono?: boolean
   baths: number
   area: number
   price: string | null

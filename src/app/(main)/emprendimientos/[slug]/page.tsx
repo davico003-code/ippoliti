@@ -41,7 +41,7 @@ import SeccionServicios from '@/components/distrito-roldan/SeccionServicios'
 import SeccionCtaFinanciacion from '@/components/distrito-roldan/SeccionCtaFinanciacion'
 import FabLotes from '@/components/distrito-roldan/FabLotes'
 import { getClienteFormatted } from '@/lib/clientes'
-import { getPropertyById, type TokkoProperty, formatPrice, generatePropertySlug, getMainPhoto, translatePropertyType, getTotalSurface } from '@/lib/tokko'
+import { getPropertyById, type TokkoProperty, formatPrice, generatePropertySlug, getMainPhoto, translatePropertyType, getTotalSurface, textoDormitorios } from '@/lib/tokko'
 import { conFotosFijas } from '@/lib/fotos-fijas'
 export const revalidate = 21600
 
@@ -448,7 +448,7 @@ async function ManualClientePage({ cliente }: { cliente: import('@/lib/clientes'
                       <p className="text-lg font-bold text-[#1A5C38] font-numeric mb-1">{price}</p>
                       <div className="flex gap-3 text-xs text-gray-500">
                         {area != null && area > 0 && <span className="font-numeric">{area} m²</span>}
-                        {(p.suite_amount || p.room_amount) > 0 && <span>{p.suite_amount || p.room_amount} dorm.</span>}
+                        {textoDormitorios(p) && <span>{textoDormitorios(p, 'dorm.')}</span>}
                       </div>
                     </div>
                   </Link>
@@ -482,7 +482,7 @@ async function ManualClientePage({ cliente }: { cliente: import('@/lib/clientes'
                       <p className="text-lg font-bold text-[#1A5C38] font-numeric mb-1">{price}</p>
                       <div className="flex gap-3 text-xs text-gray-500">
                         {area != null && area > 0 && <span className="font-numeric">{area} m²</span>}
-                        {(p.suite_amount || p.room_amount) > 0 && <span>{p.suite_amount || p.room_amount} dorm.</span>}
+                        {textoDormitorios(p) && <span>{textoDormitorios(p, 'dorm.')}</span>}
                       </div>
                     </div>
                   </Link>

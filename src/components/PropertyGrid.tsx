@@ -13,6 +13,8 @@ import {
   isLand,
   translatePropertyType,
   tituloVisible,
+  dormitoriosDe,
+  isMonoambiente,
 } from '@/lib/tokko'
 
 function PropertyCard({ property }: { property: TokkoProperty }) {
@@ -73,8 +75,9 @@ function PropertyCard({ property }: { property: TokkoProperty }) {
                 )}
               </>
             )}
-            {(property.suite_amount || property.room_amount) > 0 && (
-              <span className="flex items-center gap-0.5"><Bed className="w-3 h-3" /><span className="font-numeric">{property.suite_amount || property.room_amount}</span></span>
+            {isMonoambiente(property) && <span>Monoambiente</span>}
+            {dormitoriosDe(property) > 0 && (
+              <span className="flex items-center gap-0.5"><Bed className="w-3 h-3" /><span className="font-numeric">{dormitoriosDe(property)}</span></span>
             )}
             {property.bathroom_amount > 0 && (
               <span className="flex items-center gap-0.5"><Bath className="w-3 h-3" /><span className="font-numeric">{property.bathroom_amount}</span></span>

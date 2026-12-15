@@ -11,11 +11,13 @@
 // mostraron y nuestras + de colegas en un solo orden. Acá solo se arman.
 
 import {
+  dormitoriosDe,
   generatePropertySlug,
   getAllPhotos,
   getMainPhoto,
   getProperties,
   getPropertyById,
+  isMonoambiente,
   mostrarPrecio,
   sanitizeProperty,
   tituloVisible,
@@ -116,7 +118,8 @@ function itemDePropiedad(d: TokkoProperty, base: SelProp, sugerida: boolean): Se
     sugerida,
     title: tituloVisible(d) || d.address || parsePropertyLabel(base.url),
     location: formatDireccionCompleta(d, d.fake_address || d.address, ' | '),
-    rooms: d.suite_amount || d.room_amount || 0,
+    rooms: dormitoriosDe(d),
+    mono: isMonoambiente(d),
     baths: d.bathroom_amount || 0,
     area: parseFloat(d.roofed_surface || d.total_surface || d.surface || '0') || 0,
     price: mostrarPrecio(d) ?? 'Consultar precio',

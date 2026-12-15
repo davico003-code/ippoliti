@@ -111,6 +111,7 @@ export function Foto({
 /** Dormitorios · baños · m², solo lo que hay. */
 export function Specs({ item, className = '' }: { item: SeleccionItem; className?: string }) {
   const partes = [
+    item.mono && { icon: BedDouble, txt: 'Monoambiente' },
     item.rooms > 0 && { icon: BedDouble, txt: `${item.rooms} dorm.` },
     item.baths > 0 && { icon: Bath, txt: `${item.baths} baño${item.baths > 1 ? 's' : ''}` },
     item.area > 0 && { icon: Ruler, txt: `${item.area.toLocaleString('es-AR')} m²` },

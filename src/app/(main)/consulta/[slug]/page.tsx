@@ -13,6 +13,7 @@ import {
   buildPropertyWhatsappUrl,
   getProducerName,
   type TokkoProperty,
+  isMonoambiente,
 } from '@/lib/tokko'
 import ConsultaCalificadaForm from '@/components/consulta/ConsultaCalificadaForm'
 
@@ -70,7 +71,7 @@ export default async function ConsultaPage({ params }: Props) {
   const agente = getProducerName(property)
 
   const datos = [
-    property.suite_amount ? `${property.suite_amount} dorm.` : property.room_amount ? `${property.room_amount} amb.` : null,
+    isMonoambiente(property) ? 'Monoambiente' : property.suite_amount ? `${property.suite_amount} dorm.` : property.room_amount ? `${property.room_amount} amb.` : null,
     property.bathroom_amount ? `${property.bathroom_amount} baños` : null,
     superficie ? `${Math.round(superficie)} m²` : null,
   ].filter(Boolean) as string[]

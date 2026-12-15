@@ -1,6 +1,7 @@
 // Normaliza las unidades de un emprendimiento a filas de la lista de precios
 // (DevUnitsSection). Vive fuera del componente porque se llama desde el server.
 
+import { dormitoriosDe } from '@/lib/tokko'
 import type { DevUnit } from '@/lib/developments'
 import type { BrickfyUnit } from '@/lib/brickfy'
 
@@ -69,7 +70,7 @@ export function filasDesdeCrm(units: DevUnit[], contexto: string): UnidadFila[] 
       etiqueta,
       detalle: detalle || undefined,
       m2: parseFloat(u.roofed_surface || u.total_surface || u.surface || '0') || 0,
-      dorms: u.suite_amount || u.room_amount || 0,
+      dorms: dormitoriosDe({ ...u, type: u.type ?? undefined }),
       precio: precio?.price || 0,
       moneda: precio?.currency || 'USD',
       planos: (u.photos || []).filter(p => p.is_blueprint).map(p => p.image),
