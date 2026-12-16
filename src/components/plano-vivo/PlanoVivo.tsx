@@ -13,6 +13,7 @@ import CompartirPagina from '@/components/CompartirPagina'
 import { trackEvent } from '@/lib/analytics'
 import { haptico } from '@/lib/haptico'
 import { agrupar, ubicarCarteles, type Caja, type Desvio, type Grupo } from '@/lib/plano-vivo/carteles'
+import { VISTA_LISTA } from '@/lib/plano-vivo/buscar'
 import type { ItemPlano, PlanoBarrioVivo } from '@/lib/plano-vivo/tipos'
 
 const VERDE = '#17613C'
@@ -207,6 +208,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     const zona: Caja = { x: 8, y: 8, w: medida.w - 16, h: medida.h - 16 }
     const [cw, ch] = celu ? [64, 60] : bajo ? [170, 64] : [64, 170]
     const obstaculos: Caja[] = [{ x: medida.w - cw, y: medida.h - ch, w: cw, h: ch }]
+    if (celu) obstaculos.push({ x: 0, y: medida.h - 60, w: 150, h: 60 })
     if (tarjetaAbierta) obstaculos.push({ x: medida.w - ANCHO_TARJETA - 40, y: 0, w: ANCHO_TARJETA + 40, h: medida.h })
     setDesvios((previos) =>
       ubicarCarteles(
@@ -381,6 +383,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
 
   // ── Dibujo ─────────────────────────────────────────────────────────────
   const minimo = items.find((i) => i.monto != null)
+  const enLista = `/propiedades?q=${encodeURIComponent(plano.nombre)}&${VISTA_LISTA}`
   const soloLotes = items.length > 0 && items.every((i) => i.esLote)
   const listo = !!vista && !!medida
   const acercado = listo && vista.k > encuadre(medida).k * 1.05
@@ -403,7 +406,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
         </div>
         <div className="flex flex-shrink-0 items-center gap-2">
           <Link
-            href={`/propiedades?q=${encodeURIComponent(plano.nombre)}`}
+            href={enLista}
             className="hidden min-h-[44px] items-center gap-2 rounded-full px-4 text-[14px] font-semibold text-gray-700 transition-colors hover:bg-gray-100 md:inline-flex"
             style={{ fontFamily: RALEWAY }}
           >
@@ -501,6 +504,15 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
           <button type="button" onClick={() => acercar(1.7)} aria-label="Acercar" className="pv-control pv-solo-compu"><Plus className="h-5 w-5" aria-hidden /></button>
           <button type="button" onClick={() => acercar(1 / 1.7)} aria-label="Alejar" className="pv-control pv-solo-compu"><Minus className="h-5 w-5" aria-hidden /></button>
         </div>
+
+        <Link
+          href={enLista}
+          onPointerDown={(e) => e.stopPropagation()}
+          className="absolute bottom-3 left-3 z-40 inline-flex min-h-[44px] items-center gap-2 rounded-full bg-white px-4 text-[14px] font-semibold text-gray-900 shadow-[0_2px_10px_rgba(0,0,0,.2)] md:hidden"
+          style={{ fontFamily: RALEWAY }}
+        >
+          <LayoutGrid className="h-4 w-4" aria-hidden /> Ver en lista
+        </Link>
 
         {/* Compu: lo que no dice en qué lote está */}
         {sinUbicar.length > 0 && !celu && listo && (

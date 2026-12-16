@@ -19,8 +19,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   return {
     title,
     description,
-    // Prueba: fuera de Google hasta que reemplace a la vista del barrio.
-    robots: { index: false, follow: true },
+    alternates: { canonical: `https://siinmobiliaria.com/barrios-privados/${plano.slug}/disponibles` },
     openGraph: { title, description, url: `https://siinmobiliaria.com/barrios-privados/${plano.slug}/disponibles`, images: ['/og-image.jpg'] },
   }
 }

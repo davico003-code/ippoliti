@@ -1,3 +1,4 @@
+import { BARRIOS_CON_PLANO_VIVO } from '@/lib/plano-vivo'
 import type { MetadataRoute } from 'next'
 import { getProperties, generatePropertySlug, sanitizeProperty, type TokkoProperty } from '@/lib/tokko'
 import { getAllPosts } from '@/lib/blog'
@@ -169,6 +170,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       ...conFecha(fechaFija('/barrios-privados/[slug]')),
       changeFrequency: 'weekly' as const,
       priority: 0.9,
+    })),
+    ...BARRIOS_CON_PLANO_VIVO.map((slug) => ({
+      url: `${BASE}/barrios-privados/${slug}/disponibles`,
+      changeFrequency: 'daily' as const,
+      priority: 0.8,
     })),
   ]
 

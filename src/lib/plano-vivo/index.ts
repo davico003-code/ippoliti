@@ -4,7 +4,7 @@
 
 import { getPropiedadesByBarrio } from '@/lib/tokko/fetch-propiedades-por-barrio'
 import {
-  dormitoriosDe, formatPrice, generatePropertySlug, getLotSurface, getAllPhotos, getMainPhoto, getTotalSurface, isLand,
+  dormitoriosDe, formatPrice, generatePropertySlug, getProperties, getLotSurface, getAllPhotos, getMainPhoto, getTotalSurface, isLand,
   operacionPrincipal, priorizarOperacion, tituloVisible, translatePropertyType, type TokkoProperty,
 } from '@/lib/tokko'
 import { lotesDePublicacion } from './lotes'
@@ -83,6 +83,13 @@ export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null
   const plano = PLANOS[slug]
   if (!plano) return null
   const { properties } = await getPropiedadesByBarrio(slug)
+  // Sin NINGUNA propiedad en todo el sitio, el feed está caído: al fallar, la
+  // página conserva la última versión buena en vez de decir que no hay nada.
+  // (En el build no hay versión anterior: ahí no se corta el deploy.)
+  if (!properties.length && process.env.NEXT_PHASE !== 'phase-production-build') {
+    const todo = await getProperties({ limit: 1000 })
+    if (!todo.objects?.length) throw new Error('[plano-vivo] feed sin propiedades')
+  }
   const items = properties
     .filter((p) => p.operations?.some((o) => o.operation_type === 'Sale'))
     .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos))

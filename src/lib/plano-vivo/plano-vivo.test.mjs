@@ -2,6 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { lotesEnTexto, lotesDePublicacion } from './lotes.ts'
+import { destinoPlanoVivo } from './buscar.ts'
 import { agrupar, ubicarCarteles } from './carteles.ts'
 
 test('lee el lote de los títulos y direcciones reales', () => {
@@ -61,4 +62,13 @@ test('los carteles no se pisan ni se salen', () => {
       const [a, b] = [cajas[i], cajas[j]]
       assert.ok(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y, `${i} pisa ${j}`)
     }
+})
+
+test('qué búsquedas abren el plano', () => {
+  const d = (q) => destinoPlanoVivo(new URLSearchParams(q))
+  assert.equal(d('q=Vida+Lagoon'), '/barrios-privados/vida-lagoon/disponibles')
+  assert.equal(d('q=vida%20club%20de%20campo&operacion=venta'), '/barrios-privados/vida-club-de-campo/disponibles')
+  assert.equal(d('q=Funes Lakes, Funes&utm_source=ig'), '/barrios-privados/funes-lakes/disponibles?utm_source=ig')
+  for (const q of ['', 'q=Vida', 'q=Vida Green', 'q=Funes', 'q=Vida Lagoon&vista=lista', 'q=Vida Lagoon&operacion=alquiler', 'q=Vida Lagoon&tipo=casa', 'q=Vida Lagoon&precio_max=100000'])
+    assert.equal(d(q), null, q)
 })
