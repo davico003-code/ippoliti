@@ -1,6 +1,7 @@
 // Correr: npx tsx --test src/lib/plano-vivo/plano-vivo.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { lotesEnTexto, lotesDePublicacion } from './lotes.ts'
 import { destinoPlanoVivo } from './buscar.ts'
 import { agrupar, ubicarCarteles } from './carteles.ts'
@@ -36,6 +37,31 @@ test('si el lote no existe en el loteo, queda sin ubicar', () => {
   assert.deepEqual(lotesDePublicacion(1, [null, 'Lote 12 en Vida'], (l) => l === '12'), ['12'])
 })
 
+test('los lotes fijados a mano existen en el plano de su barrio', async () => {
+  const datos = async (s) => JSON.parse(await readFile(new URL(`./datos/${s}.json`, import.meta.url), 'utf8')).lotes
+  const fijos = {
+    'san-sebastian': [900000319, 8072935, 8424243], aguadas: [900000696, 900000634], 'la-finca-1': [900000562],
+    'haras-de-funes': [900000673, 8064974], 'vida-lagoon': [900000449, 900000408], 'vida-club-de-campo': [900000662],
+    'funes-lakes': [8103576, 8103412],
+  }
+  for (const [slug, ids] of Object.entries(fijos)) {
+    const lotes = await datos(slug)
+    for (const id of ids) assert.ok(lotesDePublicacion(id, [], (l) => l in lotes).length, `${slug} ${id}`)
+  }
+  // Loteos completos: ningún número salteado.
+  for (const [slug, n] of [['vida-barrio-cerrado', 294], ['aguadas', 234], ['la-finca-1', 444], ['haras-de-funes', 166], ['san-sebastian', 587]]) {
+    const lotes = await datos(slug)
+    for (let i = 1; i <= n; i++) assert.ok(lotes[i]?.length >= 3, `${slug} ${i}`)
+  }
+})
+
+test('cada barrio con plano se abre por su nombre', () => {
+  const va = (q) => destinoPlanoVivo(new URLSearchParams({ q }))
+  for (const [q, s] of [['San Sebastián', 'san-sebastian'], ['Aguadas', 'aguadas'], ['Haras de Funes', 'haras-de-funes'], ['La Finca 1', 'la-finca-1'], ['Vida Jardín', 'vida-jardin'], ['Vida Green', 'vida-green'], ['Vida Barrio Cerrado', 'vida-barrio-cerrado']])
+    assert.equal(va(q), `/barrios-privados/${s}/disponibles`, q)
+  for (const q of ['Vida', 'La Finca', 'La Finca 2', 'Funes']) assert.equal(va(q), null, q)
+})
+
 const item = (id, lote, x, y, monto) => ({
   id, esLote: true, lotes: [lote], nombre: `Lote ${lote}`, titulo: '', superficie: '600 m²', m2: 600 + id,
   precio: `USD ${monto}`, monto, moneda: 'USD', foto: null, href: '', contornos: [], centro: [x, y],
@@ -69,6 +95,6 @@ test('qué búsquedas abren el plano', () => {
   assert.equal(d('q=Vida+Lagoon'), '/barrios-privados/vida-lagoon/disponibles')
   assert.equal(d('q=vida%20club%20de%20campo&operacion=venta'), '/barrios-privados/vida-club-de-campo/disponibles')
   assert.equal(d('q=Funes Lakes, Funes&utm_source=ig'), '/barrios-privados/funes-lakes/disponibles?utm_source=ig')
-  for (const q of ['', 'q=Vida', 'q=Vida Green', 'q=Funes', 'q=Vida Lagoon&vista=lista', 'q=Vida Lagoon&operacion=alquiler', 'q=Vida Lagoon&tipo=casa', 'q=Vida Lagoon&precio_max=100000'])
+  for (const q of ['', 'q=Vida', 'q=Funes', 'q=Vida Lagoon&vista=lista', 'q=Vida Lagoon&operacion=alquiler', 'q=Vida Lagoon&tipo=casa', 'q=Vida Lagoon&precio_max=100000'])
     assert.equal(d(q), null, q)
 })

@@ -396,7 +396,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     >
       <header className="flex flex-shrink-0 items-center justify-between gap-3 px-4 py-2.5 md:px-6 md:py-3.5">
         <div className="min-w-0">
-          <h1 className={`truncate font-bold leading-tight text-gray-900 md:text-[26px] ${plano.nombre.length > 14 ? 'text-[16px]' : 'text-[19px]'}`} style={{ fontFamily: RALEWAY, letterSpacing: '-0.015em' }}>
+          <h1 className={`truncate font-bold leading-tight text-gray-900 md:text-[26px] ${plano.nombre.length > 13 ? 'text-[16px]' : 'text-[19px]'}`} style={{ fontFamily: RALEWAY, letterSpacing: '-0.015em' }}>
             {soloLotes ? 'Lotes disponibles' : 'Disponibles'} en <span className="text-[#17613C]">{plano.nombre}</span>
           </h1>
           <p className="mt-0.5 text-[13px] text-gray-600 md:text-[15px]" style={{ fontFamily: POPPINS }}>
