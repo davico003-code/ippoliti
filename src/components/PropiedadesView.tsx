@@ -4,6 +4,7 @@ import dynamic from 'next/dynamic'
 import { useState, useMemo, useCallback, useRef, useEffect, useLayoutEffect, useDeferredValue, useTransition } from 'react'
 import { createPortal } from 'react-dom'
 import { useSearchParams, useRouter, usePathname } from 'next/navigation'
+import { destinoPlanoVivo } from '@/lib/plano-vivo/buscar'
 import Link from 'next/link'
 import {
   Search,
@@ -898,6 +899,7 @@ export default function PropiedadesView({
     setSortBy(parseOrden(searchParams.get('orden')))
   }, [searchParams, parseFilters])
 
+  const yendoAlPlanoRef = useRef(false)
   // Estado → URL: refleja TODOS los filtros activos en la query (compartible).
   // Debounced para no spamear el historial mientras se tipea en el buscador.
   useEffect(() => {
@@ -910,6 +912,7 @@ export default function PropiedadesView({
     if (esListado && pathname === '/propiedades') guardarUltimoListado(url)
     if (qs === searchParams.toString()) return
     const t = setTimeout(() => {
+      if (yendoAlPlanoRef.current) return
       internalUrlSyncRef.current = true
       // history.replaceState y no router.replace: la página es force-dynamic y
       // router.replace re-renderizaba todo el listado en el server (~1 MB por
@@ -984,6 +987,34 @@ export default function PropiedadesView({
       return next
     })
   }, [])
+  // ── Barrio con plano: se abre el plano (lib/plano-vivo/buscar) ──────────
+  // Solo cuando la persona lo escribe o lo elige, nunca por efecto: al volver
+  // atrás con el barrio en el buscador tiene que quedarse en la lista.
+  const esperaPlanoRef = useRef<ReturnType<typeof setTimeout>>()
+  useEffect(() => () => clearTimeout(esperaPlanoRef.current), [])
+  const abrirPlano = useCallback((texto: string): boolean => {
+    clearTimeout(esperaPlanoRef.current)
+    const qs = new URLSearchParams(queryDeBusqueda(searchParams, { ...filters, search: texto }, sortBy))
+    qs.delete('vista')
+    const destino = esListado ? destinoPlanoVivo(qs) : null
+    if (!destino) return false
+    yendoAlPlanoRef.current = true
+    pushToHistory(texto)
+    router.push(destino)
+    return true
+  }, [searchParams, filters, sortBy, esListado, pushToHistory, router])
+  const abrirPlanoRef = useRef(abrirPlano)
+  abrirPlanoRef.current = abrirPlano
+  const buscadoRef = useRef(filters.search)
+  buscadoRef.current = filters.search
+  /** Escribió el nombre entero y paró: lo mismo que si lo hubiera elegido. */
+  const alEscribir = (texto: string) => {
+    clearTimeout(esperaPlanoRef.current)
+    esperaPlanoRef.current = setTimeout(() => {
+      // Si mientras tanto lo borró o abrió una ficha, no se lo lleva a otro lado.
+      if (buscadoRef.current === texto && window.location.pathname === '/propiedades') abrirPlanoRef.current(texto)
+    }, 900)
+  }
   const searchWrapRef                   = useRef<HTMLDivElement>(null)
   const inputMobileRef                  = useRef<HTMLInputElement>(null)
   const inputDesktopRef                 = useRef<HTMLInputElement>(null)
@@ -1737,13 +1768,14 @@ export default function PropiedadesView({
               enterKeyHint="search"
               onChange={e => {
                 set('search', e.target.value)
+                alEscribir(e.target.value)
                 setSearchSuggestions(true)
               }}
               onFocus={() => setSearchSuggestions(true)}
               onKeyDown={e => {
                 if (e.key === 'Enter') {
                   const v = filters.search.trim()
-                  if (v.length >= 2) pushToHistory(v)
+                  if (v.length >= 2 && !abrirPlano(v)) pushToHistory(v)
                   setSearchSuggestions(false)
                   ;(e.currentTarget as HTMLInputElement).blur()
                 }
@@ -1819,6 +1851,7 @@ export default function PropiedadesView({
                         type="button"
                         onMouseDown={e => e.preventDefault()}
                         onClick={() => {
+                          if (abrirPlano(term)) return
                           set('search', term)
                           pushToHistory(term)
                           setSearchSuggestions(false)
@@ -1843,6 +1876,7 @@ export default function PropiedadesView({
                     type="button"
                     onMouseDown={e => e.preventDefault()}
                     onClick={() => {
+                      if (abrirPlano(nombreBuscable(zona))) return
                       set('search', nombreBuscable(zona))
                       pushToHistory(nombreBuscable(zona))
                       setSearchSuggestions(false)
@@ -1929,12 +1963,12 @@ export default function PropiedadesView({
           <input ref={inputDesktopRef} type="text" placeholder="Dirección, ciudad o barrio..." value={filters.search}
             aria-label="Buscar barrio o dirección"
             autoComplete="off"
-            onChange={e => { set('search', e.target.value); setSearchDropdownDesktop(true) }}
+            onChange={e => { set('search', e.target.value); alEscribir(e.target.value); setSearchDropdownDesktop(true) }}
             onFocus={() => setSearchDropdownDesktop(true)}
             onKeyDown={e => {
               if (e.key === 'Enter') {
                 const v = filters.search.trim()
-                if (v.length >= 2) pushToHistory(v)
+                if (v.length >= 2 && !abrirPlano(v)) pushToHistory(v)
                 setSearchDropdownDesktop(false)
                 ;(e.currentTarget as HTMLInputElement).blur()
               }
@@ -2011,6 +2045,7 @@ export default function PropiedadesView({
                       type="button"
                       onMouseDown={e => e.preventDefault()}
                       onClick={() => {
+                        if (abrirPlano(term)) return
                         set('search', term)
                         pushToHistory(term)
                         setSearchDropdownDesktop(false)
@@ -2037,6 +2072,7 @@ export default function PropiedadesView({
                   type="button"
                   onMouseDown={e => e.preventDefault()}
                   onClick={() => {
+                    if (abrirPlano(nombreBuscable(zona))) return
                     set('search', nombreBuscable(zona))
                     pushToHistory(nombreBuscable(zona))
                     setSearchDropdownDesktop(false)

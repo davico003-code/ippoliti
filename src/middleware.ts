@@ -4,6 +4,7 @@ import { jwtVerify } from 'jose'
 import { Redis } from '@upstash/redis'
 import { destinoDeBaja, type DatosBaja } from '@/lib/propiedad-baja'
 import { getAgentById } from '@/lib/agents'
+import { destinoPlanoVivo } from '@/lib/plano-vivo/buscar'
 
 const SECRET = new TextEncoder().encode(process.env.AGENT_JWT_SECRET || '')
 const COOKIE_NAME = 'si_agent_token'
@@ -238,6 +239,13 @@ export async function middleware(request: NextRequest) {
   }
 
   // ── Fichas de propiedades dadas de baja: 301 al listado parecido o 410 ──
+  // Buscar un barrio que tiene plano abre el plano con lo disponible marcado
+  // (David, 15-dic-2026). 307: la lista sigue viva en `&vista=lista`.
+  if (pathname === '/propiedades') {
+    const plano = destinoPlanoVivo(request.nextUrl.searchParams)
+    if (plano) return NextResponse.redirect(new URL(plano, request.url), 307)
+  }
+
   const ficha = FICHA_RE.exec(pathname)
   if (ficha) {
     const respuesta = await fichaDadaDeBaja(request, ficha[1])

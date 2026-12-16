@@ -47,6 +47,8 @@ export default function FloatingWhatsApp() {
   // Hide on /propiedades — se superpone al control de zoom del mapa y los
   // filtros ya saturan la vista. Estricto: /propiedades/[id] sí lo conserva.
   if (pathname === '/propiedades') return null
+  // Plano vivo del barrio: ídem, tapaba las tarjetas y el zoom.
+  if (/^\/barrios-privados\/[^/]+\/disponibles$/.test(pathname)) return null
 
   // Texto prearmado con la página de origen: el chat llegaba con "Hola" a secas
   // y el agente tenía que preguntar "¿qué estabas viendo?". Se arma en el

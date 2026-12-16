@@ -42,6 +42,7 @@ const clamp = (n: number, min: number, max: number) => Math.min(Math.max(n, min)
 // (el listado /emprendimientos la sigue mostrando).
 // /consulta/: landing de la pauta con UNA sola acción (el formulario); a los
 // segundos le mostraba OTRAS casas al que venía del anuncio y lo sacaba de ahí.
+const esPlanoVivo = (p: string | null | undefined) => /^\/barrios-privados\/[^/]+\/disponibles$/.test(p ?? '')
 const HIDE_PREFIXES = ['/conoce-tu-hogar', '/tasar', '/vender', '/tasaciones', '/agentes', '/admin', '/school', '/seleccion', '/autorizacion', '/v/', '/guia/leer', '/propiedades/', '/emprendimientos/67173', '/recursos/si-school', '/hausing', '/como-trabajamos', '/emprendimientos/', '/consulta/']
 
 // Todos los ganchos en verde de marca: el naranja, el azul y el magenta de
@@ -87,7 +88,7 @@ export default function OportunidadesPopup() {
   const sheetRef = useRef<HTMLElement | null>(null)
 
   const enRutaOculta = useCallback(
-    () => HIDE_PREFIXES.some((p) => pathname?.startsWith(p)),
+    () => esPlanoVivo(pathname) || HIDE_PREFIXES.some((p) => pathname?.startsWith(p)),
     [pathname],
   )
 
@@ -188,7 +189,7 @@ export default function OportunidadesPopup() {
   }, [mobileExpanded])
 
   if (!visible || items.length === 0) return null
-  if (HIDE_PREFIXES.some((p) => pathname?.startsWith(p))) return null
+  if (esPlanoVivo(pathname) || HIDE_PREFIXES.some((p) => pathname?.startsWith(p))) return null
 
   const it = items[idx % items.length]
   const meta = HOOK_META[it.hook] ?? HOOK_META.negociable

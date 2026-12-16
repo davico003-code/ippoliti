@@ -14,6 +14,9 @@ export default function FooterWrapper() {
   // Landing compartible de Dock Garden: chrome propio (header + CTA de cierre).
   if (pathname?.startsWith('/emprendimientos/67173')) return null
 
+  // Plano vivo del barrio: pantalla completa, como el listado.
+  if (/^\/barrios-privados\/[^/]+\/disponibles$/.test(pathname ?? '')) return null
+
   // Home: usa el mismo footer blanco global (responsive) que el resto del sitio.
   // El FooterMobile propio se removió de page.tsx para no duplicar.
 
