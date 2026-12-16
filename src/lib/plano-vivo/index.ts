@@ -12,6 +12,13 @@ import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
 import vidaLagoon from './datos/vida-lagoon.json'
 import vidaClub from './datos/vida-club-de-campo.json'
 import funesLakes from './datos/funes-lakes.json'
+import vidaBarrio from './datos/vida-barrio-cerrado.json'
+import vidaJardin from './datos/vida-jardin.json'
+import vidaGreen from './datos/vida-green.json'
+import sanSebastian from './datos/san-sebastian.json'
+import aguadas from './datos/aguadas.json'
+import laFinca from './datos/la-finca-1.json'
+import haras from './datos/haras-de-funes.json'
 
 type Datos = { w: number; h: number; lotes: Record<string, Punto[]> }
 
@@ -19,6 +26,13 @@ const PLANOS: Record<string, { nombre: string; datos: Datos }> = {
   'vida-lagoon': { nombre: 'Vida Lagoon', datos: vidaLagoon as unknown as Datos },
   'vida-club-de-campo': { nombre: 'Vida Club de Campo', datos: vidaClub as unknown as Datos },
   'funes-lakes': { nombre: 'Funes Lakes', datos: funesLakes as unknown as Datos },
+  'vida-barrio-cerrado': { nombre: 'Vida Barrio Cerrado', datos: vidaBarrio as unknown as Datos },
+  'vida-jardin': { nombre: 'Vida Jardín', datos: vidaJardin as unknown as Datos },
+  'vida-green': { nombre: 'Vida Green', datos: vidaGreen as unknown as Datos },
+  'san-sebastian': { nombre: 'San Sebastián', datos: sanSebastian as unknown as Datos },
+  'aguadas': { nombre: 'Aguadas', datos: aguadas as unknown as Datos },
+  'la-finca-1': { nombre: 'La Finca 1', datos: laFinca as unknown as Datos },
+  'haras-de-funes': { nombre: 'Haras de Funes', datos: haras as unknown as Datos },
 }
 
 export const BARRIOS_CON_PLANO_VIVO = Object.keys(PLANOS)

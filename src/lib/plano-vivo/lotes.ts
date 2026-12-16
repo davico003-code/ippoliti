@@ -7,6 +7,15 @@ const MARCADOS_EN_HILO: Record<number, string[]> = {
   900000449: ['135'], // Vida Lagoon, casa 4 dorm.
   900000408: ['435'], // Vida Lagoon, 875 m²
   900000662: ['145'], // Vida Club de Campo, casa 3 dorm.
+  900000319: ['371'], // San Sebastián, 930 m²
+  8072935: ['184'], // San Sebastián ("L 184" en la dirección)
+  8424243: ['262'], // San Sebastián, casa ("1515 bis - 262")
+  900000696: ['103'], // Aguadas, 806 m²
+  900000634: ['96'], // Aguadas, casa 4 dorm. con pileta
+  900000562: ['415'], // La Finca, 800 m²
+  // Haras: los dos avisos dicen "L83"; por marca y superficie son el 37 (1.035 m²) y el 83 (1.054 m²).
+  900000673: ['37'],
+  8064974: ['83'],
   // Los números están solo en la descripción, que el listado no trae.
   8103576: ['C-19', 'C-20'],
   8103412: ['G-12', 'G-13'],

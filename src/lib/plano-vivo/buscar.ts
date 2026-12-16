@@ -12,6 +12,17 @@ const NOMBRES: Record<string, string> = {
   'vida club': 'vida-club-de-campo',
   'vida 1': 'vida-club-de-campo',
   'funes lakes': 'funes-lakes',
+  'vida barrio cerrado': 'vida-barrio-cerrado',
+  'barrio cerrado vida': 'vida-barrio-cerrado',
+  'vida jardin': 'vida-jardin',
+  'vida green': 'vida-green',
+  'san sebastian': 'san-sebastian',
+  'aguadas': 'aguadas',
+  'las aguadas': 'aguadas',
+  'la finca 1': 'la-finca-1',
+  'la finca country club': 'la-finca-1',
+  'haras de funes': 'haras-de-funes',
+  'haras': 'haras-de-funes',
 }
 
 /** `&vista=lista`: pidió la lista a propósito ("Ver en lista"). */
