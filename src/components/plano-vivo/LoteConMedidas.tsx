@@ -42,15 +42,24 @@ export default function LoteConMedidas({ dibujo, ancho, alto }: { dibujo: Dibujo
           <g key={u.lote}>
             <polygon points={trazo(u.contorno)} fill="#B9D89A" stroke={VERDE} strokeWidth={2} strokeLinejoin="round" />
             <polygon className="lm-zona" points={trazo(u.interior)} fill="#fff" fillOpacity={0.72} stroke={VERDE} strokeWidth={1.4} strokeDasharray="5 4" strokeLinejoin="round" />
-            {varios && <text x={cx} y={cy - 22} textAnchor="middle" fontSize={15} fontWeight={700} fill={VERDE}>{u.lote}</text>}
-            {libre < 64 ? (
-              <text transform={`translate(${cx + 4} ${cy + (varios ? 28 : 0)}) rotate(-90)`} textAnchor="middle" fontSize={11} fontWeight={600} fill="#1f3d2c">{varios ? 'Construir' : 'Zona para construir'}</text>
-            ) : (
-              <text x={cx} y={cy} textAnchor="middle" fontSize={libre < 74 ? 10.5 : 12} fontWeight={600} fill="#1f3d2c">
-                <tspan x={cx} dy={varios ? 0 : -3}>Zona para</tspan>
+            {/* De arriba abajo: número de lote, medidas de los costados y, si entra, para qué es la zona. */}
+            {varios && <text x={cx} y={cy - 30} textAnchor="middle" fontSize={15} fontWeight={700} fill={VERDE}>{u.lote}</text>}
+            {libre >= 64 && (
+              <text textAnchor="middle" fontSize={libre < 74 ? 10.5 : 12} fontWeight={600} fill="#1f3d2c">
+                <tspan x={cx} y={cy + 44}>Zona para</tspan>
                 <tspan x={cx} dy={14}>construir</tspan>
               </text>
             )}
+            {u.ladosInterior.filter((l) => l.metros >= 2).map((l, i) => {
+              const [mx, my] = a(l.medio)
+              const costado = Math.abs(l.normal[0]) > 0.5
+              // Adentro del recuadro y acostada sobre su lado.
+              const x = mx - l.normal[0] * 10, y = my - l.normal[1] * 11
+              const texto = `${metros(l.metros)}${!costado && l.metros * k < 56 ? '' : ' m'}`
+              return (
+                <text key={`i${i}`} className="lm-interior" transform={`translate(${x} ${y})${costado ? ' rotate(-90)' : ''}`} dy={4} textAnchor="middle" fontSize={11} fontWeight={600} fill={VERDE}>{texto}</text>
+              )
+            })}
             {u.lados.filter((l) => !l.compartido && l.metros >= 2).map((l, i) => {
               const [mx, my] = a(l.medio)
               const costado = Math.abs(l.normal[0]) > 0.5

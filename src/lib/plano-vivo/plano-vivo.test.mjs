@@ -104,7 +104,7 @@ test('qué búsquedas abren el plano', () => {
 const loteDePrueba = (x) => ({
   m2: 300, giro: 1,
   lados: [{ p: [[x, 0]], m: 10, r: 4 }, { p: [[x + 10, 0]], m: 30, r: 2 }, { p: [[x + 10, 30]], m: 10, r: 2 }, { p: [[x, 30]], m: 30, r: 2 }],
-  interior: [[x + 2, 4], [x + 8, 4], [x + 8, 28], [x + 2, 28]],
+  interior: [{ p: [[x + 2, 4]], m: 6 }, { p: [[x + 8, 4]], m: 24 }, { p: [[x + 8, 28]], m: 6 }, { p: [[x + 2, 28]], m: 24 }],
 })
 
 test('el dibujo pone el frente abajo y dice medidas, rumbo y retiros', () => {
@@ -118,6 +118,19 @@ test('el dibujo pone el frente abajo y dice medidas, rumbo y retiros', () => {
   const f = d.unidades[0].lados.find((l) => l.frente)
   assert.deepEqual(f.medio, [5, 30])
   assert.equal(f.normal[1], 1)
+})
+
+test('las medidas de la zona interior, también si viene dibujada al revés', () => {
+  const l = loteDePrueba(0), alReves = loteDePrueba(0)
+  alReves.interior = [{ p: [[2, 4]], m: 24 }, { p: [[2, 28]], m: 6 }, { p: [[8, 28]], m: 24 }, { p: [[8, 4]], m: 6 }]
+  for (const x of [l, alReves]) {
+    const i = dibujoDe(['1'], 300, { 1: x }).unidades[0].ladosInterior
+    assert.deepEqual(i.map((c) => c.metros).sort((a, b) => a - b), [6, 6, 24, 24])
+    const abajo = i.find((c) => c.normal[1] === 1)
+    assert.equal(abajo.metros, 6)
+    assert.deepEqual(abajo.medio, [5, 26])
+    assert.deepEqual(i.find((c) => c.normal[0] === 1).medio, [8, 14])
+  }
 })
 
 test('con la calle al norte gira el dibujo y la flecha del norte', () => {

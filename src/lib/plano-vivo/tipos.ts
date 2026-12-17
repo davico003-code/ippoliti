@@ -1,10 +1,13 @@
 export type Punto = [number, number]
 
-export interface LadoDibujo {
+export interface CotaDibujo {
   metros: number
   medio: Punto
-  /** Hacia afuera del lote. */
+  /** Hacia afuera. */
   normal: Punto
+}
+
+export interface LadoDibujo extends CotaDibujo {
   frente: boolean
   compartido: boolean
 }
@@ -13,7 +16,7 @@ export interface LadoDibujo {
 export interface DibujoLote {
   ancho: number
   alto: number
-  unidades: Array<{ lote: string; contorno: Punto[]; interior: Punto[]; lados: LadoDibujo[] }>
+  unidades: Array<{ lote: string; contorno: Punto[]; interior: Punto[]; ladosInterior: CotaDibujo[]; lados: LadoDibujo[] }>
   frente: number
   fondo: number | null
   rumbo: string

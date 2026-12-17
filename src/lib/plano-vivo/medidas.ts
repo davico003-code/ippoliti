@@ -1,16 +1,18 @@
 // El dibujo acotado de un lote: el frente siempre abajo (sobre la calle), las
 // medidas de cada lado y la zona que queda dentro de los retiros.
 
-import type { DibujoLote, LadoDibujo, Punto } from './tipos'
+import type { CotaDibujo, DibujoLote, LadoDibujo, Punto } from './tipos'
 
 export interface LoteMensura {
   m2: number
   /** 1 = contorno antihorario. */
   giro: number
   /** Puntos del lado (varios si es curvo), largo en metros y retiro. */
-  lados: Array<{ p: Punto[]; m: number; r: number }>
-  interior: Punto[]
+  lados: Array<LadoMensura & { r: number }>
+  /** Lados de la zona interior, con las mismas unidades. */
+  interior: LadoMensura[]
 }
+interface LadoMensura { p: Punto[]; m: number }
 export type Mensura = Record<string, LoteMensura>
 
 const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste', 'noroeste']
@@ -18,17 +20,24 @@ const RUMBOS = ['norte', 'noreste', 'este', 'sureste', 'sur', 'suroeste', 'oeste
 const RETIRO_DE_CALLE = 3.5
 const TOLERANCIA = 0.015
 
-interface Lado { a: Punto; b: Punto; puntos: Punto[]; m: number; r: number; normal: Punto }
+type Lado<L> = L & { a: Punto; b: Punto; puntos: Punto[]; normal: Punto }
 
-function ladosDe(l: LoteMensura): Lado[] {
-  return l.lados.map((s, i) => {
-    const a = s.p[0], b = l.lados[(i + 1) % l.lados.length].p[0]
+function ladosDe<L extends LadoMensura>(lados: L[], giro: number): Array<Lado<L>> {
+  return lados.map((s, i) => {
+    const a = s.p[0], b = lados[(i + 1) % lados.length].p[0]
     const largo = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1
     // Hacia afuera del lote.
-    const normal: Punto = [((b[1] - a[1]) / largo) * l.giro, (-(b[0] - a[0]) / largo) * l.giro]
-    return { a, b, puntos: [...s.p, b], m: s.m, r: s.r, normal }
+    const normal: Punto = [((b[1] - a[1]) / largo) * giro, (-(b[0] - a[0]) / largo) * giro]
+    return { ...s, a, b, puntos: [...s.p, b], normal }
   })
 }
+
+const medioDe = ({ a, b, puntos }: Lado<LadoMensura>): Punto =>
+  puntos.length > 2 ? puntos[Math.floor(puntos.length / 2)] : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]
+
+/** 1 = antihorario, -1 = horario. La zona interior puede venir al revés que el lote. */
+const sentido = (p: Punto[]) =>
+  Math.sign(p.reduce((s, [x, y], i) => { const [u, v] = p[(i + 1) % p.length]; return s + x * v - u * y }, 0))
 
 const cerca = (p: Punto, q: Punto) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4
 
@@ -45,7 +54,7 @@ export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: M
   const total = unidades.reduce((s, u) => s + u.m2, 0)
   if (!unidades.every((u) => coincide(u.m2)) && !coincide(total)) return null
 
-  const todos = unidades.map(ladosDe)
+  const todos = unidades.map((u) => ladosDe(u.lados, u.giro))
   const calles = todos.map((ls) => ls.filter((s) => s.r >= RETIRO_DE_CALLE).sort((x, y) => x.m - y.m))
   if (calles.some((c) => !c.length)) return null
   const frente = calles[0][0]
@@ -59,19 +68,19 @@ export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: M
   const red = (n: number) => Math.round(n * 100) / 100
   const ubicar = (p: Punto): Punto => { const [x, y] = girar(p); return [red(x - x0), red(y - y0)] }
 
+  const acotar = (s: Lado<LadoMensura>): CotaDibujo => {
+    const [nx, ny] = girar(s.normal)
+    return { metros: s.m, medio: ubicar(medioDe(s)), normal: [red(nx), red(ny)] }
+  }
+
   const dibujados = todos.map((ls, n) => ({
     lote: lotes[n].replace('-', ''),
     contorno: ls.flatMap((s) => s.puntos.slice(0, -1).map(ubicar)),
-    interior: unidades[n].interior.map(ubicar),
+    interior: unidades[n].interior.flatMap((s) => s.p.map(ubicar)),
+    ladosInterior: ladosDe(unidades[n].interior, sentido(unidades[n].interior.flatMap((s) => s.p))).map(acotar),
     lados: ls.map((s): LadoDibujo => {
-      const medio: Punto = s.puntos.length > 2
-        ? s.puntos[Math.floor(s.puntos.length / 2)]
-        : [(s.a[0] + s.b[0]) / 2, (s.a[1] + s.b[1]) / 2]
-      const [nx, ny] = girar(s.normal)
       return {
-        metros: s.m,
-        medio: ubicar(medio),
-        normal: [red(nx), red(ny)],
+        ...acotar(s),
         frente: s === calles[n][0],
         // Entre dos lotes del mismo aviso, la línea del medio no lleva medida.
         compartido: todos.some((otros, k) => k !== n && otros.some((o) => (cerca(o.a, s.b) && cerca(o.b, s.a)) || (cerca(o.a, s.a) && cerca(o.b, s.b)))),

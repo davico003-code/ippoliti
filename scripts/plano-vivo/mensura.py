@@ -75,12 +75,30 @@ def abrir(pts, cur):
     return [l for l in lados if math.dist(l[0], l[1]) > 0.05]
 
 
-interiores = [[q for l in abrir(*p) for q in lado(*l)[0]] for p in poligonos('PARTES_PRIVATIVAS')]
+# Cada zona interior: sus lados (puntos y largo) y el contorno que forman.
+interiores = []
+for p in poligonos('PARTES_PRIVATIVAS'):
+    ls = [lado(*l) for l in abrir(*p)]
+    interiores.append((ls, [q for pts, _ in ls for q in pts]))
 unidades = []
 for p, cur in poligonos('UNIDADES'):
     ls = abrir(p, cur)
     unidades.append((ls, [q for l in ls for q in lado(*l)[0]]))
 ox = min(q[0] for _, c in unidades for q in c); oy = min(q[1] for _, c in unidades for q in c)
+cotas = []
+for e in ents:
+    if capa(e) != 'MEDIDAS' or e[0] != 'TEXT': continue
+    try: cotas.append((float(val(e, '10')), float(val(e, '20')), float(val(e, '1').replace(',', '.'))))
+    except ValueError: pass
+
+
+def medida(pts, b, largo, suyas):
+    """La que está escrita en el plano al lado de la línea; el trazo puede diferir unos cm."""
+    medio = pts[len(pts) // 2] if len(pts) > 1 else ((pts[0][0] + b[0]) / 2, (pts[0][1] + b[1]) / 2)
+    escritas = [c[2] for c in suyas if math.dist(c[:2], medio) < 5 and abs(c[2] - largo) <= 0.1]
+    return round(min(escritas, key=lambda m: abs(m - largo), default=largo), 2)
+
+
 red = lambda q: [round(q[0] - ox, 2), round(q[1] - oy, 2)]
 
 out = {}
@@ -91,15 +109,19 @@ for e in ents:
     num = val(e, '1').lstrip('U')
     assert len(u) == 1 and num not in out, num
     ls, contorno = u[0]
-    inte = [q for q in interiores if dentro((sum(x for x, _ in q) / len(q), sum(y for _, y in q) / len(q)), contorno)]
+    inte = [(l, q) for l, q in interiores if dentro((sum(x for x, _ in q) / len(q), sum(y for _, y in q) / len(q)), contorno)]
     assert len(inte) == 1, num
+    suyas = [c for c in cotas if dentro(c, contorno)]
     lados = []
     for a, b, c in ls:
         pts, largo = lado(a, b, c)
-        lados.append({'p': [red(q) for q in pts], 'm': round(largo, 2), 'r': round(min(a_recta(q, a, b) for q in inte[0]), 1)})
+        lados.append({'p': [red(q) for q in pts], 'm': medida(pts, b, largo, suyas), 'r': round(min(a_recta(q, a, b) for q in inte[0][1]), 1)})
+    zona = inte[0][0]
     if area(contorno) > 0: giro = 1
     else: giro = -1
-    out[num] = {'m2': round(abs(area(contorno)), 2), 'giro': giro, 'lados': lados, 'interior': [red(q) for q in inte[0]]}
+    out[num] = {'m2': round(abs(area(contorno)), 2), 'giro': giro, 'lados': lados, 
+                'interior': [{'p': [red(q) for q in pts], 'm': medida(pts, zona[(i + 1) % len(zona)][0][0], m, suyas)}
+                             for i, (pts, m) in enumerate(zona)]}
 
 destino = Path(__file__).resolve().parents[2] / 'privado' / f'mensura-{slug}.json'
 destino.parent.mkdir(exist_ok=True)
