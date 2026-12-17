@@ -1,20 +1,29 @@
 import 'server-only'
-import { readFile } from 'node:fs/promises'
-import path from 'node:path'
 import type { Mensura } from './medidas'
 
-// La mensura completa vive fuera del repositorio (que es público) y nunca se
-// sirve entera: de acá sale solo el dibujo de los lotes publicados.
-const leidas = new Map<string, Promise<Mensura | null>>()
+/** Barrios con mensura cargada en Hilo. */
+const CON_MENSURA = ['vida-lagoon']
 
-export function getMensura(slug: string): Promise<Mensura | null> {
-  if (slug !== 'vida-lagoon') return Promise.resolve(null)
-  let m = leidas.get(slug)
-  if (!m) {
-    m = readFile(path.join(process.cwd(), 'privado', 'mensura-vida-lagoon.json'), 'utf8')
-      .then((t) => JSON.parse(t) as Mensura)
-      .catch(() => { console.warn('[plano-vivo] sin mensura: los lotes van sin medidas'); return null })
-    leidas.set(slug, m)
+/**
+ * Medidas de los lotes publicados. La mensura completa vive en Hilo (este
+ * repositorio es público): se piden solo los que están en venta, servidor a
+ * servidor. Si Hilo no contesta, los lotes van sin medidas.
+ */
+export async function getMensura(slug: string, lotes: string[]): Promise<Mensura | null> {
+  const secret = process.env.HILO_INGEST_SECRET
+  if (!CON_MENSURA.includes(slug) || !lotes.length || !secret) return null
+  const base = process.env.HILO_LEADS_URL || 'https://meethilo.com'
+  const pedido = Array.from(new Set(lotes)).sort().join(',')
+  try {
+    const res = await fetch(`${base}/api/public/mensura?barrio=${slug}&lotes=${encodeURIComponent(pedido)}`, {
+      headers: { 'x-hilo-ingest-secret': secret },
+      next: { revalidate: 86400 },
+      signal: AbortSignal.timeout(8000),
+    })
+    if (!res.ok) throw new Error(`HTTP ${res.status}`)
+    return ((await res.json()) as { lotes: Mensura }).lotes
+  } catch (e) {
+    console.warn('[plano-vivo] sin mensura, los lotes van sin medidas:', e instanceof Error ? e.message : e)
+    return null
   }
-  return m
 }

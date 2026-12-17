@@ -8,7 +8,7 @@ import {
   operacionPrincipal, priorizarOperacion, tituloVisible, translatePropertyType, type TokkoProperty,
 } from '@/lib/tokko'
 import { lotesDePublicacion } from './lotes'
-import { dibujoDe, type Mensura } from './medidas'
+import { dibujoDe } from './medidas'
 import { getMensura } from './mensura'
 import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
 import vidaLagoon from './datos/vida-lagoon.json'
@@ -59,7 +59,7 @@ function centro(p: Punto[]): Punto {
 /** Avisos de varios lotes cuyo precio y superficie son de CADA UNO. En el resto no se afirma. */
 const CADA_UNO = new Set([7817894, 8103576, 8103412])
 
-function aItem(p: TokkoProperty, datos: Datos, mensura: Mensura | null): ItemPlano {
+function aItem(p: TokkoProperty, datos: Datos): ItemPlano {
   const lotes = lotesDePublicacion(p.id, [p.publication_title, p.fake_address, p.address], (l) => l in datos.lotes)
   const contornos = lotes.map((l) => datos.lotes[l])
   const centros = contornos.map(centro)
@@ -92,7 +92,7 @@ function aItem(p: TokkoProperty, datos: Datos, mensura: Mensura | null): ItemPla
     centro: centros.length
       ? [centros.reduce((s, c) => s + c[0], 0) / centros.length, centros.reduce((s, c) => s + c[1], 0) / centros.length]
       : null,
-    dibujo: esLote ? dibujoDe(lotes, sup ?? null, mensura) : null,
+    dibujo: null,
   }
 }
 
@@ -107,11 +107,12 @@ export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null
     const todo = await getProperties({ limit: 1000 })
     if (!todo.objects?.length) throw new Error('[plano-vivo] feed sin propiedades')
   }
-  const mensura = await getMensura(slug)
   const items = properties
     .filter((p) => p.operations?.some((o) => o.operation_type === 'Sale'))
-    .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos, mensura))
+    .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos))
     .sort((a, b) => (a.monto ?? Infinity) - (b.monto ?? Infinity))
+  const mensura = await getMensura(slug, items.filter((i) => i.esLote).flatMap((i) => i.lotes))
+  for (const i of items) if (i.esLote) i.dibujo = dibujoDe(i.lotes, i.m2, mensura)
   return {
     slug,
     nombre: plano.nombre,
