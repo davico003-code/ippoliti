@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { lotesEnTexto, lotesDePublicacion } from './lotes.ts'
 import { destinoPlanoVivo } from './buscar.ts'
 import { agrupar, ubicarCarteles } from './carteles.ts'
+import { dibujoDe } from './medidas.ts'
 
 test('lee el lote de los títulos y direcciones reales', () => {
   assert.deepEqual(lotesEnTexto('Jose Hernandez 1200 - Vida Lagoon Lote 626'), ['626'])
@@ -97,4 +98,50 @@ test('qué búsquedas abren el plano', () => {
   assert.equal(d('q=Funes Lakes, Funes&utm_source=ig'), '/barrios-privados/funes-lakes/disponibles?utm_source=ig')
   for (const q of ['', 'q=Vida', 'q=Funes', 'q=Vida Lagoon&vista=lista', 'q=Vida Lagoon&operacion=alquiler', 'q=Vida Lagoon&tipo=casa', 'q=Vida Lagoon&precio_max=100000'])
     assert.equal(d(q), null, q)
+})
+
+// Dos lotes pegados de 10 × 30, con la calle al sur (retiro de 4 m).
+const loteDePrueba = (x) => ({
+  m2: 300, giro: 1,
+  lados: [{ p: [[x, 0]], m: 10, r: 4 }, { p: [[x + 10, 0]], m: 30, r: 2 }, { p: [[x + 10, 30]], m: 10, r: 2 }, { p: [[x, 30]], m: 30, r: 2 }],
+  interior: [[x + 2, 4], [x + 8, 4], [x + 8, 28], [x + 2, 28]],
+})
+
+test('el dibujo pone el frente abajo y dice medidas, rumbo y retiros', () => {
+  const d = dibujoDe(['1'], 300, { 1: loteDePrueba(0) })
+  assert.equal(d.frente, 10)
+  assert.equal(d.fondo, 30)
+  assert.equal(d.rumbo, 'sur')
+  assert.equal(d.esquina, false)
+  assert.equal(Math.abs(d.norte), 0)
+  assert.deepEqual(d.retiros, { frente: 4, resto: 2 })
+  const f = d.unidades[0].lados.find((l) => l.frente)
+  assert.deepEqual(f.medio, [5, 30])
+  assert.equal(f.normal[1], 1)
+})
+
+test('con la calle al norte gira el dibujo y la flecha del norte', () => {
+  const l = loteDePrueba(0)
+  l.lados[0].r = 2; l.lados[2].r = 4
+  const d = dibujoDe(['1'], 300, { 1: l })
+  assert.equal(d.rumbo, 'norte')
+  assert.equal(Math.abs(d.norte), 180)
+  assert.deepEqual(d.unidades[0].lados.find((x) => x.frente).medio, [5, 30])
+})
+
+test('dos lotes pegados: la línea del medio no lleva medida', () => {
+  const d = dibujoDe(['1', '2'], 300, { 1: loteDePrueba(0), 2: loteDePrueba(10) })
+  assert.equal(d.ancho, 20)
+  assert.deepEqual(d.unidades.map((u) => u.lados.filter((l) => l.compartido).length), [1, 1])
+})
+
+test('si algo no cierra no se muestran medidas', () => {
+  const m = { 1: loteDePrueba(0) }
+  assert.equal(dibujoDe(['1'], 308, m), null) // la superficie publicada es de otro lote
+  assert.equal(dibujoDe(['9'], 300, m), null)
+  assert.equal(dibujoDe([], 300, m), null)
+  assert.equal(dibujoDe(['1'], null, m), null)
+  assert.equal(dibujoDe(['1'], 300, null), null)
+  const sinCalle = loteDePrueba(0); sinCalle.lados[0].r = 2
+  assert.equal(dibujoDe(['1'], 300, { 1: sinCalle }), null)
 })

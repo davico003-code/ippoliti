@@ -28,6 +28,10 @@ const cspReportOnly = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  // La mensura vive fuera de git (repo público); al servidor sí tiene que llegar.
+  experimental: {
+    outputFileTracingIncludes: { '/barrios-privados/[slug]/disponibles': ['./privado/*.json'] },
+  },
   async headers() {
     return [
       {
