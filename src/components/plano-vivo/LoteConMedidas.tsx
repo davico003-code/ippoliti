@@ -44,7 +44,7 @@ export default function LoteConMedidas({ dibujo, ancho, alto }: { dibujo: Dibujo
             <polygon className="lm-zona" points={trazo(u.interior)} fill="#fff" fillOpacity={0.72} stroke={VERDE} strokeWidth={1.4} strokeDasharray="5 4" strokeLinejoin="round" />
             {varios && <text x={cx} y={cy - 22} textAnchor="middle" fontSize={15} fontWeight={700} fill={VERDE}>{u.lote}</text>}
             {libre < 64 ? (
-              <text transform={`translate(${cx + 4} ${cy + (varios ? 46 : 0)}) rotate(-90)`} textAnchor="middle" fontSize={11} fontWeight={600} fill="#1f3d2c">{varios ? 'Construir' : 'Zona para construir'}</text>
+              <text transform={`translate(${cx + 4} ${cy + (varios ? 28 : 0)}) rotate(-90)`} textAnchor="middle" fontSize={11} fontWeight={600} fill="#1f3d2c">{varios ? 'Construir' : 'Zona para construir'}</text>
             ) : (
               <text x={cx} y={cy} textAnchor="middle" fontSize={libre < 74 ? 10.5 : 12} fontWeight={600} fill="#1f3d2c">
                 <tspan x={cx} dy={varios ? 0 : -3}>Zona para</tspan>
