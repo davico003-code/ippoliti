@@ -8,6 +8,8 @@ import {
   operacionPrincipal, priorizarOperacion, tituloVisible, translatePropertyType, type TokkoProperty,
 } from '@/lib/tokko'
 import { lotesDePublicacion } from './lotes'
+import { dibujoDe } from './medidas'
+import { getMensura } from './mensura'
 import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
 import vidaLagoon from './datos/vida-lagoon.json'
 import vidaClub from './datos/vida-club-de-campo.json'
@@ -90,6 +92,7 @@ function aItem(p: TokkoProperty, datos: Datos): ItemPlano {
     centro: centros.length
       ? [centros.reduce((s, c) => s + c[0], 0) / centros.length, centros.reduce((s, c) => s + c[1], 0) / centros.length]
       : null,
+    dibujo: null,
   }
 }
 
@@ -108,6 +111,8 @@ export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null
     .filter((p) => p.operations?.some((o) => o.operation_type === 'Sale'))
     .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos))
     .sort((a, b) => (a.monto ?? Infinity) - (b.monto ?? Infinity))
+  const mensura = await getMensura(slug, items.filter((i) => i.esLote).flatMap((i) => i.lotes))
+  for (const i of items) if (i.esLote) i.dibujo = dibujoDe(i.lotes, i.m2, mensura)
   return {
     slug,
     nombre: plano.nombre,

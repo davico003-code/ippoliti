@@ -7,13 +7,15 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, LayoutGrid, Minus, Plus, Scan, X } from 'lucide-react'
+import { ArrowRight, LayoutGrid, Minus, Plus, Ruler, Scan, X } from 'lucide-react'
 import Image from '@/components/Imagen'
 import CompartirPagina from '@/components/CompartirPagina'
 import { trackEvent } from '@/lib/analytics'
 import { haptico } from '@/lib/haptico'
 import { agrupar, ubicarCarteles, type Caja, type Desvio, type Grupo } from '@/lib/plano-vivo/carteles'
 import { VISTA_LISTA } from '@/lib/plano-vivo/buscar'
+import { metros } from '@/lib/plano-vivo/medidas'
+import LoteConMedidas from './LoteConMedidas'
 import type { ItemPlano, PlanoBarrioVivo } from '@/lib/plano-vivo/tipos'
 
 const VERDE = '#17613C'
@@ -58,6 +60,8 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
   const [quieto, setQuieto] = useState(0)
   const [grande, setGrande] = useState(false)
   const [grandeLista, setGrandeLista] = useState(false)
+  /** Celu: la ficha con medidas abierta. */
+  const [ficha, setFicha] = useState<number | null>(null)
   const cuadro = useRef(0)
   const movido = useRef(false)
   const tiraMandada = useRef(0)
@@ -243,6 +247,8 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     if (movido.current || !medida) return
     if (g.items.length === 1) {
       elegir(g.items[0])
+      // Deja ver el viaje hasta el lote y recién ahí sube la ficha.
+      if (celu && g.items[0].dibujo) setTimeout(() => { if (elegidoRef.current === g.items[0].id) setFicha(g.items[0].id) }, 520)
       if (conTeclado) setTimeout(() => tarjeta.current?.focus({ preventScroll: true }), 60)
       return
     }
@@ -260,7 +266,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
       }
     const k = limitar(Math.max(46 / Math.max(min, 0.1), (vistaRef.current?.k ?? 1) * 1.6), 0, K_MAX)
     volar({ k, x: medida.w / 2 - g.cx * k, y: medida.h / 2 - g.cy * k })
-  }, [medida, elegir, volar, quieto])
+  }, [medida, elegir, volar, quieto, celu])
 
   const verTodo = useCallback((conTeclado = false) => {
     if (conTeclado && elegidoRef.current != null) foco.current = { id: elegidoRef.current, desde: quieto }
@@ -376,10 +382,12 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
   useEffect(() => () => clearTimeout(reposoTira.current), [])
 
   useEffect(() => {
-    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') verTodo(true) }
+    const tecla = (e: KeyboardEvent) => { if (e.key === 'Escape') { if (ficha != null) setFicha(null); else verTodo(true) } }
     window.addEventListener('keydown', tecla)
     return () => window.removeEventListener('keydown', tecla)
-  }, [verTodo])
+  }, [verTodo, ficha])
+
+  const enFicha = celu ? items.find((i) => i.id === ficha && i.dibujo) : undefined
 
   // ── Dibujo ─────────────────────────────────────────────────────────────
   const minimo = items.find((i) => i.monto != null)
@@ -546,11 +554,16 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
             style={{ width: ANCHO_TARJETA, maxHeight: 'calc(100% - 16px)', cursor: 'default', touchAction: 'pan-y' }}
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <div className={`relative bg-gray-100 ${bajo ? 'w-[112px] flex-shrink-0' : 'aspect-[4/3]'}`}>
-              {item.foto && <Image src={item.foto} alt={item.titulo} fill sizes="340px" className="object-cover" />}
-            </div>
+            {item.dibujo && !bajo ? (
+              <div className="pt-12"><LoteConMedidas dibujo={item.dibujo} ancho={ANCHO_TARJETA} alto={Math.min(370, medida!.h - 270)} /></div>
+            ) : (
+              <div className={`relative bg-gray-100 ${bajo ? 'w-[112px] flex-shrink-0' : 'aspect-[4/3]'}`}>
+                {item.foto && <Image src={item.foto} alt={item.titulo} fill sizes="340px" className="object-cover" />}
+              </div>
+            )}
             <div className={bajo ? 'min-w-0 flex-1 p-3.5' : 'p-5'}>
               <Datos item={item} chico={bajo} />
+              {item.dibujo && !bajo && <Detalle item={item} />}
               <Link href={item.href} onClick={() => recordar(item.id)} className={`flex items-center justify-center gap-2 rounded-full bg-[#17613C] text-[15px] font-semibold text-white transition-colors hover:bg-[#0F4A2C] ${bajo ? 'mt-2.5 min-h-[44px]' : 'mt-4 min-h-[48px]'}`} style={{ fontFamily: RALEWAY }}>
                 Ver {item.esLote ? 'el lote' : 'la propiedad'} <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
@@ -568,15 +581,27 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
         style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 14px)', position: 'relative' }}
       >
         {items.map((i) => (
-          <Link key={i.id} data-id={i.id} href={i.href} onClick={() => recordar(i.id)} className="flex w-[82vw] flex-shrink-0 snap-center items-center gap-3 rounded-2xl bg-white p-2.5 shadow-[0_2px_14px_rgba(0,0,0,.13)]">
-            <span className="relative h-[84px] w-[96px] flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
-              {i.foto && <Image src={i.foto} alt="" fill sizes="96px" className="object-cover" />}
-            </span>
-            <span className="min-w-0 flex-1"><Datos item={i} chico sinUbicar={!i.centro} /></span>
-            <ArrowRight className="mr-1 h-5 w-5 flex-shrink-0 text-[#17613C]" aria-hidden />
-          </Link>
+          <div key={i.id} data-id={i.id} className="relative w-[82vw] flex-shrink-0 snap-center rounded-2xl bg-white shadow-[0_2px_14px_rgba(0,0,0,.13)]">
+            <Link href={i.href} onClick={() => recordar(i.id)} className="flex items-center gap-3 p-2.5">
+              <span className="relative h-[84px] w-[96px] flex-shrink-0 overflow-hidden rounded-xl bg-gray-100">
+                {i.foto && <Image src={i.foto} alt="" fill sizes="96px" className="object-cover" />}
+              </span>
+              <span className="min-w-0 flex-1"><Datos item={i} chico sinUbicar={!i.centro} /></span>
+              {!i.dibujo && <ArrowRight className="mr-1 h-5 w-5 flex-shrink-0 text-[#17613C]" aria-hidden />}
+            </Link>
+            {i.dibujo && (
+              <button type="button" onClick={() => { elegir(i); setFicha(i.id) }} className="absolute right-2 top-1/2 flex h-[64px] w-[64px] -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-xl bg-[#17613C] text-[12px] font-semibold text-white" style={{ fontFamily: RALEWAY }}>
+                <Ruler className="h-5 w-5" aria-hidden /> Medidas
+              </button>
+            )}
+          </div>
         ))}
       </div>
+
+      {/* Celu: el lote con sus medidas */}
+      {enFicha?.dibujo && medida && (
+        <FichaMedidas item={enFicha} ancho={medida.w} cerrar={() => setFicha(null)} alIrse={() => recordar(enFicha.id)} />
+      )}
 
       <style dangerouslySetInnerHTML={{ __html: ESTILOS }} />
     </div>
@@ -589,9 +614,43 @@ function Datos({ item, chico = false, sinUbicar = false }: { item: ItemPlano; ch
       <span className={`block truncate font-semibold text-[#17613C] ${chico ? 'text-[14px]' : 'text-[16px]'}`}>{item.nombre}</span>
       <span className={`block font-bold tabular-nums text-gray-900 ${chico ? 'text-[19px] leading-snug' : 'text-[25px] leading-tight'}`}>{item.precio}</span>
       <span className={`block truncate text-gray-600 ${chico ? 'text-[13px]' : 'mt-1 text-[15px]'}`}>
-        {[item.superficie, sinUbicar ? 'Consultá la ubicación' : null].filter(Boolean).join(' · ')}
+        {[item.superficie, item.dibujo?.fondo && !chico ? `${metros(item.dibujo.frente)} × ${metros(item.dibujo.fondo)} m` : null, sinUbicar ? 'Consultá la ubicación' : null].filter(Boolean).join(' · ')}
       </span>
     </span>
+  )
+}
+
+/** Lo que el dibujo no dice solo: hacia dónde mira y cuánto hay que dejar libre. */
+function Detalle({ item }: { item: ItemPlano }) {
+  const d = item.dibujo!
+  return (
+    <p className="mt-2 text-[14px] leading-relaxed text-gray-700" style={{ fontFamily: POPPINS }}>
+      {d.esquina ? 'En esquina, frente' : 'Frente'} al {d.rumbo}.
+      {d.retiros && <> Se dejan libres {d.retiros.frente} m adelante y {d.retiros.resto} m en los costados y el fondo.</>}
+    </p>
+  )
+}
+
+function FichaMedidas({ item, ancho, cerrar, alIrse }: { item: ItemPlano; ancho: number; cerrar: () => void; alIrse: () => void }) {
+  const caja = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const antes = document.activeElement as HTMLElement | null
+    caja.current?.focus({ preventScroll: true })
+    return () => antes?.focus?.({ preventScroll: true })
+  }, [])
+  const alto = limitar(window.innerHeight - 330, 230, 420)
+  return (
+    <div className="pv-velo fixed inset-0 z-[60] flex items-end bg-black/45 md:hidden" onClick={cerrar}>
+      <div ref={caja} tabIndex={-1} role="dialog" aria-modal="true" aria-label={`Medidas: ${item.nombre}`} onClick={(e) => e.stopPropagation()} className="pv-hoja relative max-h-[92dvh] w-full overflow-y-auto overscroll-contain rounded-t-3xl bg-white px-5 pt-5 outline-none" style={{ paddingBottom: 'calc(env(safe-area-inset-bottom, 0px) + 18px)' }}>
+        <div className="pr-12"><Datos item={item} /></div>
+        <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-900"><X className="h-5 w-5" aria-hidden /></button>
+        <div className="mt-2"><LoteConMedidas dibujo={item.dibujo!} ancho={ancho - 40} alto={alto} /></div>
+        <Detalle item={item} />
+        <Link href={item.href} onClick={alIrse} className="mt-4 flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#17613C] text-[16px] font-semibold text-white" style={{ fontFamily: RALEWAY }}>
+          Ver el lote <ArrowRight className="h-4 w-4" aria-hidden />
+        </Link>
+      </div>
+    </div>
   )
 }
 
@@ -616,7 +675,10 @@ const ESTILOS = `
 .pv-control:active { transform: scale(.94); }
 .pv-tarjeta { animation: pv-entra .32s cubic-bezier(.22,1,.36,1) both; }
 @media (max-width: 767px) { .pv-solo-compu { display: none; } .pv-cartel { border-width: 1.5px; border-radius: 8px; } .pv-punto { width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-width: 2px; box-shadow: 0 0 0 4px rgba(240,86,10,.28); } }
+.pv-velo { animation: pv-aparece .22s ease-out both; }
+.pv-hoja { animation: pv-sube .34s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pv-sube { from { transform: translateY(100%) } to { transform: none } }
 @keyframes pv-aparece { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pv-entra { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
-@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control { transition: none } .pv-grupo, .pv-tarjeta { animation: none } }
+@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control { transition: none } .pv-grupo, .pv-tarjeta, .pv-velo, .pv-hoja { animation: none } }
 `
