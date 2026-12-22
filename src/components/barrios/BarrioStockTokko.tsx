@@ -205,7 +205,7 @@ export default function BarrioStockTokko({ slug, nombre, tipo, title, inicial }:
                 <h4 className="font-raleway text-base font-semibold text-gray-900 line-clamp-2">
                   {p.publication_title}
                 </h4>
-                <p className="font-numeric text-lg font-semibold tabular-nums text-brand-700">
+                <p className="font-numeric text-lg font-semibold tabular-nums text-[#1A5C38]">
                   {formatPrice(p)}
                 </p>
                 <div className="flex gap-3 text-xs text-gray-600 font-numeric tabular-nums">
