@@ -1,10 +1,11 @@
 'use client'
 
-// Papá Noel que se asoma por la esquina de abajo de la foto, saluda al que pasa
-// y mira el precio sorprendido (David, 22-dic-2026: "que llame la atención de
-// los que pasan"). Los cuadros vienen en láminas (scripts/navidad/papa_noel_saluda.py)
+// Papá Noel que se asoma por la esquina de abajo de la PANTALLA, grande, saluda
+// al que pasa y mira el precio sorprendido (David, 22-dic-2026: "que llame la
+// atención de los que pasan"; "no en la foto sino en la esquina de la pantalla,
+// más grande"). Los cuadros vienen en láminas (scripts/navidad/papa_noel_saluda.py)
 // y se dibujan en un canvas: el navegador viejo de la tele no sabe pasar video
-// con fondo transparente. La foto lo recorta: no tapa el precio ni los datos.
+// con fondo transparente. Tapa un rato las miniaturas; nunca el precio ni los datos.
 
 import { useEffect, useRef } from 'react'
 import { SALUDO } from './papa-noel-cuadros'
@@ -65,8 +66,13 @@ export default function PapaNoelSaluda() {
 }
 
 export const CSS_SALUDA = `
-  .nav-saluda { position: absolute; right: 1vmin; bottom: 0; width: 47vmin; z-index: 3; pointer-events: none; will-change: transform;
+  .nav-saluda { position: absolute; right: 0; bottom: -2vmin; width: 62vmin; z-index: 7; pointer-events: none; will-change: transform;
     transform: translate3d(0, 105%, 0); transition: transform ${SUBE_MS}ms cubic-bezier(.4,0,1,1); }
   .nav-saluda-on { transform: none; transition-timing-function: cubic-bezier(.2,1.3,.4,1); }
   .nav-saluda canvas { display: block; width: 100%; height: auto; }
+  /* Acostada: abajo a la izquierda (David, 22-dic-2026), espejado para que mire hacia el precio. */
+  @media (orientation: landscape) {
+    .tv-root:not(.tv-modo-vertical) .nav-saluda { right: auto; left: 0; width: 50vmin; }
+    .tv-root:not(.tv-modo-vertical) .nav-saluda canvas { transform: scaleX(-1); }
+  }
 `

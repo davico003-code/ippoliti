@@ -1,7 +1,7 @@
 // Página /tv-vertical — la misma pantalla que /tv para un televisor PARADO:
 // mismas propiedades y mismo diseño, con la foto arriba y los datos abajo. El
 // televisor sigue mandando la imagen acostada, así que la página se gira 90°
-// (botón "Girar" si quedó para el otro lado). Solo acá va la placa "¿Cuánto vale
+// (si quedó para el otro lado, se da vuelta con las flechas del control). Solo acá va la placa "¿Cuánto vale
 // tu casa?" con el QR a la tasación. Ver TvKioskClient.
 
 import { esNavidad } from '../navidad'

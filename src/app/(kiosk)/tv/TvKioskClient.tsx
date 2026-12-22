@@ -7,7 +7,7 @@
 // Parada (/tv-vertical, o /tv en una pantalla vertical): foto arriba, ficha
 // abajo. Acostada (/tv): foto a la izquierda, ficha a la derecha. Un televisor
 // parado sigue mandando la imagen acostada, así que /tv-vertical gira la página
-// 90° (con el botón "Girar", para el otro lado). Las medidas van en vmin (el
+// 90° (con las flechas del control, para el otro lado). Las medidas van en vmin (el
 // lado corto de la pantalla), que sirven igual en las tres posiciones.
 //
 // OJO: el televisor de la oficina (Dalton) tiene un navegador VIEJO. Sin `inset`
@@ -71,12 +71,9 @@ function enPaso(slides: Slide[], p: number) {
 }
 
 // Reglas de la tele parada (1080 × 1920) para lo que va a pantalla completa
-// (emprendimientos y tasar) y el botón "Girar": con /tv-vertical y en cualquier
+// (emprendimientos y tasar): con /tv-vertical y en cualquier
 // pantalla vertical.
 const reglasParada = (pre: string) => `
-  ${pre} .tv-full { left: 5vmin; padding: 1.6vmin 3.4vmin; }
-  ${pre} .tv-full svg { margin-right: 1.6vmin; }
-  ${pre} .tv-girar { left: auto; right: 5vmin; }
   ${pre} .tv-show-velo { background: linear-gradient(0deg, rgba(5,16,10,.95) 0%, rgba(5,16,10,.75) 42%, rgba(5,16,10,0) 70%); }
   ${pre} .tv-show-contenido { left: 7vmin; right: 7vmin; bottom: 9vmin; max-width: none; }
   ${pre} .tv-show-unidades { left: 7vmin; right: 7vmin; }
@@ -181,7 +178,6 @@ export default function TvKioskClient({
   const vigilar = (src: string) => (el: HTMLImageElement | null) => {
     if (el && el.complete && el.naturalWidth === 0) fallo(src)
   }
-  const [completa, setCompleta] = useState(false)
   // Tele parada al revés de lo previsto: el giro va para el otro lado.
   const [alReves, setAlReves] = useState(false)
 
@@ -200,6 +196,21 @@ export default function TvKioskClient({
       return !v
     })
   }
+  // Sin botón en pantalla (David, 22-dic-2026: "sacá el botón de girar"): si la tele
+  // parada quedó cabeza abajo, se da vuelta con las flechas ← → del control, ya en
+  // pantalla completa (la primera tecla solo entra en pantalla completa; no gira).
+  useEffect(() => {
+    if (!vertical) return
+    const tecla = (e: KeyboardEvent) => {
+      if (e.repeat || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return
+      const el = document.documentElement as ElFs
+      const puedeCompleta = !!(el.requestFullscreen || el.webkitRequestFullscreen)
+      if (puedeCompleta && !enPantallaCompleta()) return // esa tecla solo entra en pantalla completa
+      girar()
+    }
+    document.addEventListener('keydown', tecla)
+    return () => document.removeEventListener('keydown', tecla)
+  }, [vertical])
 
   useEffect(() => {
     const t = setInterval(() => setPaso((p) => p + 1), FOTO_MS)
@@ -252,11 +263,9 @@ export default function TvKioskClient({
     setPaso(0)
   }, [slides])
 
-  // El botón "Girar" (tele parada) se ve solo mientras la página no está en pantalla completa.
   useEffect(() => {
     const cambio = () => {
       const completaAhora = enPantallaCompleta()
-      setCompleta(completaAhora)
       if (completaAhora) sinError((navigator as NavegadorConTeclado).keyboard?.lock?.(['Escape']))
     }
     cambio()
@@ -375,21 +384,6 @@ export default function TvKioskClient({
         </div>
       )
     })
-  const botonGirar = vertical && !completa && (
-    <button
-      type="button"
-      className="tv-full tv-girar"
-      onClick={(e) => {
-        e.stopPropagation()
-        girar()
-      }}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" />
-      </svg>
-      Girar
-    </button>
-  )
   const precioFicha = fichaS ? partirPrecio(fichaS.precio) : null
 
   return (
@@ -401,9 +395,8 @@ export default function TvKioskClient({
       {/* La foto como un cuadro con margen; sus fotos pasan como siempre. */}
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
-        {navidad && <PapaNoelSaluda />}
-        {botonGirar}
       </section>
+      {navidad && <PapaNoelSaluda />}
 
       {fichaS && precioFicha && iFicha !== null && (
         <>
@@ -577,12 +570,6 @@ export default function TvKioskClient({
         .tv-kb-b { animation: tvKbB ${FOTO_MS + FUNDIDO_MS}ms linear forwards; }
         @keyframes tvKbA { from { transform: scale(1.02); } to { transform: scale(1.09) translate3d(-1%, -1%, 0); } }
         @keyframes tvKbB { from { transform: scale(1.09) translate3d(-1%, 0, 0); } to { transform: scale(1.02) translate3d(1%, -1%, 0); } }
-        .tv-full { position: absolute; left: 3vw; bottom: 4vmin; z-index: 3; display: inline-flex; align-items: center;
-          padding: 1.6vmin 2vw; border: 0; border-radius: 999px; background: #fff; color: #0A2418;
-          font: 700 2.4vmin/1 var(--font-poppins), sans-serif; cursor: pointer; box-shadow: 0 1vmin 3vmin rgba(0,0,0,.4); }
-        .tv-full svg { margin-right: 1vw; width: 3vmin; height: 3vmin; fill: none; stroke: currentColor; stroke-width: 2.4;
-          stroke-linecap: round; stroke-linejoin: round; }
-        .tv-full:focus-visible { outline: .5vmin solid #8FE3B0; outline-offset: .5vmin; }
 
         /* Emprendimiento a pantalla completa: foto de punta a punta, marco y acentos
            dorados, nombre enorme. Tapa todo y entra/sale con el mismo fundido. */
@@ -665,7 +652,7 @@ export default function TvKioskClient({
         .tv-in { animation: tvIn ${FUNDIDO_MS}ms cubic-bezier(.22,.61,.36,1) both; }
         @keyframes tvIn { from { opacity: .3; transform: translateY(1.2vmin); } to { opacity: 1; transform: none; } }
 
-        /* Tele parada: emprendimientos, tasar y el botón "Girar". */
+        /* Tele parada: emprendimientos y tasar. */
         ${reglasParada('.tv-modo-vertical')}
         @media (orientation: portrait) { ${reglasParada('')} }
         /* El televisor parado sigue mandando la imagen acostada: se gira la página. */
@@ -674,7 +661,6 @@ export default function TvKioskClient({
             transform: translate(-50%, -50%) rotate(90deg); }
           .tv-modo-vertical.tv-al-reves .tv-stage { transform: translate(-50%, -50%) rotate(-90deg); }
         }
-        @media (orientation: portrait) { .tv-girar { display: none; } }
 
         /* Lámina de galería. Parada (lo de base): diseñada sobre 1080 × 1920 (1 px = 1/10,8 vmin).
            Todo lo que hay que leer termina antes del 70 % del alto (abajo tapan las plantas). */
