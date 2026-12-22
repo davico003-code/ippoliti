@@ -87,6 +87,14 @@ export const CAPACITACIONES: Capacitacion[] = [
     imagen: '/si-school/capacitaciones/img/auditar-lote-scit.jpg',
     src: '/si-school/capacitaciones/auditar-lote-scit.html',
   },
+  {
+    id: 'fotografia-inmobiliaria',
+    titulo: 'Fotografía inmobiliaria con el celular',
+    bajada: 'Ordenar, encuadrar y retocar, con la lista para llevar a la propiedad',
+    etiqueta: 'Nuevo',
+    imagen: '/si-school/capacitaciones/img/fotografia-inmobiliaria.jpg',
+    src: '/si-school/capacitaciones/fotografia-inmobiliaria.html',
+  },
 ]
 
 /** Número de la capacitación con dos dígitos ("01"), según su orden. */

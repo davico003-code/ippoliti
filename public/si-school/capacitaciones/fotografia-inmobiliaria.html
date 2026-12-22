@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotografía inmobiliaria con el celular · SI INMOBILIARIA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@500;700;800;900&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--amarillo:#FFD60A;--azul:#1646F0;--tinta:#111318;--suave:#545A66;--niebla:#F1F3F7;--ancho:1120px;--lado:clamp(20px,5vw,56px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--tinta);font:500 17px/1.6 'Raleway',system-ui,sans-serif;font-feature-settings:"lnum" 1;-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:auto}
+h1,h2,h3,p,ul,ol,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+h1,h2,h3{font-weight:900;letter-spacing:-.025em;text-wrap:balance}
+h2{font-size:clamp(32px,5.4vw,56px);line-height:1.04}
+h3{font-size:clamp(21px,2.6vw,27px);line-height:1.2;letter-spacing:-.015em}
+.w{max-width:var(--ancho);margin:0 auto;padding:0 var(--lado)}
+section{padding:clamp(64px,10vw,120px) 0 0}
+.intro{max-width:34em;margin-top:16px;font-size:clamp(17px,1.9vw,20px);color:var(--suave)}
+.n{font-family:'Poppins',sans-serif;font-variant-numeric:tabular-nums}
+button{font:700 16px/1 'Raleway',system-ui,sans-serif;color:inherit;cursor:pointer;border:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--azul);outline-offset:3px}
+
+/* Portada */
+.hero{background:var(--amarillo);padding:clamp(36px,6vw,72px) 0 0}
+.hero .w{display:grid;gap:clamp(28px,4vw,56px);align-items:end}
+.hero h1{font-size:clamp(44px,8.2vw,88px);line-height:.96;letter-spacing:-.04em}
+.hero p{margin-top:18px;font-size:clamp(18px,2vw,21px);line-height:1.45;max-width:24em}
+.hero .ir{display:inline-flex;align-items:center;min-height:52px;margin-top:26px;padding:0 26px;border-radius:26px;background:var(--tinta);color:#fff;font-weight:700;text-decoration:none}
+.hero .comp{margin-bottom:-1px;border-radius:18px 18px 0 0}
+@media(min-width:900px){.hero .w{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}.hero .txt{padding-bottom:72px}}
+
+/* Comparador */
+.comp{position:relative;overflow:hidden;border-radius:18px;aspect-ratio:4/3;background:var(--niebla);--x:50%;isolation:isolate}
+.comp.cuad{aspect-ratio:14/15}
+.comp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;user-select:none;-webkit-user-drag:none}
+.comp .a{clip-path:inset(0 calc(100% - var(--x)) 0 0)}
+.comp i{position:absolute;top:0;bottom:0;left:var(--x);width:3px;margin-left:-1.5px;background:#fff;pointer-events:none}
+.comp i::after{content:"";position:absolute;top:50%;left:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48' fill='none' stroke='%23111318' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M19 16l-8 8 8 8M29 16l8 8-8 8'/%3E%3C/svg%3E")}
+.comp input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:ew-resize;touch-action:pan-y}
+.comp:focus-within{outline:3px solid var(--azul);outline-offset:3px}
+.comp b{position:absolute;bottom:14px;padding:6px 12px;border-radius:14px;font-size:14px;line-height:1.2;font-weight:700;pointer-events:none;background:rgba(17,19,24,.82);color:#fff}
+.comp b.l{left:14px}.comp b.r{right:14px}
+
+/* Antes de sacar */
+.par{display:grid;gap:22px;margin-top:clamp(44px,6vw,76px)}
+.par p{margin-top:8px;color:var(--suave);max-width:30em}
+@media(min-width:860px){.par{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:48px;align-items:center}.par.inv{grid-template-columns:minmax(0,4fr) minmax(0,7fr)}.par.inv .comp{order:2}.par.chico{grid-template-columns:minmax(0,5fr) minmax(0,6fr)}}
+.dos{margin-top:clamp(52px,7vw,88px)}
+.dos>p{margin-top:8px;color:var(--suave);max-width:36em}
+.dos .f{display:grid;gap:18px;margin-top:22px}
+.dos img{border-radius:18px;aspect-ratio:4/3;object-fit:cover}
+figcaption{display:flex;gap:8px;align-items:center;margin-top:10px;font-weight:700;font-size:16px}
+figcaption svg{flex:none;width:22px;height:22px}
+@media(min-width:640px){.dos .f{grid-template-columns:1fr 1fr}}
+.una{margin-top:clamp(52px,7vw,88px)}
+.una img{border-radius:18px}
+.una .t{display:grid;gap:8px 48px;margin-top:20px}
+.una .t p{color:var(--suave)}
+@media(min-width:860px){.una .t{grid-template-columns:4fr 7fr}}
+
+/* Celular */
+.azul{background:var(--azul);color:#fff;margin-top:clamp(72px,11vw,130px);padding:clamp(60px,9vw,110px) 0}
+.azul .intro,.azul p{color:#E3E9FF}
+.cfg{display:grid;gap:52px;margin-top:clamp(40px,6vw,68px)}
+.cfg img{border-radius:16px}
+.cfg h3{margin-top:18px}.cfg p{margin-top:6px}
+@media(min-width:860px){.cfg{grid-template-columns:minmax(0,4fr) minmax(0,7fr);gap:56px 64px}.cfg .alto{position:sticky;top:32px;align-self:start}}
+.cfg .doble{display:grid;gap:52px}
+.chau{margin-top:56px;display:grid;gap:26px 64px}
+@media(min-width:720px){.chau{grid-template-columns:repeat(3,1fr)}}
+.chau p{margin-top:4px}
+
+/* La toma */
+.nivel,.edit{display:grid;gap:28px;margin-top:clamp(44px,6vw,72px)}
+.nivel p,.edit p{margin-top:8px;color:var(--suave)}
+.caja{background:var(--niebla);border-radius:18px;overflow:hidden}
+.caja svg{display:block;width:100%;height:auto}
+@media(min-width:860px){.nivel,.edit{grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:48px;align-items:center}}
+.rg{display:block;margin-top:22px;font-weight:700}
+.rg span{display:flex;justify-content:space-between;margin-bottom:2px}
+.rg input{width:100%;height:44px;margin:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer;touch-action:pan-y}
+.rg input::-webkit-slider-runnable-track{height:8px;border-radius:4px;background:#CFD6E6}
+.rg input::-webkit-slider-thumb{-webkit-appearance:none;width:32px;height:32px;margin-top:-12px;border-radius:50%;background:var(--azul)}
+.rg input::-moz-range-track{height:8px;border-radius:4px;background:#CFD6E6}
+.rg input::-moz-range-thumb{width:32px;height:32px;border:0;border-radius:50%;background:var(--azul)}
+.dice{min-height:3.2em;margin-top:14px!important;font-weight:700;color:var(--tinta)!important}
+.modos{display:inline-flex;margin-top:22px;padding:4px;border-radius:28px;background:var(--niebla)}
+.modos button{min-height:48px;padding:0 20px;border-radius:24px;background:none}
+.modos button[aria-pressed=true]{background:var(--azul);color:#fff}
+.cam{transition:transform .7s cubic-bezier(.3,.9,.3,1)}
+.cono{transition:fill .4s}
+canvas{display:block;width:100%;height:auto;border-radius:18px;background:var(--niebla)}
+.lisas{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}
+.lisas button{min-height:48px;padding:0 22px;border-radius:24px;background:var(--niebla)}
+.lisas .p{background:var(--azul);color:#fff}
+
+/* Lista */
+.lista{background:var(--amarillo);margin-top:clamp(72px,11vw,130px);padding:clamp(60px,9vw,110px) 0}
+.lista .intro{color:var(--tinta)}
+.avance{position:sticky;top:0;z-index:5;background:var(--amarillo);padding:16px 0 14px;margin-top:22px}
+.avance p{display:flex;justify-content:space-between;align-items:baseline;font-weight:700}
+.avance .n{font-size:22px;font-weight:700}
+.barra{height:10px;margin-top:8px;border-radius:5px;background:rgba(17,19,24,.16);overflow:hidden}
+.barra i{display:block;height:100%;width:100%;background:var(--tinta);transform:scaleX(0);transform-origin:left;transition:transform .3s}
+.grupos{display:grid;gap:44px 64px;margin-top:26px}
+@media(min-width:860px){.grupos{grid-template-columns:1fr 1fr}}
+.grupos label{display:flex;gap:14px;align-items:center;min-height:54px;padding:8px 0;cursor:pointer;line-height:1.35}
+.grupos h3{margin-bottom:8px}
+.grupos label .n{margin-left:auto;font-weight:600;white-space:nowrap;font-size:15px}
+.grupos input{-webkit-appearance:none;appearance:none;flex:none;width:30px;height:30px;margin:0;border-radius:9px;background:#fff;cursor:pointer}
+.grupos input:checked{background:var(--tinta) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30' fill='none' stroke='%23FFD60A' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 15.5l5 5 9.5-11'/%3E%3C/svg%3E")}
+.grupos input:checked+span{opacity:.72}
+.lista .lisas{margin-top:36px}
+.lista .lisas button{background:var(--tinta);color:#fff}
+.lista .lisas #deshacer{background:rgba(17,19,24,.12);color:var(--tinta)}
+[hidden]{display:none!important}
+
+/* Preguntas */
+.preg{padding-bottom:clamp(72px,10vw,120px)}
+.q{margin-top:48px;max-width:760px}
+.q button{display:block;width:100%;min-height:54px;margin-top:10px;padding:14px 20px;border-radius:16px;background:var(--niebla);text-align:left;font-weight:500;line-height:1.4;font-size:17px}
+.q.ok button,.q.mal button{cursor:default;color:var(--suave)}
+.q button.bien{background:var(--azul);color:#fff!important;font-weight:700}
+.q button.err{background:#FFE1DC;color:#8E1F0C!important;text-decoration:line-through}
+.q p{margin-top:12px;color:var(--suave)}
+#nota{margin-top:52px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="w">
+  <div class="txt">
+    <h1>Misma cocina. Mismo celular.</h1>
+    <p>Cambiaron el orden, la luz y el lugar donde se paró el que sacó la foto. Deslizá y fijate.</p>
+    <a class="ir" href="#lista">Ya estoy en la propiedad</a>
+  </div>
+  <div class="comp"><img src="/si-school/capacitaciones/fotografia-inmobiliaria/cocina-despues.webp" alt="La cocina ordenada y luminosa"><img class="a" src="/si-school/capacitaciones/fotografia-inmobiliaria/cocina-antes.webp" alt="La misma cocina oscura, con imanes, repasador y botellas a la vista"><i></i><b class="l">Antes</b><b class="r">Después</b><input type="range" min="0" max="100" value="50" aria-label="Comparar la cocina antes y después"></div>
+</div></header>
+
+<main>
+<section><div class="w">
+  <h2>Primero se ordena, después se saca</h2>
+  <p class="intro">Las flechas amarillas marcan lo que sobra. Casi todo se resuelve corriendo cosas de lugar.</p>
+
+  <div class="par">
+    <div class="comp"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/bano-despues.webp" alt="Baño despejado"><img loading="lazy" class="a" src="/si-school/capacitaciones/fotografia-inmobiliaria/bano-antes.webp" alt="Baño con toallas, cepillos y jabones a la vista"><i></i><b class="l">Antes</b><b class="r">Después</b><input type="range" min="0" max="100" value="50" aria-label="Comparar el baño antes y después"></div>
+    <div><h3>El baño, como de hotel</h3><p>Afuera toallas, cepillos, shampoo y alfombrita. Pasale un trapo al espejo.</p></div>
+  </div>
+
+  <div class="par inv">
+    <div class="comp"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/dormi-despues.webp" alt="Dormitorio luminoso con la cama estirada"><img loading="lazy" class="a" src="/si-school/capacitaciones/fotografia-inmobiliaria/dormi-antes.webp" alt="Dormitorio oscuro con sombrero y perchero a la vista"><i></i><b class="l">Antes</b><b class="r">Después</b><input type="range" min="0" max="100" value="50" aria-label="Comparar el dormitorio antes y después"></div>
+    <div><h3>La cama ocupa media foto</h3><p>Estirala bien y acomodá las cortinas parejas. Llevá un cubrecama neutro en el auto: salva cualquier dormitorio.</p></div>
+  </div>
+
+  <div class="par chico">
+    <div class="comp cuad"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/tapa-despues.webp" alt="Inodoro con la tapa baja"><img loading="lazy" class="a" src="/si-school/capacitaciones/fotografia-inmobiliaria/tapa-antes.webp" alt="Inodoro con la tapa levantada"><i></i><b class="l">Antes</b><b class="r">Después</b><input type="range" min="0" max="100" value="50" aria-label="Comparar la tapa levantada y baja"></div>
+    <div><h3>La tapa, siempre baja</h3><p>Lleva un segundo y es lo primero que se nota cuando te olvidás.</p></div>
+  </div>
+
+  <div class="dos"><h3>Menos muebles, más metros</h3><p>Sacá lo que tapa el paso y alineá las sillas. Si algo no se puede mover, cambiá de lugar vos.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/living-antes.webp" alt="Quincho con sillón tapado, sillas desordenadas y cortinas cerradas"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Así no</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/living-despues.webp" alt="El mismo quincho despejado, con vista al jardín"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Así sí</figcaption></figure></div></div>
+
+  <div class="dos"><h3>Abrí todo</h3><p>Cortinas y persianas arriba antes de sacar el celular. Con el día muy nublado y poca luz adentro, conviene volver otro día.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/pasillo-antes.webp" alt="Pasillo oscuro con la cortina cerrada"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Así no</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/pasillo-despues.webp" alt="El mismo pasillo con la cortina abierta y vista al jardín"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Así sí</figcaption></figure></div></div>
+
+  <figure class="una"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/luces.webp" alt="Living con dicroicas amarillas encendidas de día" width="1400" height="787"><div class="t"><h3>De día, dicroicas apagadas</h3><p>La luz amarilla mezclada con la de la ventana mancha las paredes. Mirá el fondo: parece otro color de pintura.</p></div></figure>
+
+  <div class="dos"><h3>El frente es la foto que decide el clic</h3><p>Pasto cortado, vereda limpia y unos pasos para atrás, hasta que entre la casa completa.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/frente-antes.webp" alt="Frente con el pasto alto, tomado desde muy cerca"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Así no</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/frente-despues.webp" alt="El mismo frente completo, con el pasto cortado y buena luz"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Así sí</figcaption></figure></div></div>
+
+  <div class="dos"><h3>La pileta, limpia o no se muestra</h3><p>Una pileta verde resta. Pedile al dueño que la limpie y volvé para esa foto.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/pileta-antes.webp" alt="Pileta con el agua verde"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Así no</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/pileta-despues.webp" alt="Pileta limpia en un jardín cuidado"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Así sí</figcaption></figure></div></div>
+
+  <div class="dos"><h3>La cochera, sin el auto</h3><p>Vacía se entiende cuánto entra. El tuyo, estacionalo también fuera de cuadro.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/cochera-antes.webp" alt="Cochera con auto, macetas y muebles"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Así no</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/cochera-despues.webp" alt="La misma cochera vacía y despejada"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Así sí</figcaption></figure></div></div>
+</div></section>
+
+<div class="azul"><div class="w">
+  <h2>El celular se prepara una sola vez</h2>
+  <p class="intro">Las capturas son de un iPhone. En Android están las mismas funciones, dentro de los ajustes de la cámara.</p>
+  <div class="cfg">
+    <figure class="alto"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/ajustes.webp" alt="Pantalla de ajustes de la cámara con Cuadrícula y Nivel activados" width="900" height="1047"><h3>Cuadrícula y Nivel, prendidos</h3><p>Ajustes, Cámara, y activás los dos. Son las líneas que te ayudan a sacar derecho.</p></figure>
+    <div class="doble">
+      <figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/gran-angular.webp" alt="Cámara con el lente 0,5x elegido y la línea de nivel en amarillo" width="1137" height="525"><h3>Lente 0,5x</h3><p>Entra el ambiente entero. Como estira los bordes, no dejes sillas ni lámparas pegadas a las puntas.</p></figure>
+      <figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/live.webp" alt="Ícono de Live activado arriba a la izquierda" width="1284" height="595"><h3>Live prendido</h3><p>Graba un instante antes y uno después. Si la foto salió movida, desde Editar elegís otro momento.</p></figure>
+      <figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/noche.webp" alt="Modo noche activado y flash apagado" width="1607" height="744"><h3>Poca luz: modo noche</h3><p>Apoyá los codos o el celular contra algo firme y no lo muevas hasta que termine.</p></figure>
+    </div>
+  </div>
+  <div class="chau">
+    <div><h3>Flash, nunca</h3><p>Deja sombras duras y brillos en los vidrios.</p></div>
+    <div><h3>Zoom, tampoco</h3><p>Pierde calidad. Acercate caminando.</p></div>
+    <div><h3>RAW, apagado</h3><p>Hace fotos pesadísimas, y hay portales que las descartan.</p></div>
+  </div>
+</div></div>
+
+<section><div class="w">
+  <h2>Dónde pararte y cómo sostenerlo</h2>
+  <p class="intro">Celular acostado para todas las fotos. Parado, solo para algún detalle.</p>
+
+  <div class="nivel">
+    <div class="caja"><svg viewBox="0 0 640 420" role="img" aria-label="Celular mostrando un ambiente; la línea del centro se pone amarilla cuando está derecho">
+      <defs><clipPath id="pant"><rect x="-196" y="-104" width="392" height="208" rx="10"/></clipPath></defs>
+      <g transform="translate(320 210)"><g id="tel"><rect x="-236" y="-118" width="472" height="236" rx="34" fill="#111318"/>
+        <g clip-path="url(#pant)"><g id="mundo"><rect x="-340" y="-240" width="680" height="480" fill="#F7F1E6"/><path d="M-340 62H340V240H-340z" fill="#C98B5B"/><path d="M-340 62H340v7H-340z" fill="#fff"/><rect x="-160" y="-78" width="130" height="92" fill="#fff"/><rect x="-153" y="-71" width="55" height="78" fill="#9CD3F5"/><rect x="-92" y="-71" width="55" height="78" fill="#9CD3F5"/><rect x="82" y="-84" width="74" height="146" fill="#fff"/><rect x="88" y="-78" width="62" height="140" fill="#8A5A3B"/><circle cx="140" cy="-4" r="4" fill="#FFD60A"/><rect x="-124" y="34" width="150" height="40" rx="9" fill="#1646F0"/><rect x="-112" y="14" width="126" height="30" rx="8" fill="#3E67FF"/></g>
+          <g stroke="#fff" stroke-opacity=".7"><path d="M-65-104v208M65-104v208M-196-35h392M-196 35h392"/></g></g>
+        <circle cx="216" cy="0" r="12" fill="#fff"/></g>
+        <path id="linea" d="M-52 0H52" stroke="#fff" stroke-width="5" stroke-linecap="round"/></g>
+    </svg></div>
+    <div><h3>Derecho, siempre</h3><p>Si el celular se inclina, las paredes se caen. Movelo hasta que la línea del centro se ponga amarilla.</p>
+      <label class="rg"><span>Inclinación <span class="n" id="gr">9°</span></span><input id="incl" type="range" min="-14" max="14" value="9"></label>
+      <p class="dice" id="dincl" aria-live="polite"></p></div>
+  </div>
+
+  <div class="dos"><h3>A la altura del pecho</h3><p>Un metro veinte, más o menos. Desde arriba el ambiente se achica y se ve todo piso.</p>
+    <div class="f"><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/altura-antes.webp" alt="Baño fotografiado desde arriba, inclinado"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#D8321A"/><path d="M7 7l8 8M15 7l-8 8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/></svg>Desde arriba</figcaption></figure><figure><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/altura-despues.webp" alt="El mismo baño fotografiado a la altura del pecho"><figcaption><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="11" fill="#1646F0"/><path d="M6 11.5l3.5 3.5L16 7.5" stroke="#fff" stroke-width="2.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>Desde el pecho</figcaption></figure></div></div>
+
+  <div class="nivel">
+    <div class="caja"><svg id="plano" viewBox="0 0 640 420" role="img" aria-label="Plano de una casa con la ubicación de la cámara en cada ambiente">
+      <defs><clipPath id="rl"><path d="M10 170h370v240H10z"/></clipPath><clipPath id="rc"><path d="M10 10h210v160H10z"/></clipPath><clipPath id="rb"><path d="M220 10h160v160H220z"/></clipPath><clipPath id="rd"><path d="M380 10h250v240H380z"/></clipPath><clipPath id="rg"><path d="M380 250h250v160H380z"/></clipPath></defs>
+      <path d="M10 10h620v400H10z" fill="#fff"/>
+      <g fill="#E3E7EF"><path d="M20 20h34v120H20zM54 20h80v30H54z"/><rect x="232" y="22" width="42" height="26" rx="8"/><rect x="336" y="20" width="34" height="80" rx="10"/><rect x="520" y="50" width="100" height="112" rx="8"/><rect x="150" y="182" width="124" height="42" rx="10"/><circle cx="270" cy="318" r="38"/><circle cx="500" cy="318" r="30"/></g>
+      <g id="cams"></g>
+      <path d="M10 10h620v400H10zM10 170h370M220 10v160M380 10v400M380 250h250" fill="none" stroke="#111318" stroke-width="9" stroke-linejoin="round"/>
+      <g stroke="#fff" stroke-width="11"><path d="M96 170h48M292 170h42M380 190v42M380 296v66M70 410h54"/></g>
+      <g font-family="Raleway,sans-serif" font-weight="800" font-size="17" fill="#111318" text-anchor="middle"><text x="118" y="116">Cocina</text><text x="300" y="118">Baño</text><text x="452" y="92">Dormitorio</text><text x="130" y="296">Living</text><text x="568" y="286">Galería</text></g>
+    </svg></div>
+    <div><h3>Desde la esquina</h3><p>De frente a una pared, el ambiente parece un pasillo. Desde el rincón o desde la puerta se ven dos paredes y toda la profundidad.</p>
+      <div class="modos" role="group" aria-label="Ubicación de la cámara"><button type="button" data-m="mal" aria-pressed="true">Contra la pared</button><button type="button" data-m="bien" aria-pressed="false">Desde la esquina</button></div></div>
+  </div>
+
+  <div class="par inv chico">
+    <div class="comp cuad" style="cursor:default"><img loading="lazy" src="/si-school/capacitaciones/fotografia-inmobiliaria/espejo.webp" alt="Espejo de baño donde se ve la mano con el celular"></div>
+    <div><h3>Que no te delate el espejo</h3><p>Correte al costado hasta que tu reflejo desaparezca. Mirá la foto antes de irte: en el momento no se nota.</p></div>
+  </div>
+</div></section>
+
+<section><div class="w">
+  <h2>Un retoque corto y a publicar</h2>
+  <p class="intro">Desde Editar, en la app Fotos. La idea es que se vea como cuando estabas ahí.</p>
+  <div class="edit">
+    <canvas id="lienzo" width="960" height="640" role="img" aria-label="Foto de la pileta que cambia con los controles"></canvas>
+    <div><h3>Probá con la pileta</h3><p>Los árboles del fondo quedaron casi negros. Recuperalos.</p>
+      <label class="rg"><span>Brillo <span class="n" id="vb">0</span></span><input id="eb" type="range" min="-100" max="100" value="0"></label>
+      <label class="rg"><span>Sombras <span class="n" id="vs">0</span></span><input id="es" type="range" min="-100" max="100" value="0"></label>
+      <label class="rg"><span>Saturación <span class="n" id="vc">0</span></span><input id="ec" type="range" min="-100" max="100" value="0"></label>
+      <p class="dice" id="dedit" aria-live="polite"></p>
+      <div class="lisas"><button type="button" class="p" id="como">Mostrame cómo</button><button type="button" id="cero">Volver a cero</button></div></div>
+  </div>
+  <div class="chau" style="margin-top:44px">
+    <div><h3>Contraste, apenas</h3><p style="color:var(--suave)">Un toque define los detalles. Mucho tapa lo oscuro.</p></div>
+    <div><h3>Enderezá las paredes</h3><p style="color:var(--suave)">En Recortar está el ajuste vertical, por si quedaron inclinadas.</p></div>
+    <div><h3>Sin filtros</h3><p style="color:var(--suave)">El que visita compara con la foto. Que no se sienta engañado.</p></div>
+  </div>
+</div></section>
+
+<div class="lista" id="lista"><div class="w">
+  <h2>La lista para llevar a la propiedad</h2>
+  <p class="intro">Andá tildando mientras recorrés. Queda guardada en tu celular aunque cierres.</p>
+  <div class="avance"><p><span id="falta">Arrancá por el orden</span><span class="n" id="cuenta">0</span></p><div class="barra"><i id="bar"></i></div></div>
+  <div class="grupos">
+    <div><h3>Antes de sacar</h3>
+      <label><input type="checkbox"><span>Cortinas y persianas abiertas</span></label>
+      <label><input type="checkbox"><span>Luces amarillas apagadas</span></label>
+      <label><input type="checkbox"><span>Heladera sin imanes, mesada despejada</span></label>
+      <label><input type="checkbox"><span>Tapas bajas, toallas y cepillos afuera</span></label>
+      <label><input type="checkbox"><span>Camas estiradas</span></label>
+      <label><input type="checkbox"><span>Cables, ropa y fotos familiares guardados</span></label>
+      <label><input type="checkbox"><span>Autos fuera de cuadro</span></label></div>
+    <div><h3>El celular</h3>
+      <label><input type="checkbox"><span>Lente limpio, con un paño suave</span></label>
+      <label><input type="checkbox"><span>Batería cargada</span></label>
+      <label><input type="checkbox"><span>0,5x, Live prendido, flash apagado</span></label></div>
+    <div><h3>Las fotos</h3>
+      <label><input type="checkbox"><span>Frente: derecho y desde los dos costados</span><span class="n">3 a 6</span></label>
+      <label><input type="checkbox"><span>Living y comedor</span><span class="n">3 a 4</span></label>
+      <label><input type="checkbox"><span>Cocina, desde distintos ángulos</span><span class="n">3 a 5</span></label>
+      <label><input type="checkbox"><span>Cada dormitorio</span><span class="n">2 a 3</span></label>
+      <label><input type="checkbox"><span>Cada baño</span><span class="n">1 a 2</span></label>
+      <label><input type="checkbox"><span>Jardín, pileta y parrillero</span><span class="n">3 a 6</span></label></div>
+    <div><h3>Antes de irte</h3>
+      <label><input type="checkbox"><span>Miré todas: derechas y nítidas</span></label>
+      <label><input type="checkbox"><span>No salgo en ningún espejo</span></label>
+      <label><input type="checkbox"><span>Dejé todo como estaba</span></label></div>
+  </div>
+  <div class="lisas"><button type="button" id="otra">Empezar otra propiedad</button><button type="button" id="deshacer" hidden>Deshacer</button></div>
+</div></div>
+
+<section class="preg"><div class="w">
+  <h2>A ver qué te quedó</h2>
+  <div id="qs"></div>
+  <div id="nota" hidden><h3 id="ntxt" aria-live="polite"></h3><div class="lisas"><button type="button" class="p" id="rep">Hacerlo de nuevo</button></div></div>
+</div></section>
+</main>
+
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)}, RUTA='/si-school/capacitaciones/fotografia-inmobiliaria/';
+
+  // Comparadores
+  document.querySelectorAll('.comp input').forEach(function(r){
+    var f=function(){r.parentNode.style.setProperty('--x',r.value+'%')}; r.addEventListener('input',f); f();
+  });
+
+  // Nivel: la línea del centro queda horizontal con el piso; el celular gira
+  function nivel(){
+    var g=+$('incl').value, ok=Math.abs(g)<=1;
+    $('tel').setAttribute('transform','rotate('+g+')'); $('mundo').setAttribute('transform','rotate('+(-g)+')');
+    $('linea').setAttribute('stroke',ok?'#FFD60A':'#fff'); $('gr').textContent=Math.abs(g)+'°';
+    $('dincl').textContent=ok?'Ahí está. Ahora sí, sacá.':(Math.abs(g)>6?'Muy torcido: parece que la casa se cae.':'Casi. Un poquito más.');
+  }
+  $('incl').addEventListener('input',nivel); nivel();
+
+  // Plano
+  var CAMS=[['rl',[195,330,90],[30,390,-38]],['rc',[118,70,-90],[202,152,-142]],['rb',[262,96,180],[313,160,-90]],['rd',[566,192,0],[398,232,-42]],['rg',[470,364,90],[612,392,-148]]];
+  $('cams').innerHTML=CAMS.map(function(c){return '<g clip-path="url(#'+c[0]+')"><g class="cam"><path class="cono" d="M0 0L300 -330V330Z" fill-opacity=".3"/><circle class="cono" r="11"/></g></g>'}).join('');
+  function plano(m){
+    document.querySelectorAll('#cams .cam').forEach(function(g,i){
+      var p=CAMS[i][m==='bien'?2:1]; g.style.transform='translate('+p[0]+'px,'+p[1]+'px) rotate('+p[2]+'deg)';
+      g.querySelectorAll('.cono').forEach(function(e){e.setAttribute('fill',m==='bien'?'#1646F0':'#D8321A')});
+    });
+    document.querySelectorAll('.modos button').forEach(function(b){b.setAttribute('aria-pressed',b.dataset.m===m)});
+  }
+  document.querySelectorAll('.modos button').forEach(function(b){b.addEventListener('click',function(){plano(b.dataset.m)})}); plano('mal');
+
+  // Edición: se recalcula sobre los píxeles originales
+  var cv=$('lienzo'), cx=cv.getContext('2d',{willReadFrequently:true}), orig=null, pend=false, im=new Image();
+  im.onload=function(){
+    var e=Math.max(cv.width/im.width,cv.height/im.height);
+    cx.drawImage(im,(cv.width-im.width*e)/2,(cv.height-im.height*e)/2,im.width*e,im.height*e);
+    orig=cx.getImageData(0,0,cv.width,cv.height); pintar();
+  };
+  im.src=RUTA+'pileta-despues.webp';
+  function pintar(){
+    pend=false;
+    var b=+$('eb').value,s=+$('es').value,c=+$('ec').value;
+    $('vb').textContent=b;$('vs').textContent=s;$('vc').textContent=c;
+    var t;
+    if(b>45||c>45||s>85) t='Te pasaste: ya no parece real.';
+    else if(b<-15||s<-15) t='Para el otro lado: así se oscurece más.';
+    else if(c<-20) t='Quedó sin vida. Devolvele color.';
+    else if(s>=30&&b>=5) t='Así. Aparecieron los árboles y sigue siendo la misma casa.';
+    else if(s>=30) t='Bien las sombras. Sumale apenas de brillo.';
+    else t='Empezá por las sombras: subilas y mirá el fondo.';
+    if($('dedit').textContent!==t) $('dedit').textContent=t;
+    if(!orig) return;
+    var L=new Float32Array(256),i;
+    for(i=0;i<256;i++){var v=i/255; v+=s/100*1.5*v*Math.pow(1-v,3)+(s>0?s/100*.05*Math.pow(1-v,6):0); v+=b/100*1.1*v*(1-v); L[i]=v*255}
+    var o=orig.data,n=cx.createImageData(cv.width,cv.height),d=n.data,k=1+c/100;
+    for(i=0;i<o.length;i+=4){var r=L[o[i]],g=L[o[i+1]],a=L[o[i+2]],y=.3*r+.59*g+.11*a;d[i]=y+(r-y)*k;d[i+1]=y+(g-y)*k;d[i+2]=y+(a-y)*k;d[i+3]=255}
+    cx.putImageData(n,0,0);
+  }
+  function pedir(){if(!pend){pend=true;requestAnimationFrame(pintar)}}
+  ['eb','es','ec'].forEach(function(i){$(i).addEventListener('input',pedir)});
+  function poner(b,s,c){$('eb').value=b;$('es').value=s;$('ec').value=c;pedir()}
+  $('como').addEventListener('click',function(){poner(15,60,8)}); $('cero').addEventListener('click',function(){poner(0,0,0)}); pintar();
+
+  // Lista
+  var K='si.fotografia.lista.v1', ch=[].slice.call(document.querySelectorAll('.grupos input')), antes=null;
+  function leer(){try{return JSON.parse(localStorage.getItem(K))||[]}catch(e){return []}}
+  function guardar(){try{localStorage.setItem(K,JSON.stringify(ch.map(function(c){return c.checked})))}catch(e){}}
+  function contar(){
+    var n=ch.filter(function(c){return c.checked}).length;
+    $('cuenta').textContent=n+' de '+ch.length; $('bar').style.transform='scaleX('+n/ch.length+')';
+    $('falta').textContent=n===0?'Arrancá por el orden':n===ch.length?'Listo, ya podés cargarla':'Vas bien';
+  }
+  function aplicar(v){ch.forEach(function(c,i){c.checked=!!v[i]});contar()}
+  ch.forEach(function(c){c.addEventListener('change',function(){guardar();contar();$('deshacer').hidden=true})});
+  $('otra').addEventListener('click',function(){antes=ch.map(function(c){return c.checked});aplicar([]);guardar();$('deshacer').hidden=false;$('lista').scrollIntoView()});
+  $('deshacer').addEventListener('click',function(){aplicar(antes||[]);guardar();$('deshacer').hidden=true});
+  aplicar(leer());
+
+  // Preguntas
+  var QS=[
+    ['Es mediodía y el living tiene ventanal y dicroicas cálidas. ¿Qué hacés?',['Prendo todo, así hay más luz','Abro la cortina y apago las dicroicas','Uso el flash'],1,'La luz de la ventana sola deja las paredes de un color parejo.'],
+    ['¿Desde dónde sacás el dormitorio?',['Desde la puerta o una esquina, a la altura del pecho','Parado frente a la cama, con el brazo en alto','Desde el centro, mirando a la pared'],0,'Así entran dos paredes y se entiende el tamaño.'],
+    ['Con el 0,5x te quedó una silla pegada al borde. ¿Qué pasa?',['Nada, el 0,5x no deforma','Sale estirada: la corro o me muevo','Sale más oscura'],1,'El gran angular estira lo que está en las puntas.'],
+    ['El jardín quedó casi negro contra el cielo. ¿Qué tocás primero?',['Subo la saturación','Bajo las sombras','Subo las sombras'],2,'Subir las sombras aclara lo oscuro sin quemar el cielo.'],
+    ['La pileta está verde el día de las fotos.',['La saco igual, de lejos','Pido que la limpien y vuelvo por esa foto','La arreglo con un filtro'],1,'El que visita va a ver la pileta real.']
+  ],hechas,bien;
+  function preguntas(){
+    hechas=bien=0; $('nota').hidden=true; $('qs').innerHTML='';
+    QS.forEach(function(q){
+      var d=document.createElement('div'); d.className='q';
+      var h=document.createElement('h3'); h.textContent=q[0]; d.appendChild(h);
+      q[1].forEach(function(o,i){
+        var b=document.createElement('button'); b.type='button'; b.textContent=o;
+        b.addEventListener('click',function(){
+          if(d.classList.contains('ok')||d.classList.contains('mal')) return;
+          var si=i===q[2]; d.classList.add(si?'ok':'mal'); d.querySelectorAll('button')[q[2]].classList.add('bien'); if(!si) b.classList.add('err');
+          var p=document.createElement('p'); p.setAttribute('role','status'); p.textContent=(si?'Bien. ':'No era esa. ')+q[3]; d.appendChild(p);
+          hechas++; if(si) bien++;
+          if(hechas===QS.length){$('ntxt').textContent=bien+' de '+QS.length+(bien===QS.length?'. Ya podés salir a sacar fotos.':'. Repasá la que falló y salí a probar.');$('nota').hidden=false}
+        }); d.appendChild(b);
+      }); $('qs').appendChild(d);
+    });
+  }
+  $('rep').addEventListener('click',function(){preguntas();$('qs').scrollIntoView()}); preguntas();
+})();
+</script>
+</body>
+</html>
