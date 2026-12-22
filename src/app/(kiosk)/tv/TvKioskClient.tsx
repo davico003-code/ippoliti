@@ -679,13 +679,15 @@ export default function TvKioskClient({
 
         /* Lámina de galería. Parada (lo de base): diseñada sobre 1080 × 1920 (1 px = 1/10,8 vmin).
            Todo lo que hay que leer termina antes del 70 % del alto (abajo tapan las plantas). */
-        .gal-foto { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 5.93vmin; height: 70vmin; overflow: hidden;
+        .gal-foto { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 5.93vmin; height: 64.8vmin; overflow: hidden;
           background: #E7E3DA; }
         .gal-ficha, .gal-pie { font-family: var(--font-montserrat), var(--font-poppins), sans-serif; color: #141413; }
-        .gal-ficha { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 78.89vmin; }
-        .gal-lugar, .gal-titular, .gal-datos { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .gal-ficha { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 73.7vmin; }
+        .gal-lugar, .gal-datos { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .gal-lugar { font-weight: 700; font-size: 3.52vmin; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #17613C; }
-        .gal-titular { margin: 1.3vmin 0 0; font-weight: 700; font-size: 10vmin; line-height: 1.04; letter-spacing: -.025em; }
+        /* Titular largo (22-dic-2026): hasta dos renglones en la parada y tres en la acostada. */
+        .gal-titular { margin: 1.3vmin 0 0; font-weight: 700; font-size: 7.4vmin; line-height: 1.06; letter-spacing: -.025em;
+          overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .gal-raya { width: 8.15vmin; height: .56vmin; margin-top: 2.78vmin; background: #17613C; }
         .gal-precio { margin-top: 2.59vmin; white-space: nowrap; overflow: hidden; line-height: 1; }
         .gal-mon { display: inline-block; vertical-align: top; margin: 1.48vmin 1.48vmin 0 0; font-weight: 700; font-size: 4.07vmin;
@@ -720,8 +722,7 @@ export default function TvKioskClient({
           .tv-root:not(.tv-modo-vertical) .gal-foto { right: 71.86vmin; bottom: 5.93vmin; height: auto; }
           .tv-root:not(.tv-modo-vertical) .gal-ficha { left: auto; right: 5.93vmin; width: 60vmin; top: 18.5vmin; }
           .tv-root:not(.tv-modo-vertical) .gal-lugar { font-size: 3.24vmin; }
-          .tv-root:not(.tv-modo-vertical) .gal-titular { font-size: 8.15vmin; white-space: normal;
-            display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+          .tv-root:not(.tv-modo-vertical) .gal-titular { font-size: 6.5vmin; -webkit-line-clamp: 3; }
           .tv-root:not(.tv-modo-vertical) .gal-raya { margin-top: 2.6vmin; }
           .tv-root:not(.tv-modo-vertical) .gal-mon { margin: 1.1vmin 1.1vmin 0 0; font-size: 3.15vmin; }
           .tv-root:not(.tv-modo-vertical) .gal-num { font-size: 11.11vmin; }
