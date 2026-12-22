@@ -76,7 +76,6 @@ function enPaso(slides: Slide[], p: number) {
 const reglasParada = (pre: string) => `
   ${pre} .tv-full { left: 5vmin; padding: 1.6vmin 3.4vmin; }
   ${pre} .tv-full svg { margin-right: 1.6vmin; }
-  ${pre} .tv-girar { left: auto; right: 5vmin; }
   ${pre} .tv-show-velo { background: linear-gradient(0deg, rgba(5,16,10,.95) 0%, rgba(5,16,10,.75) 42%, rgba(5,16,10,0) 70%); }
   ${pre} .tv-show-contenido { left: 7vmin; right: 7vmin; bottom: 9vmin; max-width: none; }
   ${pre} .tv-show-unidades { left: 7vmin; right: 7vmin; }
@@ -181,7 +180,6 @@ export default function TvKioskClient({
   const vigilar = (src: string) => (el: HTMLImageElement | null) => {
     if (el && el.complete && el.naturalWidth === 0) fallo(src)
   }
-  const [completa, setCompleta] = useState(false)
   // Tele parada al revés de lo previsto: el giro va para el otro lado.
   const [alReves, setAlReves] = useState(false)
 
@@ -200,6 +198,16 @@ export default function TvKioskClient({
       return !v
     })
   }
+  // Sin botón en pantalla (David, 22-dic-2026: "sacá el botón de girar"): si la tele
+  // parada quedó cabeza abajo, se da vuelta con las flechas ← → del control.
+  useEffect(() => {
+    if (!vertical) return
+    const tecla = (e: KeyboardEvent) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') girar()
+    }
+    document.addEventListener('keydown', tecla)
+    return () => document.removeEventListener('keydown', tecla)
+  }, [vertical])
 
   useEffect(() => {
     const t = setInterval(() => setPaso((p) => p + 1), FOTO_MS)
@@ -252,11 +260,9 @@ export default function TvKioskClient({
     setPaso(0)
   }, [slides])
 
-  // El botón "Girar" (tele parada) se ve solo mientras la página no está en pantalla completa.
   useEffect(() => {
     const cambio = () => {
       const completaAhora = enPantallaCompleta()
-      setCompleta(completaAhora)
       if (completaAhora) sinError((navigator as NavegadorConTeclado).keyboard?.lock?.(['Escape']))
     }
     cambio()
@@ -375,21 +381,6 @@ export default function TvKioskClient({
         </div>
       )
     })
-  const botonGirar = vertical && !completa && (
-    <button
-      type="button"
-      className="tv-full tv-girar"
-      onClick={(e) => {
-        e.stopPropagation()
-        girar()
-      }}
-    >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M20 12a8 8 0 1 1-2.3-5.7M20 4v4.5h-4.5" />
-      </svg>
-      Girar
-    </button>
-  )
   const precioFicha = fichaS ? partirPrecio(fichaS.precio) : null
 
   return (
@@ -401,9 +392,8 @@ export default function TvKioskClient({
       {/* La foto como un cuadro con margen; sus fotos pasan como siempre. */}
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
-        {navidad && <PapaNoelSaluda />}
-        {botonGirar}
       </section>
+      {navidad && <PapaNoelSaluda />}
 
       {fichaS && precioFicha && iFicha !== null && (
         <>
@@ -674,7 +664,6 @@ export default function TvKioskClient({
             transform: translate(-50%, -50%) rotate(90deg); }
           .tv-modo-vertical.tv-al-reves .tv-stage { transform: translate(-50%, -50%) rotate(-90deg); }
         }
-        @media (orientation: portrait) { .tv-girar { display: none; } }
 
         /* Lámina de galería. Parada (lo de base): diseñada sobre 1080 × 1920 (1 px = 1/10,8 vmin).
            Todo lo que hay que leer termina antes del 70 % del alto (abajo tapan las plantas). */
