@@ -27,7 +27,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RespaldosJpg, Slide, SlideEmprendimiento, SlidePropiedad, SlideTasar } from '../tvData'
-import DecoracionNavidad, { CSS_NAVIDAD, PapaNoel } from './DecoracionNavidad'
+import DecoracionNavidad, { CSS_NAVIDAD } from './DecoracionNavidad'
 import PapaNoelSaluda, { CSS_SALUDA } from './PapaNoelSaluda'
 
 const FOTO_MS = 4000
@@ -401,7 +401,6 @@ export default function TvKioskClient({
       {/* La foto como un cuadro con margen; sus fotos pasan como siempre. */}
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
-        {navidad && <PapaNoel />}
         {navidad && <PapaNoelSaluda />}
         {botonGirar}
       </section>
@@ -686,7 +685,7 @@ export default function TvKioskClient({
         .gal-lugar, .gal-datos { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .gal-lugar { font-weight: 700; font-size: 3.52vmin; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #17613C; }
         /* Titular largo (22-dic-2026): hasta dos renglones en la parada y tres en la acostada. */
-        .gal-titular { margin: 1.3vmin 0 0; font-weight: 700; font-size: 7.4vmin; line-height: 1.06; letter-spacing: -.025em;
+        .gal-titular { margin: 1.3vmin 0 -.16em; padding-bottom: .16em; font-weight: 700; font-size: 7.4vmin; line-height: 1.06; letter-spacing: -.025em;
           overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
         .gal-raya { width: 8.15vmin; height: .56vmin; margin-top: 2.78vmin; background: #17613C; }
         .gal-precio { margin-top: 2.59vmin; white-space: nowrap; overflow: hidden; line-height: 1; }

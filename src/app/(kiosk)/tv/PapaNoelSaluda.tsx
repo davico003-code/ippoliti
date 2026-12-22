@@ -9,8 +9,8 @@
 import { useEffect, useRef } from 'react'
 import { SALUDO } from './papa-noel-cuadros'
 
-const CADA_MS = 40_000 // el mismo ciclo que el trineo, corrido para no cruzarse
-const PRIMERO_MS = 17_000
+const CADA_MS = 26_000 // no es múltiplo de los 16 s de cada propiedad: le toca a todas
+const PRIMERO_MS = 5_000
 const SUBE_MS = 700
 
 export default function PapaNoelSaluda() {
@@ -65,7 +65,7 @@ export default function PapaNoelSaluda() {
 }
 
 export const CSS_SALUDA = `
-  .nav-saluda { position: absolute; right: 1vmin; bottom: 0; width: 31vmin; z-index: 3; pointer-events: none; will-change: transform;
+  .nav-saluda { position: absolute; right: 1vmin; bottom: 0; width: 47vmin; z-index: 3; pointer-events: none; will-change: transform;
     transform: translate3d(0, 105%, 0); transition: transform ${SUBE_MS}ms cubic-bezier(.4,0,1,1); }
   .nav-saluda-on { transform: none; transition-timing-function: cubic-bezier(.2,1.3,.4,1); }
   .nav-saluda canvas { display: block; width: 100%; height: auto; }
