@@ -23,18 +23,18 @@ type Gestion = 'todos' | 'privado' | 'publico'
 type Nivel = 'todos' | 'jardin' | 'primaria' | 'secundaria'
 
 const GESTIONES: [Gestion, string][] = [['todos', 'Todos'], ['privado', 'Privados'], ['publico', 'Públicos']]
-const NIVELES: [Nivel, string][] = [['todos', 'Todos los niveles'], ['jardin', 'Jardín'], ['primaria', 'Primaria'], ['secundaria', 'Secundaria']]
+const NIVELES: [Nivel, string][] = [['todos', 'Todos'], ['jardin', 'Jardín'], ['primaria', 'Primaria'], ['secundaria', 'Secundaria']]
 
 function Opciones<T extends string>({ rotulo, opciones, valor, onCambio }: { rotulo: string; opciones: [T, string][]; valor: T; onCambio: (v: T) => void }) {
   return (
-    <div role="group" aria-label={rotulo} className="flex flex-wrap gap-2">
+    <div role="group" aria-label={rotulo} className="flex flex-wrap gap-1.5 sm:gap-2">
       {opciones.map(([v, label]) => (
         <button
           key={v}
           type="button"
           aria-pressed={valor === v}
           onClick={() => onCambio(v)}
-          className={`min-h-[44px] rounded-full px-4 text-[15px] font-semibold transition-colors ${valor === v ? 'bg-[#17613C] text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
+          className={`min-h-[44px] rounded-full px-3 text-[14px] sm:px-4 sm:text-[15px] font-semibold transition-colors ${valor === v ? 'bg-[#17613C] text-white' : 'bg-gray-100 text-gray-800 hover:bg-gray-200'}`}
         >
           {label}
         </button>
@@ -52,9 +52,9 @@ export default function ExploradorColegios({ colegios }: { colegios: ColegioConC
 
   const visibles = colegios.filter((c) => (gestion === 'todos' || c.gestion === gestion) && (nivel === 'todos' || c.niveles.includes(nivel)))
   const grupos = [
-    { titulo: 'Privados', lista: visibles.filter((c) => !c.fuera && c.gestion === 'privado') },
-    { titulo: 'Públicos', lista: visibles.filter((c) => !c.fuera && c.gestion === 'publico') },
-    { titulo: 'Cerca, fuera de Funes', lista: visibles.filter((c) => c.fuera) },
+    { titulo: 'Privados', color: '#17613C', lista: visibles.filter((c) => !c.fuera && c.gestion === 'privado') },
+    { titulo: 'Públicos', color: '#2d5a8a', lista: visibles.filter((c) => !c.fuera && c.gestion === 'publico') },
+    { titulo: 'Cerca, fuera de Funes', color: '#6b7280', lista: visibles.filter((c) => c.fuera) },
   ].filter((g) => g.lista.length)
 
   function elegir(id: string, desde: 'lista' | 'mapa') {
@@ -81,9 +81,11 @@ export default function ExploradorColegios({ colegios }: { colegios: ColegioConC
         </div>
 
         <div>
-          {grupos.map(({ titulo, lista }) => (
+          {grupos.map(({ titulo, color, lista }) => (
             <section key={titulo} className="mb-10">
               <h2 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-raleway)' }}>
+                {/* El mismo color que su pin en el mapa. */}
+                <span aria-hidden className="mr-2 inline-block h-3 w-3 rounded-full" style={{ background: color }} />
                 {titulo} <span className="font-numeric font-normal text-gray-600">{lista.length}</span>
               </h2>
               <ul className="mt-2 divide-y divide-gray-200">

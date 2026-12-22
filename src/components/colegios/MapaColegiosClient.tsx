@@ -13,10 +13,10 @@ const VERDE = '#17613C'
 const AZUL = '#2d5a8a'
 const GRIS = '#6b7280'
 
-export const colorColegio = (c: Pick<Colegio, 'gestion' | 'fuera'>) => (c.fuera ? GRIS : c.gestion === 'privado' ? VERDE : AZUL)
+const colorColegio = (c: Pick<Colegio, 'gestion' | 'fuera'>) => (c.fuera ? GRIS : c.gestion === 'privado' ? VERDE : AZUL)
 
 function icono(c: Colegio, activo: boolean) {
-  const t = activo ? 42 : 30
+  const t = activo ? 42 : 26
   return L.divIcon({
     className: '',
     html: `<div style="width:${t}px;height:${t}px;border-radius:50%;background:${colorColegio(c)};border:${activo ? 3 : 2}px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center"><svg xmlns="http://www.w3.org/2000/svg" width="${t / 2}" height="${t / 2}" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg></div>`,
