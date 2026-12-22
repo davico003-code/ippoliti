@@ -2,7 +2,7 @@
 // lista del 16-dic-2026) y locales 31 a 39 (presentacion comercial de Fundar,
 // planilla del 20-abr-2026). SIN PRECIO (David, 17-nov-2026).
 // Oficinas: TODAS vendidas (lista del 16-dic-2026). También se vendieron la 02-12
-// y la 02-07. Es la ÚNICA lista: cuando Fundar venda una unidad, se saca de acá
+// y la 02-07; la 02-15 viene tachada (no disponible). Es la ÚNICA lista: cuando Fundar venda una unidad, se saca de acá
 // (los contadores por piso y las tablas se arman solos).
 // Los usa el motor (plano tocable, 3D) y la pagina (tablas escritas en el HTML).
 
@@ -50,7 +50,6 @@ export const U: UnidadX[] = [
     {id:'03-27',piso:3,of:false,tipo:'3 dormitorios',frente:'Frente a calle Picton',m2:'130',prop:'109',ficha:900000711,pos:[94.35, 4.24, 4.35, 25.76]},
     {id:'02-11',piso:2,of:false,tipo:'2 dormitorios',frente:'Frente al parque',m2:'108',prop:'90,5',ficha:900000707,pos:[28.26, 4.39, 4.4, 21.06]},
     {id:'02-14',piso:2,of:false,tipo:'2 dormitorios',frente:'Frente a Av. Galindo',m2:'118',prop:'99',pos:[23.72, 40.0, 4.06, 29.7]},
-    {id:'02-15',piso:2,of:false,tipo:'2 dormitorios',frente:'Frente a Av. Galindo',m2:'118',prop:'99',ficha:900000709,pos:[23.96, 59.09, 9.95, 14.09]},
     {id:'02-04',piso:2,of:false,tipo:'2 dormitorios',frente:'Frente al parque',m2:'107',prop:'89,5',pos:[75.31, 50.0, 7.25, 12.58]},
     {id:'02-27',piso:2,of:false,tipo:'3 dormitorios',frente:'Frente a calle Picton',m2:'130',prop:'109',pos:[94.35, 4.24, 4.35, 25.76]}
 ]
