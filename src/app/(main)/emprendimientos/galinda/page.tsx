@@ -60,6 +60,8 @@ const oficinas = U.filter((u) => u.of)
 const nombre = (u: (typeof U)[number]) => `${u.of ? 'Oficina' : 'Unidad'} ${u.id}`
 const waUnidad = (u: (typeof U)[number]) =>
   galWhatsappUrl(`Hola, vi la ${nombre(u).toLowerCase()} de Galinda! (${u.m2} m²) y quiero saber el precio.`)
+// Oficinas: sin stock de Fundar, pero se consulta (David, 22-dic-2026): puede salir la de un inversor.
+const WA_OFICINAS = galWhatsappUrl('Hola, busco una oficina en Galinda! ¿Me avisan si sale alguna a la venta?')
 const WA_LOCALES = galWhatsappUrl('Hola, quiero consultar por un local en Galinda!')
 
 const dos = viviendas.filter((u) => u.tipo.startsWith('2'))
@@ -129,7 +131,7 @@ const PREGUNTAS: { p: string; r: string }[] = [
   },
   {
     p: '¿Hay oficinas y locales comerciales?',
-    r: 'Las oficinas ya están todas vendidas. En planta baja hay un paseo de locales comerciales; la disponibilidad se consulta por WhatsApp.',
+    r: 'Las oficinas ya están todas vendidas, pero puede salir a la venta la de algún inversor: consultanos por WhatsApp. En planta baja hay un paseo de locales comerciales; la disponibilidad se consulta por WhatsApp.',
   },
   {
     p: '¿Cuándo se entrega?',
@@ -248,6 +250,12 @@ export default function GalindaPage() {
                 </span>
               </a>
             ))}
+            {oficinas.length === 0 && (
+              <a href="#oficinas">
+                <b>Oficinas</b>
+                <span>Vendidas · Consultar reventa</span>
+              </a>
+            )}
             <a href="#locales-comerciales">
               <b>Locales</b>
               <span>En planta baja · Consultar</span>
@@ -300,6 +308,19 @@ export default function GalindaPage() {
               </div>
             </div>
           ))}
+
+          {oficinas.length === 0 && (
+            <div id="oficinas" className="gx-grupo">
+              <h3>Oficinas en Funes</h3>
+              <p className="bajada">
+                Las oficinas de Galinda! ya se vendieron todas. Puede salir a la venta la de algún inversor: si buscás una,
+                escribinos.
+              </p>
+              <a className="btn wa" href={WA_OFICINAS} target="_blank" rel="noopener noreferrer">
+                Consultar por oficinas
+              </a>
+            </div>
+          )}
 
           <div id="locales-comerciales" className="gx-grupo">
             <h3>Locales comerciales en Funes</h3>

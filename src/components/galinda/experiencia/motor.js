@@ -42,7 +42,7 @@ export function iniciar(){
 
   /* ---------- conjunto ---------- */
   var Z={
-    oficinas:{t:'Oficinas',img:B+'img/of-oficina.webp',alt:'Interior de una oficina de Galinda',p:['Edificio propio, sobre el ingreso del lado de la autopista.','<strong>Entrega estimada: enero de 2027.</strong>','Todas las oficinas están vendidas.']},
+    oficinas:{t:'Oficinas',img:B+'img/of-oficina.webp',alt:'Interior de una oficina de Galinda',p:['Edificio propio, sobre el ingreso del lado de la autopista.','<strong>Entrega estimada: enero de 2027.</strong>','Están todas vendidas. Puede salir la de algún inversor: <a href="#oficinas">consultanos</a>.']},
     viviendas:{t:'Viviendas',img:B+'img/sr2-living-balcon.webp',alt:'Living con salida al balcón en el showroom',p:['Departamentos de 2 y 3 dormitorios, de <span class="num">107</span> a <span class="num">140 m²</span>, todos con balcón.','<strong>Entrega estimada: marzo-abril de 2027.</strong>','Más abajo las ves piso por piso, cada una con su planta.']},
     parque:{t:'Parque de las viviendas',img:B+'img/sr2-balcon.webp',alt:'Vista al parque desde un balcón',p:['Detrás de los edificios, de uso de quienes viven en Galinda. El proyecto de Fundar incluye piscina y solárium.','Los balcones del contrafrente miran a este verde.']},
     locales:{t:'Locales',img:B+'img/obra2-paseo.webp',alt:'Paseo de locales en planta baja',p:['Paseo comercial en planta baja, sobre Av. Galindo.','La disponibilidad se consulta por WhatsApp.']}
