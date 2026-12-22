@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { MapPin, Navigation, Clock } from "lucide-react";
 import type { Barrio } from "@/lib/barrios";
 import { cercaniasPorCategoria, formatKm, POI_CATEGORIA_META, type PoiCategoria } from "@/data/pois-funes";
@@ -146,6 +147,9 @@ export default function DetalleMapaCercanias({
                 );
               })}
             </div>
+            <Link href="/colegios-funes" className="mt-5 inline-flex min-h-[44px] items-center text-[15px] font-semibold text-[#17613C] hover:underline" style={{ fontFamily: P }}>
+              Ver todos los colegios de Funes
+            </Link>
           </div>
         </div>
       </div>

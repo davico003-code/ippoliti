@@ -56,7 +56,7 @@ const faqJsonLd = {
       name: '¿Qué colegios hay en Funes?',
       acceptedAnswer: {
         '@type': 'Answer',
-        text: 'La ciudad cuenta con instituciones públicas y privadas. Antes de decidir una mudanza conviene verificar vacantes, nivel, distancia y transporte directamente con cada institución.',
+        text: 'Funes tiene 22 colegios, 11 privados y 11 públicos, contando los jardines de infantes. Antes de decidir una mudanza conviene verificar vacantes, nivel, distancia y transporte directamente con cada institución.',
       },
     },
   ],
@@ -335,6 +335,7 @@ export default async function InmobiliariaFunesPage() {
             <Link href="/propiedades?operacion=venta&tipo=casa&ubicacion=funes" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Casas en venta en Funes</Link>
             <Link href="/propiedades?tipo=terreno&ubicacion=funes" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Terrenos en Funes</Link>
             <Link href="/propiedades?operacion=alquiler&ubicacion=funes" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Alquiler en Funes</Link>
+            <Link href="/colegios-funes" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Colegios en Funes</Link>
             <Link href="/inmobiliaria-roldan" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Inmobiliaria en Roldán</Link>
             <Link href="/guia" prefetch={false} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Guía del comprador</Link>
             <Link href="/tasaciones" className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg text-sm text-gray-700 transition-colors">Tasaciones profesionales</Link>

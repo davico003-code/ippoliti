@@ -44,6 +44,7 @@ const MENCIONES: { nombres: string[]; links: LinkZona[] }[] = [
   { nombres: ['Don Mateo'], links: [{ href: '/barrio-don-mateo-funes', label: 'Barrio Don Mateo, Funes' }] },
   { nombres: ['Los Aromos'], links: [{ href: '/barrio-los-aromos-roldan', label: 'Barrio Los Aromos, Roldán' }] },
   { nombres: ['El Molino'], links: [{ href: '/barrio-el-molino-roldan', label: 'Barrio El Molino, Roldán' }] },
+  { nombres: ['colegio', 'colegios', 'escuela', 'escuelas'], links: [{ href: '/colegios-funes', label: 'Colegios en Funes' }] },
   { nombres: ['barrios privados', 'barrios cerrados', 'barrio privado', 'barrio cerrado', 'countries'], links: [{ href: '/barrios-privados', label: 'Barrios privados de Funes' }] },
   ...BARRIOS.map((b) => ({ nombres: [b.nombre], links: [{ href: `/barrios-privados/${b.slug}`, label: `Barrio ${b.nombre}` }] })),
 ]
