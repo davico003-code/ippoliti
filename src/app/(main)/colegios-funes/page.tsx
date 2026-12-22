@@ -27,6 +27,12 @@ const km = (a: { lat: number; lng: number }, b: { lat: number; lng: number }) =>
 const masCerca = <T extends { lat: number; lng: number }>(de: { lat: number; lng: number }, lista: T[]) =>
   lista.map((x) => ({ x, d: km(de, x) })).sort((a, b) => a.d - b.d)
 
+/** Redondeada a 100 m: los puntos del mapa no dan para más precisión. */
+const distancia = (d: number) => formatDistanceAR(Math.max(0.1, Math.round(d * 10) / 10)).replace(/,0 km$/, ' km')
+
+/** Para vivir: afuera lo comercial y los lotes para desarrollar. */
+const NO_ES_PARA_VIVIR = /comercial|desarrollo|galp[oó]n|\blocal\b|oficina|cochera en venta/i
+
 async function enVenta() {
   // Sin catch en vivo: si el feed falla queda la última versión buena de la página.
   let props: TokkoProperty[] = []
@@ -35,11 +41,17 @@ async function enVenta() {
   } catch (e) {
     if (process.env.NEXT_PHASE !== 'phase-production-build') throw e
   }
+  // La misma propiedad suele estar publicada como casa y como lote: queda una sola.
+  const vistos = new Set<string>()
   return props.flatMap((p) => {
     const lat = parseFloat(p.geo_lat ?? '')
     const lng = parseFloat(p.geo_long ?? '')
     const venta = (p.operations ?? []).some((o) => o.operation_type === 'Sale')
-    return venta && Number.isFinite(lat) && Number.isFinite(lng) ? [{ p, lat, lng }] : []
+    if (!venta || !Number.isFinite(lat) || !Number.isFinite(lng) || NO_ES_PARA_VIVIR.test(tituloVisible(p) || '')) return []
+    const punto = `${lat.toFixed(4)},${lng.toFixed(4)}`
+    if (vistos.has(punto)) return []
+    vistos.add(punto)
+    return [{ p, lat, lng }]
   })
 }
 
@@ -61,13 +73,13 @@ export default async function ColegiosFunesPage() {
 
   const colegios: ColegioConCerca[] = COLEGIOS.map((c) => ({
     ...c,
-    barrios: masCerca(c, barrios).filter(({ d }) => d <= RADIO_KM).slice(0, 3).map(({ x, d }) => ({ href: `/barrios-privados/${x.slug}`, nombre: x.nombre, distancia: formatDistanceAR(d) })),
+    barrios: masCerca(c, barrios).filter(({ d }) => d <= RADIO_KM).slice(0, 3).map(({ x, d }) => ({ href: `/barrios-privados/${x.slug}`, nombre: x.nombre, distancia: distancia(d) })),
     propiedades: masCerca(c, venta).filter(({ d }) => d <= RADIO_KM).slice(0, 3).map(({ x, d }) => ({
       href: `/propiedades/${generatePropertySlug(x.p)}`,
       titulo: tituloVisible(x.p) || x.p.address,
       precio: formatPrice(x.p),
       foto: getMainPhoto(x.p),
-      distancia: formatDistanceAR(d),
+      distancia: distancia(d),
     })),
   }))
 
@@ -141,7 +153,7 @@ export default async function ColegiosFunesPage() {
                   {([['Privada', privado], ['Pública', publico]] as const).map(([rotulo, { x, d }]) => (
                     <td key={rotulo} className="block pt-1 text-gray-800 md:table-cell md:py-3 md:pr-4">
                       <span className="text-gray-600 md:hidden">{rotulo}: </span>
-                      {x.nombre} <span className="font-numeric whitespace-nowrap text-gray-600">a {formatDistanceAR(d)}</span>
+                      {x.nombre} <span className="font-numeric whitespace-nowrap text-gray-600">a {distancia(d)}</span>
                     </td>
                   ))}
                 </tr>
