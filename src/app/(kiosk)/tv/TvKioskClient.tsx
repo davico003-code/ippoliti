@@ -679,10 +679,10 @@ export default function TvKioskClient({
 
         /* Lámina de galería. Parada (lo de base): diseñada sobre 1080 × 1920 (1 px = 1/10,8 vmin).
            Todo lo que hay que leer termina antes del 70 % del alto (abajo tapan las plantas). */
-        .gal-foto { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 5.93vmin; height: 70vmin; overflow: hidden;
+        .gal-foto { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 5.93vmin; height: 64.8vmin; overflow: hidden;
           background: #E7E3DA; }
         .gal-ficha, .gal-pie { font-family: var(--font-montserrat), var(--font-poppins), sans-serif; color: #141413; }
-        .gal-ficha { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 78.89vmin; }
+        .gal-ficha { position: absolute; left: 5.93vmin; right: 5.93vmin; top: 73.7vmin; }
         .gal-lugar, .gal-datos { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
         .gal-lugar { font-weight: 700; font-size: 3.52vmin; line-height: 1.2; letter-spacing: .14em; text-transform: uppercase; color: #17613C; }
         /* Titular largo (22-dic-2026): hasta dos renglones en la parada y tres en la acostada. */

@@ -17,7 +17,6 @@ import {
 import { resolverUbicacion } from '@/lib/ubicacion'
 import { fotoJpgDeLaWeb } from '@/lib/fotos-fijas'
 import { getTarjetasEmprendimientos } from '@/lib/emprendimientos-tarjetas'
-import { rasgosVerificables } from '@/lib/busqueda-propiedades'
 
 interface SlideBase {
   photo: string          // foto de portada
@@ -145,8 +144,9 @@ function tipoEs(p: TokkoProperty): string {
 // "Casa de 4 dormitorios con pileta y galería", "Lote de 1.035 m² en barrio
 // cerrado con club house". Sale de los datos de Hilo y de lo que ya dice el
 // título del aviso; nada inventado. Lo que nombra el titular no se repite abajo.
-const conPileta = (p: TokkoProperty) =>
-  rasgosVerificables(p.comodidades ?? []).length > 0 || /\b(pileta|piscina)\b/i.test(p.publication_title ?? '')
+// La pileta se nombra solo si la dice el título del aviso: en las comodidades también
+// figura la del barrio o la del edificio, y esa no es de la casa.
+const conPileta = (p: TokkoProperty) => /\b(pileta|piscina)\b/i.test(p.publication_title ?? '')
 
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
@@ -177,7 +177,7 @@ function fichaGaleria(p: TokkoProperty): { titular: string; datos: string[] } {
       : !comercial && dice(/apto desarrollo/) ? 'apto desarrollo'
       : tiene(/club house/) ? 'con club house'
       : tiene(/escritura inmediata/) ? 'con escritura inmediata'
-      : tiene(/seguridad|security/) ? 'con seguridad 24 hs' : ''
+      : tiene(/seguridad 24/) ? 'con seguridad 24 hs' : ''
     const servicios = [
       tiene(/cancha de tenis/) ? 'Tenis' : null,
       tiene(/cancha de padel/) ? 'Pádel' : null,
