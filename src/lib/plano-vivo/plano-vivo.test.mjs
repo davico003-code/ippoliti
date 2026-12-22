@@ -107,13 +107,12 @@ const loteDePrueba = (x) => ({
   interior: [{ p: [[x + 2, 4]], m: 6 }, { p: [[x + 8, 4]], m: 24 }, { p: [[x + 8, 28]], m: 6 }, { p: [[x + 2, 28]], m: 24 }],
 })
 
-test('el dibujo pone el frente abajo y dice medidas, rumbo y retiros', () => {
+test('el dibujo dice medidas, rumbo y retiros', () => {
   const d = dibujoDe(['1'], 300, { 1: loteDePrueba(0) })
   assert.equal(d.frente, 10)
   assert.equal(d.fondo, 30)
   assert.equal(d.rumbo, 'sur')
   assert.equal(d.esquina, false)
-  assert.equal(Math.abs(d.norte), 0)
   assert.deepEqual(d.retiros, { frente: 4, resto: 2 })
   const f = d.unidades[0].lados.find((l) => l.frente)
   assert.deepEqual(f.medio, [5, 30])
@@ -133,13 +132,22 @@ test('las medidas de la zona interior, también si viene dibujada al revés', ()
   }
 })
 
-test('con la calle al norte gira el dibujo y la flecha del norte', () => {
+test('con la calle al norte, el frente queda arriba como en el plano', () => {
   const l = loteDePrueba(0)
   l.lados[0].r = 2; l.lados[2].r = 4
   const d = dibujoDe(['1'], 300, { 1: l })
   assert.equal(d.rumbo, 'norte')
-  assert.equal(Math.abs(d.norte), 180)
-  assert.deepEqual(d.unidades[0].lados.find((x) => x.frente).medio, [5, 30])
+  assert.deepEqual(d.unidades[0].lados.find((x) => x.frente).medio, [5, 0])
+})
+
+test('el lote se inclina lo mismo que el plano, y el rumbo también', () => {
+  const l = loteDePrueba(0)
+  l.lados[0].r = 2; l.lados[3].r = 4 // calle al oeste
+  assert.equal(dibujoDe(['1'], 300, { 1: l }).rumbo, 'oeste')
+  const d = dibujoDe(['1'], 300, { 1: l }, 30)
+  assert.equal(d.rumbo, 'suroeste')
+  const [nx, ny] = d.unidades[0].lados.find((x) => x.frente).normal
+  assert.ok(nx < 0 && ny > 0)
 })
 
 test('dos lotes pegados: la línea del medio no lleva medida', () => {
