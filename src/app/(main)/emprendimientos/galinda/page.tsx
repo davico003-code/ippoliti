@@ -38,7 +38,7 @@ const SITIO = 'https://siinmobiliaria.com'
 
 const TITLE = 'Departamentos en venta en Funes · Condominio Galinda!'
 const DESCRIPTION =
-  'Departamentos de 2 y 3 dormitorios en venta en Galinda!, condominio en Funes con pileta, gimnasio y parque propio, más oficinas y locales comerciales. Elegí el piso y mirá cada depto en 3D con su plano y sus metros. Entrega estimada en 2027.'
+  'Departamentos de 2 y 3 dormitorios en venta en Galinda!, condominio en Funes con pileta, gimnasio y parque propio, más un paseo de locales comerciales. Elegí el piso y mirá cada depto en 3D con su plano y sus metros. Entrega estimada en 2027.'
 
 export const metadata: Metadata = {
   title: TITLE,
@@ -129,7 +129,7 @@ const PREGUNTAS: { p: string; r: string }[] = [
   },
   {
     p: '¿Hay oficinas y locales comerciales?',
-    r: `Sí. Queda una oficina, la 03-02, de 51 m², frente a la plazoleta y orientada al norte. En planta baja hay un paseo de locales comerciales; la disponibilidad se consulta por WhatsApp.`,
+    r: 'Las oficinas ya están todas vendidas. En planta baja hay un paseo de locales comerciales; la disponibilidad se consulta por WhatsApp.',
   },
   {
     p: '¿Cuándo se entrega?',
@@ -233,7 +233,7 @@ export default function GalindaPage() {
       <section id="unidades" className="gx-tablas">
         <div className="wrap">
           <p className="rotulo">Todas las unidades</p>
-          <h2>Departamentos de 2 y 3 dormitorios y una oficina, en venta en Funes</h2>
+          <h2>Departamentos de 2 y 3 dormitorios en venta en Funes</h2>
           <p className="bajada">
             Las <span className="num">{U.length}</span> unidades en venta en el condominio Galinda!, agrupadas por tipo y con sus
             metros. El precio se consulta por WhatsApp.
