@@ -1,6 +1,8 @@
 // GA4 event tracking helper
 // Usage: trackEvent('click_whatsapp', { property_id: '123', property_title: 'Casa en Funes' })
 
+import { avisarContactoAMeta } from '@/lib/meta-contacto'
+
 declare global {
   interface Window {
     gtag?: (...args: unknown[]) => void
@@ -25,6 +27,12 @@ export function trackEvent(eventName: string, params?: Record<string, string | n
  */
 export function trackFbEvent(eventName: string, params?: Record<string, string | number | string[]>, eventId?: string) {
   if (typeof window === 'undefined') return
+  // Contact (tocó WhatsApp, llamar o pedir visita) sale por dos caminos con el
+  // MISMO id: el píxel y nuestro servidor (lib/meta-contacto.ts). Meta cuenta uno.
+  if (eventName === 'Contact') {
+    eventId = eventId ?? idEventoMeta()
+    avisarContactoAMeta(eventId, params)
+  }
   if (window.fbq) {
     if (eventId) window.fbq('track', eventName, params, { eventID: eventId })
     else window.fbq('track', eventName, params)
