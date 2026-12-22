@@ -18,6 +18,7 @@ export default function DetallePlano({
   planoUrl,
   planoLoteoUrl,
   previewUrl,
+  disponiblesUrl,
   destacada,
   destacadaTitular,
 }: {
@@ -26,6 +27,8 @@ export default function DetallePlano({
   planoUrl: string | null;
   planoLoteoUrl?: string | null;
   previewUrl: string | null;
+  /** El plano interactivo con lo disponible marcado, si el barrio lo tiene. */
+  disponiblesUrl?: string | null;
   destacada?: string | null;
   destacadaTitular?: string;
 }) {
@@ -70,11 +73,22 @@ export default function DetallePlano({
                   Mirá la distribución de lotes, amenities y espacios comunes en detalle.
                 </p>
                 <div className="flex flex-wrap gap-3">
+                  {disponiblesUrl && (
+                    <Link
+                      href={disponiblesUrl}
+                      className="inline-flex items-center gap-2 rounded-full bg-[#1A5C38] px-5 py-3 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#0F3A23]"
+                      style={{ fontFamily: P }}
+                    >
+                      Ver los disponibles en el plano
+                    </Link>
+                  )}
                   <a
                     href={planoUrl}
                     download
                     onClick={() => trackEvent("barrios_descarga_plano", { slug, kind: "pdf" })}
-                    className="inline-flex items-center gap-2 rounded-full bg-[#1A5C38] px-5 py-3 text-[13.5px] font-semibold text-white transition-colors hover:bg-[#0F3A23]"
+                    className={`inline-flex items-center gap-2 rounded-full px-5 py-3 text-[13.5px] font-semibold transition-colors ${
+                      disponiblesUrl ? "bg-[#F5F8F5] text-[#1A5C38] hover:bg-[#e6efe8]" : "bg-[#1A5C38] text-white hover:bg-[#0F3A23]"
+                    }`}
                     style={{ fontFamily: P }}
                   >
                     <Download size={16} strokeWidth={2} aria-hidden />

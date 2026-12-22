@@ -20,6 +20,8 @@ function isStaticBuild() {
 
 export interface PropertyCardProjection {
   id: number
+  /** Dirección web fija (ver generatePropertySlug). */
+  public_slug?: string | null
   publication_title: string | null
   address: string
   fake_address: string | null
@@ -141,6 +143,7 @@ export function fotosExtraDeCards(cards: PropertyCardProjection[]): Record<strin
 export function projectToCard(p: TokkoProperty): PropertyCardProjection {
   return {
     id: p.id,
+    ...(p.public_slug ? { public_slug: p.public_slug } : {}),
     publication_title: p.publication_title,
     address: p.address,
     fake_address: p.fake_address,

@@ -9,16 +9,17 @@
 //
 // Mantiene: metadata, JSON-LD (Place + Breadcrumb + FAQPage), LandingTracker.
 // Los assets viven en /public/barrios/{slug}/ (NN.webp + plano.pdf + preview),
-// descubiertos al build con fs (getBarrioFotos / getPlanoUrl).
+// listados en src/data/barrios-assets.json (scripts/barrios-assets.mjs).
 
-import fs from "node:fs";
-import path from "node:path";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { BARRIOS, getBarrioBySlug, getBarriosHub } from "@/lib/barrios";
 import { buildBarrioFaqs } from "@/lib/barrios/faq";
 import { getPlanoLoteoUrl, getPlanoUrl } from "@/lib/barrios/planos";
 import { getBarrioFotos, getPlanoPreviewUrl } from "@/lib/barrios/fotos";
+import { assetDelBarrio } from "@/lib/barrios/assets";
+import { getPropiedadesByBarrio, type BarrioPropertiesResult } from "@/lib/tokko/fetch-propiedades-por-barrio";
+import { tienePlanoVivo } from "@/lib/plano-vivo";
 
 import BarrioStockTokko from "@/components/barrios/BarrioStockTokko";
 import BarrioCTAFinal from "@/components/barrios/BarrioCTAFinal";
@@ -31,7 +32,7 @@ import DetalleGaleria from "./_components/DetalleGaleria";
 import DetalleAmenities from "./_components/DetalleAmenities";
 import DetallePlano from "./_components/DetallePlano";
 import DetalleMapaCercanias from "./_components/DetalleMapaCercanias";
-import { recortarDescripcion, tituloConMarca } from '@/lib/seo/metas'
+import { recortarDescripcion, tituloConMarca, tituloDeBarrio } from '@/lib/seo/metas'
 import CompartirPagina from '@/components/CompartirPagina'
 
 const R = "var(--font-raleway), 'Raleway', system-ui, sans-serif";
@@ -50,13 +51,8 @@ export function generateStaticParams() {
 // sharp. Si un barrio nuevo todavía no lo tiene, va la og del sitio: mejor el
 // logo que una tarjeta sin foto.
 function ogDeBarrio(slug: string): { url: string; width: number; height: number } {
-  try {
-    if (fs.existsSync(path.join(process.cwd(), "public", "barrios", slug, "og.jpg"))) {
-      return { url: `/barrios/${slug}/og.jpg`, width: 1200, height: 630 };
-    }
-  } catch {
-    /* entornos sin fs */
-  }
+  const propia = assetDelBarrio(slug, "og.jpg");
+  if (propia) return { url: propia, width: 1200, height: 630 };
   return { url: "/og-image.jpg", width: 1200, height: 630 };
 }
 
@@ -65,9 +61,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!barrio) return {};
   const canonical = `https://siinmobiliaria.com/barrios-privados/${barrio.slug}`;
 
-  const title = barrio.subtitulo
-    ? tituloConMarca(`${barrio.nombre} · ${barrio.subtitulo}`)
-    : barrio.seo.metaTitle;
+  // Lo que la gente escribe en Google ("haras de funes", "la finca 2 funes"),
+  // no el eslogan del barrio: el subtítulo sigue en la página y al compartir.
+  const title = tituloConMarca(tituloDeBarrio(barrio.nombre, !!getPlanoUrl(barrio.slug)));
   // Cortada en el final de una frase (o en palabra entera con "…"): el
   // slice(0, 155) dejaba la tarjeta de WhatsApp y el snippet de Google en
   // "…y legitimó la idea".
@@ -101,9 +97,21 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default function BarrioPage({ params }: Props) {
+/** Lo disponible, ya en el HTML: antes lo pedía el navegador y los buscadores y
+ *  los asistentes de IA leían "Cargando stock…". Si el feed falla, undefined: el
+ *  componente lo pide desde el navegador, como siempre. */
+async function stockDe(slug: string, tipo: "Terreno" | "Casa"): Promise<BarrioPropertiesResult | undefined> {
+  try {
+    return await getPropiedadesByBarrio(slug, tipo);
+  } catch {
+    return undefined;
+  }
+}
+
+export default async function BarrioPage({ params }: Props) {
   const barrio = getBarrioBySlug(params.slug);
   if (!barrio) notFound();
+  const [lotes, casas] = await Promise.all([stockDe(barrio.slug, "Terreno"), stockDe(barrio.slug, "Casa")]);
 
   // Assets procesados (build-time, fs)
   const fotos = getBarrioFotos(barrio.slug);
@@ -217,6 +225,7 @@ export default function BarrioPage({ params }: Props) {
         planoUrl={planoUrl}
         planoLoteoUrl={planoLoteoUrl}
         previewUrl={planoPreview}
+        disponiblesUrl={tienePlanoVivo(barrio.slug) ? `/barrios-privados/${barrio.slug}/disponibles` : null}
         destacada={galeria[0] ?? portada}
         destacadaTitular={barrio.miradaBroker.titular}
       />
@@ -235,7 +244,7 @@ export default function BarrioPage({ params }: Props) {
           >
             Lotes disponibles en {barrio.nombre}
           </h2>
-          <BarrioStockTokko slug={barrio.slug} nombre={barrio.nombre} tipo="Terreno" />
+          <BarrioStockTokko slug={barrio.slug} nombre={barrio.nombre} tipo="Terreno" inicial={lotes} />
         </section>
 
         <section>
@@ -245,7 +254,7 @@ export default function BarrioPage({ params }: Props) {
           >
             Casas en venta en {barrio.nombre}
           </h2>
-          <BarrioStockTokko slug={barrio.slug} nombre={barrio.nombre} tipo="Casa" />
+          <BarrioStockTokko slug={barrio.slug} nombre={barrio.nombre} tipo="Casa" inicial={casas} />
         </section>
 
         {/* Compartir la ficha del barrio: la eligen familias, y se la pasan por

@@ -22,6 +22,7 @@ const COLUMNS: { title: string; links: { label: string; href: string }[] }[] = [
       { label: 'Comprar en Funes y Roldán', href: '/propiedades?operacion=venta' },
       { label: 'Alquilar en Funes y Roldán', href: '/propiedades?operacion=alquiler' },
       { label: 'Alquileres temporarios', href: '/alquileres-temporarios' },
+      { label: 'Todas, por zona', href: '/todas-las-propiedades' },
       { label: 'Emprendimientos', href: '/emprendimientos' },
       { label: 'Vender tu propiedad', href: '/vender' },
       { label: 'Tasar tu casa online', href: '/tasar' },

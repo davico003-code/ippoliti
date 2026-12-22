@@ -53,7 +53,7 @@ function PropertyCard({ property }: { property: TokkoProperty }) {
         </div>
         <div className="p-3 flex-1 flex flex-col">
           {property.type?.name && (
-            <p className="text-brand-600 text-[10px] font-bold uppercase tracking-widest mb-1">
+            <p className="text-[#1A5C38] text-[10px] font-bold uppercase tracking-widest mb-1">
               {translatePropertyType(property.type.name)}
             </p>
           )}
@@ -84,7 +84,7 @@ function PropertyCard({ property }: { property: TokkoProperty }) {
             )}
           </div>
           <div className="mt-auto flex items-center justify-between">
-            <span className="text-brand-600 font-black text-lg font-numeric">{price}</span>
+            <span className="text-[#1A5C38] font-black text-lg font-numeric">{price}</span>
             <PropertyShareButton
               propertyId={property.id}
               slug={slug}
@@ -107,7 +107,7 @@ export default function PropertyGrid({ properties }: { properties: TokkoProperty
     return (
       <div className="text-center py-16">
         <p className="text-gray-500">No se encontraron propiedades en esta zona actualmente.</p>
-        <Link href="/propiedades" className="text-brand-600 font-semibold mt-3 inline-block hover:text-brand-700">
+        <Link href="/propiedades" className="text-[#1A5C38] font-semibold mt-3 inline-block hover:text-brand-700">
           Ver todas las propiedades →
         </Link>
       </div>

@@ -15,6 +15,16 @@ export function tituloConMarca(titulo: string): string {
   return t.length + MARCA.length <= LARGO_TITULO ? `${t}${MARCA}` : t
 }
 
+/** "Aguadas, Funes: lotes y casas en venta y plano": nombre, ciudad y lo que hay,
+ *  con todo lo que entre en el largo de Google. */
+export function tituloDeBarrio(nombre: string, conPlano: boolean): string {
+  const lugar = /funes/i.test(nombre) ? nombre : `${nombre}, Funes`
+  const base = `${lugar}: lotes y casas en venta`
+  const colas = conPlano ? [', plano y fotos', ' y plano'] : [' y fotos']
+  const cola = colas.find((c) => base.length + c.length <= LARGO_TITULO) ?? ''
+  return `${base}${cola}`
+}
+
 /** Corta antes del límite: en el último punto si deja al menos 60 % del texto;
  *  si no, en la última palabra entera, con "…". */
 export function recortarDescripcion(texto: string, max = LARGO_DESCRIPCION): string {
