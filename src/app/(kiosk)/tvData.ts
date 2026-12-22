@@ -153,7 +153,7 @@ const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? un
 const unir = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`)
 
 // El número no queda solo al final del renglón: "930 m²", "24 hs" y "Ruta 9" van pegados.
-const sinCortarNumeros = (t: string) => t.replace(/(\d) (?=m²|hs)/g, '$1\u00a0').replace(/(Ruta|Av\.) /g, '$1\u00a0')
+const sinCortarNumeros = (t: string) => t.replace(/(\d) (?=m²|hs|dormitorio)/g, '$1\u00a0').replace(/(Ruta|Av\.) /g, '$1\u00a0')
 
 // Hasta dos atractivos, los que más pesan primero.
 const MAX_ATRACTIVOS = 2
