@@ -4,6 +4,7 @@
 // (botón "Girar" si quedó para el otro lado). Solo acá va la placa "¿Cuánto vale
 // tu casa?" con el QR a la tasación. Ver TvKioskClient.
 
+import { esNavidad } from '../navidad'
 import { getSlides } from '../tvData'
 import TvKioskClient from '../tv/TvKioskClient'
 
@@ -11,5 +12,5 @@ export const revalidate = 1800
 
 export default async function TvVerticalPage() {
   const { slides, respaldos } = await getSlides({ conTasar: true, conEmprendimientos: true })
-  return <TvKioskClient slides={slides} respaldos={respaldos} vertical />
+  return <TvKioskClient slides={slides} respaldos={respaldos} vertical navidad={esNavidad()} />
 }

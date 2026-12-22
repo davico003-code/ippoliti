@@ -27,6 +27,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RespaldosJpg, Slide, SlideEmprendimiento, SlidePropiedad, SlideTasar } from '../tvData'
+import DecoracionNavidad, { CSS_NAVIDAD, PapaNoel } from './DecoracionNavidad'
+import PapaNoelSaluda, { CSS_SALUDA } from './PapaNoelSaluda'
 
 const FOTO_MS = 4000
 const FUNDIDO_MS = 1600 // cruce entre fotos; el movimiento dura la foto + su salida
@@ -156,10 +158,12 @@ export default function TvKioskClient({
   slides,
   respaldos,
   vertical = false,
+  navidad = false,
 }: {
   slides: Slide[]
   respaldos: RespaldosJpg
   vertical?: boolean
+  navidad?: boolean
 }) {
   // Un paso cada FOTO_MS: FOTOS_POR_CASA pasos por casa.
   const [paso, setPaso] = useState(0)
@@ -390,13 +394,15 @@ export default function TvKioskClient({
 
   return (
     <main
-      className={`tv-root${vertical ? ' tv-modo-vertical' : ''}${alReves ? ' tv-al-reves' : ''}${crema ? ' tv-crema' : ''}`}
+      className={`tv-root${vertical ? ' tv-modo-vertical' : ''}${alReves ? ' tv-al-reves' : ''}${crema ? ' tv-crema' : ''}${navidad ? ' tv-navidad' : ''}`}
       onClick={entrarPantallaCompleta}
     >
       <div className="tv-stage">
       {/* La foto como un cuadro con margen; sus fotos pasan como siempre. */}
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
+        {navidad && <PapaNoel />}
+        {navidad && <PapaNoelSaluda />}
         {botonGirar}
       </section>
 
@@ -447,6 +453,7 @@ export default function TvKioskClient({
         <img src="/logo-si-inmobiliaria.svg" alt="SI INMOBILIARIA" />
         <span>siinmobiliaria.com</span>
       </footer>
+      {navidad && <DecoracionNavidad vertical={vertical} />}
 
       {/* Emprendimiento: un momento aparte, a pantalla completa (David, 22-oct-2026:
           "debería ser más distinta la sección de cada emprendimiento"). */}
@@ -738,6 +745,7 @@ export default function TvKioskClient({
         @media (prefers-reduced-motion: reduce) {
           .tv-kb-a, .tv-kb-b, .tv-in, .tv-layer, .gal-mini:after { animation: none !important; transition: none !important; }
         }
+        ${navidad ? CSS_NAVIDAD + CSS_SALUDA : ''}
       ` }} />
     </main>
   )
