@@ -70,5 +70,9 @@ export const CSS_SALUDA = `
     transform: translate3d(0, 105%, 0); transition: transform ${SUBE_MS}ms cubic-bezier(.4,0,1,1); }
   .nav-saluda-on { transform: none; transition-timing-function: cubic-bezier(.2,1.3,.4,1); }
   .nav-saluda canvas { display: block; width: 100%; height: auto; }
-  @media (orientation: landscape) { .tv-root:not(.tv-modo-vertical) .nav-saluda { width: 50vmin; } }
+  /* Acostada: abajo a la izquierda (David, 22-dic-2026), espejado para que mire hacia el precio. */
+  @media (orientation: landscape) {
+    .tv-root:not(.tv-modo-vertical) .nav-saluda { right: auto; left: 0; width: 50vmin; }
+    .tv-root:not(.tv-modo-vertical) .nav-saluda canvas { transform: scaleX(-1); }
+  }
 `
