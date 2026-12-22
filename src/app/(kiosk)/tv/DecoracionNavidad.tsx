@@ -1,4 +1,4 @@
-// Guirnalda con luces sobre las dos teles (imágenes de scripts/navidad). Las
+// Guirnalda con luces en las esquinas de arriba de las dos teles (imágenes de scripts/navidad). Las
 // luces son tres imágenes que titilan por turnos: solo cambia la opacidad, que
 // es lo único que el navegador viejo de la tele mueve sin trabarse. Mismas
 // reglas que TvKioskClient: nada de inset, gap ni aspect-ratio.
@@ -49,7 +49,7 @@ export const CSS_NAVIDAD = `
   @keyframes navTitila { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 
   /* El logo de los emprendimientos baja para que no lo tape la guirnalda. */
-  .tv-navidad .tv-show-si { top: 35vmin; right: 9vmin; }
+  .tv-navidad .tv-show-si { top: 24vmin; right: 9vmin; }
   .tv-navidad .tv-show-marco { display: none; }
   @media (prefers-reduced-motion: reduce) { .nav-luz { animation: none; } .nav-trineo { display: none; } }
 `

@@ -28,6 +28,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RespaldosJpg, Slide, SlideEmprendimiento, SlidePropiedad, SlideTasar } from '../tvData'
 import DecoracionNavidad, { CSS_NAVIDAD, PapaNoel } from './DecoracionNavidad'
+import PapaNoelSaluda, { CSS_SALUDA } from './PapaNoelSaluda'
 
 const FOTO_MS = 4000
 const FUNDIDO_MS = 1600 // cruce entre fotos; el movimiento dura la foto + su salida
@@ -139,15 +140,14 @@ function encogerFicha(caja: HTMLElement) {
 // así no queda un hueco entre los datos y las fotos. Parada (o /tv en una
 // pantalla parada): mandan las medidas del CSS.
 const MARGEN = 5.93 // vmin, el de la foto
-const MARGEN_NAVIDAD = 13 // vmin: la ficha arranca debajo de la guirnalda
 const ANTES_DE_LA_TIRA = 4.4 // vmin
 const ANTES_DEL_PIE = 3 // vmin
-function centrarEnLaColumna(ficha: HTMLElement, tira: HTMLElement | null, pie: HTMLElement | null, margen: number) {
+function centrarEnLaColumna(ficha: HTMLElement, tira: HTMLElement | null, pie: HTMLElement | null) {
   ficha.style.top = ''
   if (tira) tira.style.top = ''
   if (!pie || !window.matchMedia('(orientation: landscape)').matches) return
   const vmin = Math.min(window.innerWidth, window.innerHeight) / 100
-  const arriba = margen * vmin
+  const arriba = MARGEN * vmin
   const alto = ficha.offsetHeight + (tira ? ANTES_DE_LA_TIRA * vmin + tira.offsetHeight : 0)
   const top = Math.max(arriba, arriba + (pie.offsetTop - ANTES_DEL_PIE * vmin - arriba - alto) / 2)
   ficha.style.top = `${top}px`
@@ -321,8 +321,8 @@ export default function TvKioskClient({
   useEffect(() => {
     if (!ficha.current) return
     encogerFicha(ficha.current)
-    if (!vertical) centrarEnLaColumna(ficha.current, tira.current, pie.current, navidad ? MARGEN_NAVIDAD : MARGEN)
-  }, [fichaS, medida, vertical, navidad])
+    if (!vertical) centrarEnLaColumna(ficha.current, tira.current, pie.current)
+  }, [fichaS, medida, vertical])
 
   if (slides.length === 0) {
     return (
@@ -402,6 +402,7 @@ export default function TvKioskClient({
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
         {navidad && <PapaNoel />}
+        {navidad && <PapaNoelSaluda />}
         {botonGirar}
       </section>
 
@@ -743,7 +744,7 @@ export default function TvKioskClient({
         @media (prefers-reduced-motion: reduce) {
           .tv-kb-a, .tv-kb-b, .tv-in, .tv-layer, .gal-mini:after { animation: none !important; transition: none !important; }
         }
-        ${navidad ? CSS_NAVIDAD : ''}
+        ${navidad ? CSS_NAVIDAD + CSS_SALUDA : ''}
       ` }} />
     </main>
   )
