@@ -140,32 +140,77 @@ function tipoEs(p: TokkoProperty): string {
 }
 
 // Ficha de galería (David, 5-nov-2026; la acostada, 6-nov): un titular que diga
-// QUÉ es ("Casa con pileta", "Lote de 930 m²") y una línea de datos, siempre con
-// los m² TOTALES. Pileta: las comodidades de HILO o lo dice el título (la misma
-// regla del buscador). Si el titular ya nombra los dormitorios, los datos
-// llevan los baños.
+// QUÉ es y una línea de datos, siempre con los m² TOTALES. Desde el 22-dic-2026
+// el titular es más largo y vende ("no me gustan esos títulos, no venden"):
+// "Casa de 4 dormitorios con pileta y galería", "Lote de 1.035 m² en barrio
+// cerrado con club house". Sale de los datos de Hilo y de lo que ya dice el
+// título del aviso; nada inventado. Lo que nombra el titular no se repite abajo.
 const conPileta = (p: TokkoProperty) =>
   rasgosVerificables(p.comodidades ?? []).length > 0 || /\b(pileta|piscina)\b/i.test(p.publication_title ?? '')
 
 const cuantos = (n: number, uno: string, varios: string) => `${n} ${n === 1 ? uno : varios}`
 
+const unir = (xs: string[]) => (xs.length < 2 ? xs.join('') : `${xs.slice(0, -1).join(', ')} y ${xs[xs.length - 1]}`)
+
+// El número no queda solo al final del renglón: "930 m²", "24 hs" y "Ruta 9" van pegados.
+const sinCortarNumeros = (t: string) => t.replace(/(\d) (?=m²|hs)/g, '$1\u00a0').replace(/(Ruta|Av\.) /g, '$1\u00a0')
+
+// Hasta dos atractivos, los que más pesan primero.
+const MAX_ATRACTIVOS = 2
+
 function fichaGaleria(p: TokkoProperty): { titular: string; datos: string[] } {
   const lote = getLotSurface(p)
+  const titulo = normalizar(p.publication_title ?? '')
+  const comodidades = (p.comodidades ?? []).map(normalizar)
+  const tiene = (re: RegExp) => comodidades.some((c) => re.test(c))
+  const dice = (re: RegExp) => re.test(titulo)
+
   if (p.type?.id === TIPO_LOTE) {
-    return { titular: lote ? `Lote de ${m2(lote)} m²` : 'Lote', datos: p.barrio_cerrado ? ['Barrio cerrado'] : [] }
+    const comercial = dice(/\bcomercial/)
+    const base = `${dice(/^dos lotes/) ? 'Dos lotes' : comercial ? 'Lote comercial' : 'Lote'}${lote ? ` de ${m2(lote)} m²` : ''}${dice(/^dos lotes/) && lote ? ' cada uno' : ''}`
+    const donde = dice(/canal central/) ? 'sobre el canal central'
+      : dice(/\besquina\b/) ? 'en esquina'
+      : dice(/av\.? illia/) ? 'sobre Av. Illia'
+      : dice(/ruta 9/) ? 'sobre Ruta 9'
+      : p.barrio_cerrado ? 'en barrio cerrado' : ''
+    const gancho = tiene(/vista al lago/) || dice(/vista al lago/) ? 'con vista al lago'
+      : !comercial && dice(/apto desarrollo/) ? 'apto desarrollo'
+      : tiene(/club house/) ? 'con club house'
+      : tiene(/escritura inmediata/) ? 'con escritura inmediata'
+      : tiene(/seguridad|security/) ? 'con seguridad 24 hs' : ''
+    const servicios = [
+      tiene(/cancha de tenis/) ? 'Tenis' : null,
+      tiene(/cancha de padel/) ? 'Pádel' : null,
+      tiene(/cancha de futbol/) ? 'Fútbol' : null,
+      tiene(/\b(pool|pileta|piscina)\b/) ? 'Pileta' : null,
+      tiene(/\bgym\b/) ? 'Gimnasio' : null,
+    ].filter((x): x is string => !!x).slice(0, 3)
+    const datos = servicios.length ? servicios : p.barrio_cerrado && donde !== 'en barrio cerrado' ? ['Barrio cerrado'] : []
+    return { titular: sinCortarNumeros([base, donde, gancho].filter(Boolean).join(' ')), datos }
   }
+
   const casa = p.type?.id === 3
   const dorm = p.suite_amount || 0
   const banos = p.bathroom_amount || 0
   const total = getTotalSurface(p)
-  const pileta = conPileta(p)
-  const dormEnTitular = casa && !pileta && dorm > 0
-  const titular = pileta
-    ? `${casa ? 'Casa' : 'Depto.'} con pileta`
-    : dormEnTitular ? `Casa de ${cuantos(dorm, 'dormitorio', 'dormitorios')}` : casa ? 'Casa' : 'Departamento'
+  const tipo = casa ? 'Casa' : dice(/^duplex/) ? 'Dúplex' : 'Departamento'
+  const estrenar = dice(/a estrenar/) ? ' a estrenar' : ''
+  const base = `${tipo}${dorm > 0 ? ` de ${cuantos(dorm, 'dormitorio', 'dormitorios')}` : ''}${estrenar}`
+  const atractivos = [
+    conPileta(p) ? (dice(/pileta climatizada/) ? 'pileta climatizada' : dice(/pileta propia/) ? 'pileta propia' : 'pileta') : null,
+    dice(/casa de caseros/) ? 'casa de caseros' : null,
+    tiene(/vista al lago/) || dice(/vista al lago/) ? 'vista al lago' : null,
+    tiene(/quincho/) || dice(/quincho/) ? 'quincho' : null,
+    !casa && (tiene(/terrace|terraza/) || dice(/terraza/)) ? 'terraza' : null,
+    dice(/\bparque\b/) ? 'parque' : null,
+    tiene(/gallery|galeria/) || dice(/galeria/) ? 'galería' : null,
+    tiene(/parrill|barbecue/) ? 'parrilla' : null,
+    casa && tiene(/garden|jardin/) ? 'jardín' : null,
+  ].filter((x): x is string => !!x).slice(0, MAX_ATRACTIVOS)
+  const esquina = dice(/\besquina\b/) ? ' en esquina' : ''
+  const titular = sinCortarNumeros(`${base}${esquina}${atractivos.length ? ` con ${unir(atractivos)}` : ''}`)
   const datos = [
-    !dormEnTitular && dorm > 0 ? cuantos(dorm, 'dormitorio', 'dormitorios') : null,
-    dormEnTitular && banos > 0 ? cuantos(banos, 'baño', 'baños') : null,
+    banos > 0 ? cuantos(banos, 'baño', 'baños') : null,
     total ? `${m2(total)} m²` : null,
     casa && lote && (!total || lote > total) ? `lote ${m2(lote)} m²` : null,
   ].filter((x): x is string => !!x)
