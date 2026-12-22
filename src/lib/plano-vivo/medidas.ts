@@ -1,5 +1,5 @@
-// El dibujo acotado de un lote: el frente siempre abajo (sobre la calle), las
-// medidas de cada lado y la zona que queda dentro de los retiros.
+// El dibujo acotado de un lote, orientado igual que en el plano del barrio (el
+// norte siempre arriba, la calle donde está): las medidas de cada lado y la zona que queda dentro de los retiros.
 
 import type { CotaDibujo, DibujoLote, LadoDibujo, Punto } from './tipos'
 
@@ -45,8 +45,9 @@ const cerca = (p: Punto, q: Punto) => Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.4
  * Dibujo de los lotes de un aviso, o null si algo no cierra: lote que no está,
  * frente que no se puede saber o superficie publicada que no es la del lote.
  * Una medida equivocada es peor que ninguna.
+ * `giroPlano`: grados antihorarios entre la mensura y el plano del barrio.
  */
-export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: Mensura | null): DibujoLote | null {
+export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: Mensura | null, giroPlano = 0): DibujoLote | null {
   const datos = lotes.map((l) => mensura?.[l])
   if (!datos.length || datos.some((d) => !d) || !m2Publicado) return null
   const unidades = datos as LoteMensura[]
@@ -59,8 +60,8 @@ export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: M
   if (calles.some((c) => !c.length)) return null
   const frente = calles[0][0]
 
-  // Girar para que el frente mire para abajo. En la pantalla la y crece hacia abajo.
-  const giro = -Math.PI / 2 - Math.atan2(frente.normal[1], frente.normal[0])
+  // En la pantalla la y crece hacia abajo.
+  const giro = (giroPlano * Math.PI) / 180
   const [cos, sen] = [Math.cos(giro), Math.sin(giro)]
   const girar = ([x, y]: Punto): Punto => [x * cos - y * sen, -(x * sen + y * cos)]
   const puntos = todos.flat().flatMap((s) => s.puntos.map(girar))
@@ -93,8 +94,8 @@ export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: M
   // Fondo: solo en lotes de cuatro lados con los dos costados casi iguales.
   const i = todos[0].indexOf(frente), n = todos[0].length
   const [c1, c2] = [todos[0][(i + 1) % n].m, todos[0][(i + n - 1) % n].m]
-  const azimut = (Math.atan2(frente.normal[0], frente.normal[1]) * 180) / Math.PI
-  const norte = girar([0, 1])
+  const [fx, fy] = girar(frente.normal)
+  const azimut = (Math.atan2(fx, -fy) * 180) / Math.PI
   return {
     ancho: red(Math.max(...puntos.map((p) => p[0])) - x0),
     alto: red(Math.max(...puntos.map((p) => p[1])) - y0),
@@ -103,7 +104,6 @@ export function dibujoDe(lotes: string[], m2Publicado: number | null, mensura: M
     fondo: n === 4 && Math.abs(c1 - c2) < 1 ? (c1 + c2) / 2 : null,
     rumbo: RUMBOS[Math.round(((azimut + 360) % 360) / 45) % 8],
     esquina: calles[0].some((s) => Math.abs(s.normal[0] * frente.normal[0] + s.normal[1] * frente.normal[1]) < 0.7),
-    norte: Math.round((Math.atan2(norte[0], -norte[1]) * 180) / Math.PI),
     retiros: parejo ? { frente: Math.round(frente.r * 10) / 10, resto: Math.round(otros[0]) } : null,
   }
 }

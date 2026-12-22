@@ -1,8 +1,11 @@
 import 'server-only'
 import type { Mensura } from './medidas'
 
-/** Barrios con mensura cargada en Hilo. */
-const CON_MENSURA = ['vida-lagoon']
+/**
+ * Barrios con mensura cargada en Hilo y cuántos grados (antihorarios) está
+ * girado su plano respecto de ella. Vida Lagoon: medido sobre los 944 lotes.
+ */
+export const GIRO_DEL_PLANO: Record<string, number> = { 'vida-lagoon': 11.5 }
 
 /**
  * Medidas de los lotes publicados. La mensura completa vive en Hilo (este
@@ -11,7 +14,7 @@ const CON_MENSURA = ['vida-lagoon']
  */
 export async function getMensura(slug: string, lotes: string[]): Promise<Mensura | null> {
   const secret = process.env.HILO_INGEST_SECRET
-  if (!CON_MENSURA.includes(slug) || !lotes.length || !secret) return null
+  if (!Object.hasOwn(GIRO_DEL_PLANO, slug) || !lotes.length || !secret) return null
   const base = process.env.HILO_LEADS_URL || 'https://meethilo.com'
   const pedido = Array.from(new Set(lotes)).sort().join(',')
   try {

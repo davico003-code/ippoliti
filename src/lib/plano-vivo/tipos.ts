@@ -12,7 +12,7 @@ export interface LadoDibujo extends CotaDibujo {
   compartido: boolean
 }
 
-/** En metros, con el frente abajo. Ver medidas.ts. */
+/** En metros, orientado como el plano: el norte arriba. Ver medidas.ts. */
 export interface DibujoLote {
   ancho: number
   alto: number
@@ -21,8 +21,6 @@ export interface DibujoLote {
   fondo: number | null
   rumbo: string
   esquina: boolean
-  /** Grados que hay que girar una flecha que apunta arriba para que marque el norte. */
-  norte: number
   retiros: { frente: number; resto: number } | null
 }
 

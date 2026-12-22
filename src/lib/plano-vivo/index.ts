@@ -9,7 +9,7 @@ import {
 } from '@/lib/tokko'
 import { lotesDePublicacion } from './lotes'
 import { dibujoDe } from './medidas'
-import { getMensura } from './mensura'
+import { getMensura, GIRO_DEL_PLANO } from './mensura'
 import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
 import vidaLagoon from './datos/vida-lagoon.json'
 import vidaClub from './datos/vida-club-de-campo.json'
@@ -112,7 +112,7 @@ export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null
     .map((p) => aItem(priorizarOperacion(p, 'Sale'), plano.datos))
     .sort((a, b) => (a.monto ?? Infinity) - (b.monto ?? Infinity))
   const mensura = await getMensura(slug, items.filter((i) => i.esLote).flatMap((i) => i.lotes))
-  for (const i of items) if (i.esLote) i.dibujo = dibujoDe(i.lotes, i.m2, mensura)
+  for (const i of items) if (i.esLote) i.dibujo = dibujoDe(i.lotes, i.m2, mensura, GIRO_DEL_PLANO[slug])
   return {
     slug,
     nombre: plano.nombre,
