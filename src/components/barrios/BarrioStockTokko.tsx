@@ -63,16 +63,20 @@ interface Props {
   nombre: string
   tipo: 'Terreno' | 'Casa' | 'Departamento' | 'Todos'
   title?: string
+  /** Lo que ya trajo el servidor (va en el HTML). Sin esto, lo pide el navegador. */
+  inicial?: { properties: TokkoProperty[]; vendidas: TokkoProperty[] }
 }
 
-export default function BarrioStockTokko({ slug, nombre, tipo, title }: Props) {
-  const [properties, setProperties] = useState<TokkoProperty[]>([])
-  const [vendidas, setVendidas] = useState<TokkoProperty[]>([])
-  const [loading, setLoading] = useState(true)
+export default function BarrioStockTokko({ slug, nombre, tipo, title, inicial }: Props) {
+  const [properties, setProperties] = useState<TokkoProperty[]>(inicial?.properties ?? [])
+  const [vendidas, setVendidas] = useState<TokkoProperty[]>(inicial?.vendidas ?? [])
+  const [loading, setLoading] = useState(!inicial)
   const [error, setError] = useState<string | null>(null)
   const [tracked, setTracked] = useState(false)
 
+  const traido = !!inicial
   useEffect(() => {
+    if (traido) return
     let active = true
     setLoading(true)
     setError(null)
@@ -97,7 +101,7 @@ export default function BarrioStockTokko({ slug, nombre, tipo, title }: Props) {
     return () => {
       active = false
     }
-  }, [slug, tipo])
+  }, [slug, tipo, traido])
 
   useEffect(() => {
     if (!loading && properties.length > 0 && !tracked) {

@@ -3,7 +3,7 @@ import type { MetadataRoute } from 'next'
 import { getProperties, generatePropertySlug, sanitizeProperty, type TokkoProperty } from '@/lib/tokko'
 import { getAllPosts } from '@/lib/blog'
 import { getDevelopments, generateDevSlug } from '@/lib/developments'
-import { BARRIOS } from '@/lib/barrios'
+import { BARRIOS, barrioSlugDeLaPropiedad } from '@/lib/barrios'
 import { detectarEdificios } from '@/lib/edificios'
 import { CLUSTERS, clusterUrl, filterForCluster } from '@/lib/clusters'
 import { esIndexableTasar, mercadoDe } from '@/lib/seo/tasar'
@@ -58,6 +58,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fija('/alquiler-roldan', 'weekly', 0.8),
     fija('/alquileres-temporarios', 'weekly', 0.7),
     fija('/hausing', 'weekly', 0.8),
+    fija('/todas-las-propiedades', 'daily', 0.7),
     fija('/informes', 'weekly', 0.7),
     fija('/mercado-inmobiliario-funes', 'weekly', 0.8),
     fija('/guia', 'monthly', 0.9),
@@ -173,6 +174,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     })),
     ...BARRIOS_CON_PLANO_VIVO.map((slug) => ({
       url: `${BASE}/barrios-privados/${slug}/disponibles`,
+      // Lo último que cambió entre lo que muestra el plano.
+      ...conFecha(masNueva(ultimaDe(propertyObjects.filter((p) => barrioSlugDeLaPropiedad(p) === slug)), fechaFija('/barrios-privados/[slug]/disponibles'))),
       changeFrequency: 'daily' as const,
       priority: 0.8,
     })),

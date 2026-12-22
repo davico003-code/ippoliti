@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
+import { tituloConMarca } from '@/lib/seo/metas'
+import BreadcrumbJsonLd from '@/components/seo/BreadcrumbJsonLd'
 import PlanoVivo from '@/components/plano-vivo/PlanoVivo'
 import { BARRIOS_CON_PLANO_VIVO, getPlanoVivo } from '@/lib/plano-vivo'
 
@@ -14,7 +16,8 @@ export function generateStaticParams() {
 export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
   const plano = await getPlanoVivo(params.slug)
   if (!plano) return {}
-  const title = `Disponibles en ${plano.nombre}, Funes | SI INMOBILIARIA`
+  const lugar = /funes/i.test(plano.nombre) ? plano.nombre : `${plano.nombre}, Funes`
+  const title = tituloConMarca(`Plano de ${lugar} con lotes disponibles`)
   const description = `El plano de ${plano.nombre} con todo lo disponible marcado en su lugar: precio y superficie de cada uno.`
   return {
     title,
@@ -27,5 +30,18 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function DisponiblesPage({ params }: { params: { slug: string } }) {
   const plano = await getPlanoVivo(params.slug)
   if (!plano) notFound()
-  return <PlanoVivo plano={plano} />
+  const base = 'https://siinmobiliaria.com'
+  return (
+    <>
+      <BreadcrumbJsonLd
+        items={[
+          { name: 'Inicio', url: base },
+          { name: 'Barrios cerrados', url: `${base}/barrios-privados` },
+          { name: plano.nombre, url: `${base}/barrios-privados/${plano.slug}` },
+          { name: 'Disponibles', url: `${base}/barrios-privados/${plano.slug}/disponibles` },
+        ]}
+      />
+      <PlanoVivo plano={plano} />
+    </>
+  )
 }

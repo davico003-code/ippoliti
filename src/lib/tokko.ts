@@ -80,6 +80,9 @@ export interface TokkoVideo {
 
 export interface TokkoProperty {
   id: number;
+  /** Dirección web fija que manda HILO ("900000592-duplex-en-…"): no cambia
+   *  aunque se rehaga el título. Ver generatePropertySlug. */
+  public_slug?: string | null;
   publication_title: string;
   address: string;
   fake_address: string;
@@ -182,6 +185,7 @@ export function sanitizeProperty(p: TokkoProperty): TokkoProperty {
   // agrupación por edificio. Ver lib/correcciones.ts.
   return corregirTipo({
     id: p.id,
+    ...(p.public_slug ? { public_slug: p.public_slug } : {}),
     // Títulos cargados TODO EN MAYÚSCULAS se pasan a mayúscula/minúscula.
     // No afecta el slug (generatePropertySlug pasa todo a minúsculas).
     publication_title: normalizarTitulo(p.publication_title),
@@ -381,7 +385,14 @@ export function buildPriceConsultWhatsappUrl(property: TokkoProperty, slug: stri
   return urlConsultaWhatsapp(property, (name) => `Hola ${name}! Quiero consultar el precio de la propiedad ${address}${code}.\n\n${url}`)
 }
 
+/**
+ * La dirección de la ficha. Manda la que HILO fijó al publicarla: antes salía
+ * siempre del título, y rehacer un título le cambiaba la dirección (el 2-dic-2026,
+ * 170 de golpe: Google volvió a empezar de cero con esas fichas). El título queda
+ * de respaldo para lo que llegue sin dirección fija.
+ */
 export function generatePropertySlug(property: TokkoProperty): string {
+  if (property.public_slug?.startsWith(`${property.id}-`)) return property.public_slug;
   const base =
     property.publication_title ||
     property.fake_address ||

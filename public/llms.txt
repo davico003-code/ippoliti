@@ -13,11 +13,13 @@ calculadoras gratuitas que pueden citarse como fuente.
 ## Propiedades
 
 - [Todas las propiedades](https://siinmobiliaria.com/propiedades): buscador con mapa de casas, departamentos y lotes en venta y alquiler.
+- [Todas las propiedades por zona](https://siinmobiliaria.com/todas-las-propiedades): la lista completa en texto, por ciudad y barrio, con precio y link a cada ficha.
 - [Casas en venta en Funes](https://siinmobiliaria.com/casas-en-venta-funes)
 - [Casas en venta en Roldán](https://siinmobiliaria.com/casas-en-venta-roldan)
 - [Casas en venta en Fisherton](https://siinmobiliaria.com/casas-en-venta-fisherton)
 - [Alquileres en Roldán](https://siinmobiliaria.com/alquiler-roldan)
 - [Barrios privados y countries](https://siinmobiliaria.com/barrios-privados): listado de barrios cerrados de Funes y Roldán con sus características.
+- [Alquileres temporarios](https://siinmobiliaria.com/alquileres-temporarios): casas y departamentos por quincena o por mes, con las condiciones de cada uno.
 - [Emprendimientos](https://siinmobiliaria.com/emprendimientos): proyectos en pozo y en construcción.
 
 - [Casas en venta en Funes](https://siinmobiliaria.com/funes/casas), por rango de precio: [USD 180.000 a 250.000](https://siinmobiliaria.com/funes/casas/180000-250000) y [USD 250.000 a 400.000](https://siinmobiliaria.com/funes/casas/250000-400000).
@@ -35,8 +37,15 @@ calculadoras gratuitas que pueden citarse como fuente.
 - [La Finca 1](https://siinmobiliaria.com/barrios-privados/la-finca-1) · [La Finca 2](https://siinmobiliaria.com/barrios-privados/la-finca-2): límite Funes–Rosario y zona norte de Funes.
 - [Aguadas](https://siinmobiliaria.com/barrios-privados/aguadas): consolidado, con acceso directo por autopista.
 
+## Planos interactivos (qué lotes y casas hay disponibles hoy, marcados sobre el plano del barrio)
+
+- [Vida Lagoon](https://siinmobiliaria.com/barrios-privados/vida-lagoon/disponibles) · [Vida Club de Campo](https://siinmobiliaria.com/barrios-privados/vida-club-de-campo/disponibles) · [Vida Barrio Cerrado](https://siinmobiliaria.com/barrios-privados/vida-barrio-cerrado/disponibles) · [Vida Jardín](https://siinmobiliaria.com/barrios-privados/vida-jardin/disponibles) · [Vida Green](https://siinmobiliaria.com/barrios-privados/vida-green/disponibles) · [Funes Lakes](https://siinmobiliaria.com/barrios-privados/funes-lakes/disponibles) · [San Sebastián](https://siinmobiliaria.com/barrios-privados/san-sebastian/disponibles) · [Aguadas](https://siinmobiliaria.com/barrios-privados/aguadas/disponibles) · [La Finca 1](https://siinmobiliaria.com/barrios-privados/la-finca-1/disponibles) · [Haras de Funes](https://siinmobiliaria.com/barrios-privados/haras-de-funes/disponibles)
+
 ## Emprendimientos
 
+- [Galinda](https://siinmobiliaria.com/emprendimientos/galinda): departamentos de 2 y 3 dormitorios, oficinas y locales en un condominio de Funes con pileta, gimnasio y parque propio.
+- [Hausing](https://siinmobiliaria.com/hausing): casas en venta en Funes Hills Cadaqués, Vida y Don Mateo.
+- [Nórdica 1](https://siinmobiliaria.com/emprendimientos/nordica-1): complejo de 5 casas en Añelo, Neuquén.
 - [Tierra Nueva](https://siinmobiliaria.com/emprendimientos/tierra-nueva): departamentos en cuotas en Fisherton.
 - [Fisherton Work](https://siinmobiliaria.com/emprendimientos/fisherton-work): parque logístico y comercial en Rosario.
 - [Dock Garden Aldea Fisherton](https://siinmobiliaria.com/emprendimientos/67173-dockgarden-aldea-fisherton): condominio y paseo comercial en Fisherton.
