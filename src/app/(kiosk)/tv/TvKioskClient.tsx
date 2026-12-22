@@ -27,6 +27,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import type { RespaldosJpg, Slide, SlideEmprendimiento, SlidePropiedad, SlideTasar } from '../tvData'
+import DecoracionNavidad, { CSS_NAVIDAD, PapaNoel } from './DecoracionNavidad'
 
 const FOTO_MS = 4000
 const FUNDIDO_MS = 1600 // cruce entre fotos; el movimiento dura la foto + su salida
@@ -138,14 +139,15 @@ function encogerFicha(caja: HTMLElement) {
 // así no queda un hueco entre los datos y las fotos. Parada (o /tv en una
 // pantalla parada): mandan las medidas del CSS.
 const MARGEN = 5.93 // vmin, el de la foto
+const MARGEN_NAVIDAD = 13 // vmin: la ficha arranca debajo de la guirnalda
 const ANTES_DE_LA_TIRA = 4.4 // vmin
 const ANTES_DEL_PIE = 3 // vmin
-function centrarEnLaColumna(ficha: HTMLElement, tira: HTMLElement | null, pie: HTMLElement | null) {
+function centrarEnLaColumna(ficha: HTMLElement, tira: HTMLElement | null, pie: HTMLElement | null, margen: number) {
   ficha.style.top = ''
   if (tira) tira.style.top = ''
   if (!pie || !window.matchMedia('(orientation: landscape)').matches) return
   const vmin = Math.min(window.innerWidth, window.innerHeight) / 100
-  const arriba = MARGEN * vmin
+  const arriba = margen * vmin
   const alto = ficha.offsetHeight + (tira ? ANTES_DE_LA_TIRA * vmin + tira.offsetHeight : 0)
   const top = Math.max(arriba, arriba + (pie.offsetTop - ANTES_DEL_PIE * vmin - arriba - alto) / 2)
   ficha.style.top = `${top}px`
@@ -156,10 +158,12 @@ export default function TvKioskClient({
   slides,
   respaldos,
   vertical = false,
+  navidad = false,
 }: {
   slides: Slide[]
   respaldos: RespaldosJpg
   vertical?: boolean
+  navidad?: boolean
 }) {
   // Un paso cada FOTO_MS: FOTOS_POR_CASA pasos por casa.
   const [paso, setPaso] = useState(0)
@@ -317,8 +321,8 @@ export default function TvKioskClient({
   useEffect(() => {
     if (!ficha.current) return
     encogerFicha(ficha.current)
-    if (!vertical) centrarEnLaColumna(ficha.current, tira.current, pie.current)
-  }, [fichaS, medida, vertical])
+    if (!vertical) centrarEnLaColumna(ficha.current, tira.current, pie.current, navidad ? MARGEN_NAVIDAD : MARGEN)
+  }, [fichaS, medida, vertical, navidad])
 
   if (slides.length === 0) {
     return (
@@ -390,13 +394,14 @@ export default function TvKioskClient({
 
   return (
     <main
-      className={`tv-root${vertical ? ' tv-modo-vertical' : ''}${alReves ? ' tv-al-reves' : ''}${crema ? ' tv-crema' : ''}`}
+      className={`tv-root${vertical ? ' tv-modo-vertical' : ''}${alReves ? ' tv-al-reves' : ''}${crema ? ' tv-crema' : ''}${navidad ? ' tv-navidad' : ''}`}
       onClick={entrarPantallaCompleta}
     >
       <div className="tv-stage">
       {/* La foto como un cuadro con margen; sus fotos pasan como siempre. */}
       <section className="gal-foto">
         {slides.map((sl, i) => (montadas.has(i) ? capas(sl, i) : null))}
+        {navidad && <PapaNoel />}
         {botonGirar}
       </section>
 
@@ -447,6 +452,13 @@ export default function TvKioskClient({
         <img src="/logo-si-inmobiliaria.svg" alt="SI INMOBILIARIA" />
         <span>siinmobiliaria.com</span>
       </footer>
+      {navidad && (
+        <>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/navidad/felices-fiestas.webp" alt="Felices Fiestas" className="nav-saludo" />
+          <DecoracionNavidad vertical={vertical} />
+        </>
+      )}
 
       {/* Emprendimiento: un momento aparte, a pantalla completa (David, 22-oct-2026:
           "debería ser más distinta la sección de cada emprendimiento"). */}
@@ -737,6 +749,7 @@ export default function TvKioskClient({
         @media (prefers-reduced-motion: reduce) {
           .tv-kb-a, .tv-kb-b, .tv-in, .tv-layer, .gal-mini:after { animation: none !important; transition: none !important; }
         }
+        ${navidad ? CSS_NAVIDAD : ''}
       ` }} />
     </main>
   )

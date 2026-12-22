@@ -1,0 +1,113 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:transparent}canvas{display:block}</style><canvas id="c"></canvas>
+<script>
+// Dibuja la guirnalda navideña de las teles (ver guirnalda.py). Todo con semilla fija: sale siempre igual.
+let sem = 7
+const rnd = () => { sem = (sem * 1664525 + 1013904223) % 4294967296; return sem / 4294967296 }
+const entre = (a, b) => a + rnd() * (b - a)
+const FORMAS = {
+  // 1920 × 1080: guirnalda de punta a punta, moño donde termina la foto.
+  acostada: { w: 1920, h: 520,
+    tramos: [
+      [[34, 470], [18, 330], [40, 150], [30, 26]],
+      [[10, 22], [330, 150], [800, 150], [1146, 34]],
+      [[1146, 34], [1370, 112], [1680, 112], [1912, 20]],
+      [[1892, 22], [1888, 80], [1900, 130], [1894, 180]],
+    ],
+    monos: [[1146, 40, 1]],
+    colgantes: [[330, 98, 70, 27, 'r'], [470, 112, 128, 34, 'o'], [600, 118, 62, 25, 'v'], [1010, 72, 84, 25, 'r'], [1500, 90, 26, 17, 'r']] },
+  // 1080 × 1920: moño al medio y las puntas caen a los costados de la foto.
+  parada: { w: 1080, h: 760,
+    tramos: [
+      [[36, 690], [16, 480], [44, 220], [30, 30]],
+      [[1044, 690], [1064, 480], [1036, 220], [1050, 30]],
+      [[12, 26], [170, 160], [390, 150], [540, 48]],
+      [[540, 48], [690, 150], [910, 160], [1068, 26]],
+    ],
+    monos: [[540, 58, 1.25]],
+    colgantes: [[200, 112, 78, 30, 'r'], [310, 124, 142, 38, 'o'], [420, 104, 60, 26, 'v'], [672, 106, 70, 27, 'v'], [775, 124, 128, 36, 'r'], [882, 112, 70, 29, 'o']] },
+}
+const bez = (t, p) => { const u = 1 - t; const f = (k) => u*u*u*p[0][k] + 3*u*u*t*p[1][k] + 3*u*t*t*p[2][k] + t*t*t*p[3][k]
+  const d = (k) => 3*u*u*(p[1][k]-p[0][k]) + 6*u*t*(p[2][k]-p[1][k]) + 3*t*t*(p[3][k]-p[2][k]); return { x: f(0), y: f(1), a: Math.atan2(d(1), d(0)) } }
+const largo = (p) => { let s = 0, q = bez(0, p); for (let i = 1; i <= 60; i++) { const r = bez(i/60, p); s += Math.hypot(r.x-q.x, r.y-q.y); q = r } return s }
+const VERDES = [['#0c2a1b','#123a25','#0f3321'], ['#17502f','#1b5a37','#144a2c'], ['#2a7347','#317d4d','#3a8656'], ['#5f9f70','#4b9163']]
+let c, x
+function ramita(px, py, ang, l, tonos) {
+  x.lineCap = 'round'
+  x.strokeStyle = '#3d2c1c'; x.lineWidth = 1.6
+  x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(ang)*l*.9, py + Math.sin(ang)*l*.9); x.stroke()
+  const n = Math.round(l / 1.7)
+  for (let i = 0; i < n; i++) for (const s of [-1, 1]) {
+    const t = i / n, ln = (15 - t * 6) * entre(.8, 1.15), a = ang + s * entre(.45, .85) * (1 - t * .45)
+    const bx = px + Math.cos(ang)*l*t, by = py + Math.sin(ang)*l*t
+    x.strokeStyle = tonos[Math.floor(rnd() * tonos.length)]; x.lineWidth = entre(1.1, 1.8)
+    x.beginPath(); x.moveTo(bx, by); x.quadraticCurveTo(bx + Math.cos(a)*ln*.6, by + Math.sin(a)*ln*.6 - .6, bx + Math.cos(a)*ln, by + Math.sin(a)*ln + 1); x.stroke()
+  }
+}
+const BOLAS = { r: ['#ff8f86', '#c4222e', '#6d0d18'], o: ['#f7f3ea', '#d9d2c4', '#8f8676'], v: ['#6fc191', '#17613C', '#08301c'] }
+function bola(bx, by, r, tipo) {
+  const [cl, md, os] = BOLAS[tipo]
+  x.save(); x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = r*.5; x.shadowOffsetY = r*.22
+  const g = x.createRadialGradient(bx - r*.35, by - r*.4, r*.05, bx, by, r*1.05)
+  g.addColorStop(0, cl); g.addColorStop(.42, md); g.addColorStop(1, os)
+  x.fillStyle = g; x.beginPath(); x.arc(bx, by, r, 0, 7); x.fill(); x.restore()
+  const b = x.createRadialGradient(bx + r*.2, by + r*.85, 0, bx + r*.2, by + r*.85, r*.9)
+  b.addColorStop(0, 'rgba(255,255,255,.22)'); b.addColorStop(1, 'rgba(255,255,255,0)')
+  x.save(); x.beginPath(); x.arc(bx, by, r, 0, 7); x.clip(); x.fillStyle = b; x.fillRect(bx-r, by-r, 2*r, 2*r); x.restore()
+  x.fillStyle = 'rgba(255,255,255,.8)'; x.beginPath(); x.ellipse(bx - r*.38, by - r*.45, r*.17, r*.1, -.7, 0, 7); x.fill()
+}
+function colgante([bx, by, l, r, tipo]) {
+  x.strokeStyle = 'rgba(245,240,228,.95)'; x.lineWidth = 2; x.beginPath(); x.moveTo(bx, by); x.lineTo(bx, by + l); x.stroke()
+  const g = x.createLinearGradient(bx - r*.25, 0, bx + r*.25, 0); g.addColorStop(0, '#8f8b84'); g.addColorStop(.4, '#f4f2ec'); g.addColorStop(1, '#77736c')
+  bola(bx, by + l + r + r*.18, r, tipo)
+  x.fillStyle = g; x.fillRect(bx - r*.24, by + l - r*.04, r*.48, r*.3)
+}
+function mono(mx, my, k) {
+  x.save(); x.translate(mx, my); x.scale(k, k)
+  x.shadowColor = 'rgba(0,0,0,.4)'; x.shadowBlur = 10; x.shadowOffsetY = 5
+  const rojo = (x0, y0, x1, y1) => { const g = x.createLinearGradient(x0, y0, x1, y1); g.addColorStop(0, '#7d0f1b'); g.addColorStop(.45, '#c9262f'); g.addColorStop(.7, '#dd4a4d'); g.addColorStop(1, '#941521'); return g }
+  for (const s of [-1, 1]) { // puntas
+    x.fillStyle = rojo(0, 0, s*50, 120); x.beginPath(); x.moveTo(0, 0)
+    x.bezierCurveTo(s*10, 40, s*48, 60, s*40, 132); x.lineTo(s*24, 116); x.lineTo(s*6, 136); x.bezierCurveTo(s*14, 80, -s*6, 50, 0, 0); x.fill()
+  }
+  for (const s of [-1, 1]) { // orejas
+    x.fillStyle = rojo(0, 0, s*92, 10); x.beginPath(); x.moveTo(0, 0)
+    x.bezierCurveTo(s*30, -52, s*92, -58, s*94, -16); x.bezierCurveTo(s*96, 34, s*40, 34, 0, 6); x.fill()
+    x.save(); x.shadowColor = 'transparent'; x.fillStyle = '#6b0c16'; x.beginPath(); x.moveTo(s*24, -4)
+    x.bezierCurveTo(s*46, -30, s*80, -34, s*80, -13); x.bezierCurveTo(s*80, 12, s*48, 14, s*24, 0); x.fill()
+    x.strokeStyle = 'rgba(255,190,180,.35)'; x.lineWidth = 2; x.beginPath(); x.moveTo(s*14, -14); x.bezierCurveTo(s*40, -48, s*84, -50, s*88, -18); x.stroke(); x.restore()
+  }
+  x.fillStyle = rojo(-16, -14, 18, 18); x.beginPath(); x.ellipse(0, 0, 17, 20, 0, 0, 7); x.fill(); x.restore()
+}
+// capa: 'base' o 0/1/2 (cada tercio de las luces, para que titilen por turnos)
+window.dibujar = (forma, capa) => {
+  if (forma === 'saludo') { c = document.getElementById('c'); c.width = 980; c.height = 200; x = c.getContext('2d')
+    x.font = '700 136px "Snell Roundhand"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#A81C28'
+    x.fillText('Felices Fiestas', 490, 104); return c.toDataURL('image/png') }
+  const F = FORMAS[forma]; c = document.getElementById('c'); c.width = F.w; c.height = F.h; x = c.getContext('2d')
+  sem = 7
+  if (capa === 'base') {
+    x.save(); x.filter = 'blur(12px)'; x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 46
+    for (const p of F.tramos) { x.beginPath(); x.moveTo(p[0][0], p[0][1]+12); x.bezierCurveTo(p[1][0], p[1][1]+12, p[2][0], p[2][1]+12, p[3][0], p[3][1]+12); x.stroke() }
+    x.restore()
+    VERDES.forEach((tonos, cap) => {
+      if (cap === 2) F.colgantes.forEach(colgante) // el hilo sale de adentro del pino
+      for (const p of F.tramos) { const L = largo(p), n = Math.round(L / [7, 8, 11, 26][cap])
+        for (let i = 0; i <= n; i++) { const q = bez(i/n, p), s = rnd() < .5 ? -1 : 1, d = entre(-9, 9)
+          ramita(q.x + entre(-4, 4), q.y + d, q.a + s*entre(.25, 1.15), [44, 40, 33, 24][cap]*entre(.75, 1.1), tonos) } }
+    })
+    for (const p of F.tramos) { const L = largo(p), n = Math.round(L / 118) // bolitas chicas metidas en el pino
+      for (let i = 0; i < n; i++) { const q = bez((i + .5)/n, p); bola(q.x + entre(-12, 12), q.y + entre(-8, 12), entre(9, 13), ['r', 'o', 'r', 'v'][i % 4]) } }
+    F.monos.forEach((m) => mono(...m))
+  } else {
+    let k = 0; sem = 99
+    for (const p of F.tramos) { const L = largo(p), n = Math.round(L / 40)
+      for (let i = 0; i < n; i++, k++) { const q = bez((i + .5)/n, p), lx = q.x + entre(-20, 20), ly = q.y + entre(-20, 20)
+        if (k % 3 !== capa || F.monos.some((m) => Math.hypot(lx - m[0], ly - m[1]) < 85*m[2])) continue
+        const g = x.createRadialGradient(lx, ly, 0, lx, ly, 26)
+        g.addColorStop(0, 'rgba(255,236,190,.95)'); g.addColorStop(.16, 'rgba(255,214,130,.75)'); g.addColorStop(.45, 'rgba(255,190,90,.22)'); g.addColorStop(1, 'rgba(255,180,80,0)')
+        x.fillStyle = g; x.beginPath(); x.arc(lx, ly, 26, 0, 7); x.fill()
+        x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(lx, ly, 3.6, 0, 7); x.fill() } }
+  }
+  return c.toDataURL('image/png')
+}
+</script>
