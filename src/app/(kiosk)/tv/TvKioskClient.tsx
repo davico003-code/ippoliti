@@ -452,13 +452,7 @@ export default function TvKioskClient({
         <img src="/logo-si-inmobiliaria.svg" alt="SI INMOBILIARIA" />
         <span>siinmobiliaria.com</span>
       </footer>
-      {navidad && (
-        <>
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/navidad/felices-fiestas.webp" alt="Felices Fiestas" className="nav-saludo" />
-          <DecoracionNavidad vertical={vertical} />
-        </>
-      )}
+      {navidad && <DecoracionNavidad vertical={vertical} />}
 
       {/* Emprendimiento: un momento aparte, a pantalla completa (David, 22-oct-2026:
           "debería ser más distinta la sección de cada emprendimiento"). */}

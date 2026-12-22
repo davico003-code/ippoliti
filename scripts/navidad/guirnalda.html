@@ -80,9 +80,6 @@ function mono(mx, my, k) {
 }
 // capa: 'base' o 0/1/2 (cada tercio de las luces, para que titilen por turnos)
 window.dibujar = (forma, capa) => {
-  if (forma === 'saludo') { c = document.getElementById('c'); c.width = 980; c.height = 200; x = c.getContext('2d')
-    x.font = '700 136px "Snell Roundhand"'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#A81C28'
-    x.fillText('Felices Fiestas', 490, 104); return c.toDataURL('image/png') }
   const F = FORMAS[forma]; c = document.getElementById('c'); c.width = F.w; c.height = F.h; x = c.getContext('2d')
   sem = 7
   if (capa === 'base') {

@@ -18,8 +18,4 @@ with sync_playwright() as p:
             nombre = f'{forma}.webp' if capa == 'base' else f'{forma}-luces-{capa + 1}.webp'
             im.save(sale / nombre, quality=86, method=6)
             print(nombre, im.size, (sale / nombre).stat().st_size // 1024, 'KB')
-    # El saludo, en la letra Snell Roundhand de la Mac, recortado al ras.
-    d = pag.evaluate("window.dibujar('saludo')")
-    im = Image.open(io.BytesIO(base64.b64decode(d.split(',')[1])))
-    im.crop(im.getbbox()).save(sale / 'felices-fiestas.webp', quality=90, method=6)
     b.close()
