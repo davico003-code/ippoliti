@@ -895,43 +895,40 @@ En SI INMOBILIARIA vendemos lotes en los mejores barrios de Roldán y Funes, y p
   },
   {
     slug: 'colegios-roldan-funes-guia-familias-que-se-mudan',
-    title: 'Colegios en Roldán y Funes: guía para familias',
+    title: 'Mudarse a Roldán o Funes con chicos: colegios y viajes',
     date: '2026-03-21',
     dateDisplay: '21 de marzo de 2026',
     source: 'SI INMOBILIARIA',
     image: '/blog/images/funes-barrios-arbolados-aerea.webp',
-    summary: 'Los mejores colegios de Roldán y Funes para familias que se mudan. Públicos, privados, distancias y todo lo que tenés que saber.',
+    summary: 'Qué colegios hay en Roldán y en Funes, qué cambia si los chicos van a Fisherton y cómo pesa el viaje al elegir barrio.',
     category: 'Vivir en la zona',
     author: AUTHOR,
-    content: `Una de las primeras preguntas que nos hacen las familias que evalúan comprar en Roldán o Funes es: "¿hay buenos colegios cerca?". La respuesta es sí, y cada vez más.
+    updatedAt: '2026-12-22T12:00:00-03:00',
+    content: `Una de las primeras preguntas de las familias que evalúan comprar en Roldán o en Funes es si hay colegios cerca. Los hay en las dos ciudades, privados y públicos, y conviene mirarlos en el mapa antes de elegir el barrio, porque el viaje de cada mañana pesa más de lo que parece.
 
-La oferta educativa en Roldán
+Colegios en Roldán
 
-Roldán tiene una oferta educativa que creció muchísimo en la última década. En materia de colegios privados, los más reconocidos son el Instituto Inmaculada Concepción (nivel inicial, primario y secundario), el Colegio San José (con orientación técnica) y opciones más nuevas que fueron apareciendo con el crecimiento de la ciudad.
+Entre los privados están el Juan XXIII, que tiene jardín y primaria, y el San José Obrero, que es secundario técnico. Los dos funcionan en Bulevar Estanislao López 935. El Paul Harris, en Entre Ríos 686, tiene secundaria y nivel superior. En Tierra de Sueños está el Colegio Stevenson, con primaria y secundaria.
 
-En el sector público, Roldán cuenta con varias escuelas primarias y secundarias que cubren las distintas zonas de la ciudad. La Escuela Técnica N° 456 es una de las más valoradas por su orientación práctica.
-
-Para nivel inicial, hay varios jardines tanto públicos como privados distribuidos en los distintos barrios. Muchos de los barrios cerrados nuevos tienen convenios con jardines cercanos o transporte escolar organizado por los padres.
+Entre los públicos, la primaria Coronel Manuel Dorrego está en Bulevar Pellegrini 901 y la Pedro Durst, que además tiene jardín, en la zona de Catamarca y la ruta 9. En los barrios más nuevos se sumaron las primarias Héroes de Malvinas y 1402, y las secundarias 730 y 731. La técnica Granaderos de San Lorenzo, la 643, está en Bulevar San Martín 944.
 
 Colegios en Funes
 
-Funes tiene una oferta educativa más amplia, especialmente en el segmento privado. El Colegio Belgrano, el Instituto San Antonio, el Colegio Woodlands y el Northfield School son algunos de los más elegidos por familias ABC1 de la zona.
+Funes tiene 22 colegios contando los jardines de infantes: 11 privados y 11 públicos. Entre los privados que van desde el jardín hasta la secundaria están el Joan Miró, el María Auxiliadora, el Nazaret, el Sol de Funes, el Raúl Arino y el Montessori Funes. La lista completa, con direcciones, teléfonos y los barrios que quedan cerca de cada uno, está en siinmobiliaria.com/colegios-funes.
 
-Varios colegios de Fisherton (que está a pocos minutos de Funes por autopista) también son opciones habituales: el Colegio Inglés, el San Patricio y el Dante Alighieri, entre otros. Muchas familias que viven en Funes llevan a sus hijos a colegios de Fisherton o de la zona norte de Rosario.
+Muchas familias de Funes también miran los colegios de Fisherton, como Los Arroyos y Mirasoles, que quedan cerca del límite con Rosario.
 
-El factor transporte
+El viaje de todos los días
 
-Acá viene un punto clave que pocas inmobiliarias mencionan: si comprás en un barrio cerrado de Roldán y tus hijos van a un colegio en Fisherton, vas a hacer entre 25 y 40 minutos de viaje cada mañana. Multiplicá eso por dos (ida y vuelta) y por cinco días de la semana.
+Si comprás en Roldán y los chicos van a un colegio de Fisherton, el recorrido se hace dos veces por día, cinco días por semana. Antes de decidir, hacelo una mañana de clases a la hora de entrada. Es la única forma de saber cuánto tarda de verdad desde ese barrio.
 
-Muchas familias resuelven esto con combis escolares compartidas que salen desde los barrios. Es un servicio que se organiza entre padres y cuesta entre 40 y 80 mil pesos mensuales por chico. Otras familias directamente eligen colegios más cercanos para evitar el desgaste del viaje diario.
+También vale preguntarles a los vecinos si hay transporte escolar compartido y qué recorrido hace.
 
-Qué barrios están mejor ubicados para familias con chicos
+Por dónde empezar
 
-Si la educación es prioridad, los barrios de Funes cercanos a la Autopista Rosario-Córdoba tienen la ventaja de estar a mitad de camino entre los colegios de la zona y Rosario. Barrios como San Sebastián, Funes Hills y Don Mateo combinan buena ubicación con amenities para familias.
+Si el colegio ya está elegido, el barrio se busca alrededor. Si todavía no, conviene elegir primero el barrio y después visitar los dos o tres colegios más cercanos para preguntar por vacantes, que cambian todos los años.
 
-En Roldán, los barrios más cercanos al centro (como Los Aromos o las zonas céntricas) tienen la ventaja de estar a pocas cuadras de las escuelas locales, lo que permite que los chicos vayan caminando o en bici — algo que en Rosario ya no es tan común.
-
-Si estás buscando una propiedad pensando en tu familia, en SI INMOBILIARIA te podemos asesorar sobre qué barrios tienen la mejor combinación de colegios, seguridad y calidad de vida. Visitá nuestro catálogo de propiedades en siinmobiliaria.com.`,
+En SI INMOBILIARIA te mostramos qué hay en venta cerca del colegio que elijas. Los datos de esta nota salen del padrón oficial de establecimientos educativos de diciembre de 2026.`,
   },
   {
     slug: 'supermercados-comercios-roldan-vivir-sin-auto',

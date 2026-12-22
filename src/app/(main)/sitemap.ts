@@ -67,6 +67,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     fija('/recursos/ajuste-alquiler', 'monthly', 0.8),
     fija('/recursos/costos-de-construccion', 'monthly', 0.8),
     fija('/recursos/mapa-funes', 'monthly', 0.8),
+    fija('/colegios-funes', 'monthly', 0.8),
     fija('/recursos/asistente-obras', 'monthly', 0.8),
     fija('/recursos/analisis-comercial', 'monthly', 0.8),
     // Landings estáticas (no vienen en el feed de Hilo, así que el mapeo de

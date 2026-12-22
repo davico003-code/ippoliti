@@ -63,6 +63,7 @@ const ZONAS: { titulo: string; links: { label: string; href: string }[] }[] = [
       { href: '/terrenos-funes', label: 'Terrenos en Funes' },
       { href: '/barrios-privados', label: 'Barrios privados de Funes' },
       { href: '/barrio-don-mateo-funes', label: 'Barrio Don Mateo' },
+      { href: '/colegios-funes', label: 'Colegios en Funes' },
       { href: '/inmobiliaria-funes', label: 'Inmobiliaria en Funes' },
     ],
   },

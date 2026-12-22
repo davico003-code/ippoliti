@@ -70,6 +70,7 @@ calculadoras gratuitas que pueden citarse como fuente.
 - [Calculadora de costos para alquilar](https://siinmobiliaria.com/recursos/calculadora-alquiler): primer mes, honorarios, sellado y depósito.
 - [Verificación de ajuste de alquiler](https://siinmobiliaria.com/recursos/ajuste-alquiler): cálculo del ajuste con índices oficiales (ICL, IPC, Casa Propia).
 - [Mapa de zonificación de Funes](https://siinmobiliaria.com/recursos/mapa-funes): FOS, FOT, altura y constructibilidad por zona, con calculadora por lote.
+- [Colegios en Funes](https://siinmobiliaria.com/colegios-funes): los 22 colegios de Funes (11 privados y 11 públicos) con niveles, dirección, teléfono, mapa y los barrios privados más cercanos, según el padrón oficial.
 - [Asistente de obras particulares de Funes](https://siinmobiliaria.com/recursos/asistente-obras): cuánto se puede construir, plusvalía, tasa de edificación y trámites.
 - [Análisis comercial de Funes](https://siinmobiliaria.com/recursos/analisis-comercial): qué negocios le faltan a Funes y dónde conviene abrir.
 - [Guía del comprador](https://siinmobiliaria.com/guia): pasos, documentación, escritura y gastos al comprar.
