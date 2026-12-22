@@ -66,7 +66,7 @@ export default function PapaNoelSaluda() {
 }
 
 export const CSS_SALUDA = `
-  .nav-saluda { position: absolute; right: 0; bottom: 0; width: 62vmin; z-index: 7; pointer-events: none; will-change: transform;
+  .nav-saluda { position: absolute; right: 0; bottom: -2vmin; width: 62vmin; z-index: 7; pointer-events: none; will-change: transform;
     transform: translate3d(0, 105%, 0); transition: transform ${SUBE_MS}ms cubic-bezier(.4,0,1,1); }
   .nav-saluda-on { transform: none; transition-timing-function: cubic-bezier(.2,1.3,.4,1); }
   .nav-saluda canvas { display: block; width: 100%; height: auto; }
