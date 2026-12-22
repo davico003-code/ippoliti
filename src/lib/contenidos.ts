@@ -5,7 +5,7 @@ import youtube from '@/data/contenidos/youtube.json'
 export type Video = { id: string; title: string; category: string; platform: string; url: string; thumbnail: string; duration: string; vertical: boolean; author?: string; description?: string; uploadDate?: string | null; seconds?: number; mediaSrc?: string }
 // La web guarda cada portada 31 días (minimumCacheTTL): al cambiar una miniatura
 // en YouTube hay que subir esta fecha para que se vuelva a pedir.
-const PORTADAS_YOUTUBE = '2026-10-10'
+const PORTADAS_YOUTUBE = '2026-12-22'
 export const videos: Video[] = [...instagram, ...youtube.map(v => ({ ...v, thumbnail: `${v.thumbnail}?v=${PORTADAS_YOUTUBE}` })), ...tiktok]
 // La bajada de cada formato cuenta para qué lo hacemos: va debajo del título de
 // su fila y arriba de la página de la categoría.
