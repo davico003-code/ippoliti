@@ -65,6 +65,9 @@ const nextConfig = {
   },
   async redirects() {
     return [
+      // Tele parada: dirección cortísima para tipearla con el control remoto
+      // (David, 22-dic-2026). Temporal, así se puede cambiar sin que quede guardada.
+      { source: '/v', destination: '/tv-vertical', permanent: false },
       // /manifest.json no existe (el nuestro es /site.webmanifest) y Google lo
       // pide igual: daba 404. statusCode y no `permanent` para que sea 301 (no 308).
       { source: '/manifest.json', destination: '/site.webmanifest', statusCode: 301 },
