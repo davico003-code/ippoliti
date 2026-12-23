@@ -261,11 +261,21 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     volar(it.recorrido ? vistaDelViaje(it, medida) : vistaDe(it, medida))
   }, [medida, vistaDe, vistaDelViaje, volar])
 
+  // Con teclado, la tarjeta recién existe al llegar: ahí recibe el foco.
+  const pideFoco = useRef<number | null>(null)
+  useEffect(() => {
+    if (!viaje?.llego || pideFoco.current !== viaje.id) return
+    pideFoco.current = null
+    tarjeta.current?.focus({ preventScroll: true })
+  }, [viaje])
+
   const elegir = useCallback((it: ItemPlano, desdeTira = false, conFicha = false) => {
     clearTimeout(abrir.current)
     elegidoRef.current = it.id
     setElegido(it.id)
-    setViaje(it.recorrido ? { id: it.id, llego: false, ficha: conFicha } : null)
+    pideFoco.current = null
+    // El mismo lote otra vez: el camino ya está dibujado y no vuelve a avisar que llegó.
+    setViaje((v) => (it.recorrido ? { id: it.id, llego: v?.id === it.id && v.llego, ficha: conFicha } : null))
     irA(it)
     trackEvent('plano_vivo_lote', { barrio: plano.slug, property_id: it.id })
     if (desdeTira) return
@@ -280,7 +290,10 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
       elegir(g.items[0], false, conFicha)
       // Deja ver el viaje hasta el lote y recién ahí sube la ficha.
       if (conFicha && !g.items[0].recorrido) setTimeout(() => { if (elegidoRef.current === g.items[0].id) setFicha(g.items[0].id) }, 520)
-      if (conTeclado) setTimeout(() => tarjeta.current?.focus({ preventScroll: true }), 60)
+      if (conTeclado) {
+        pideFoco.current = g.items[0].id
+        setTimeout(() => tarjeta.current?.focus({ preventScroll: true }), 60)
+      }
       return
     }
     haptico()
@@ -371,7 +384,6 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     // Ctrl+clic en Mac abre el menú y puede no avisar que se soltó.
     if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return
     frenar()
-    clearTimeout(abrir.current)
     if (dedos.current.size === 0) { movido.current = false; toque.current = { x: e.clientX, y: e.clientY, t: Date.now() } }
     dedos.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
   }
@@ -539,6 +551,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
                   <button type="button" tabIndex={-1} aria-hidden onClick={() => tocarGrupo(g)} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setEncima(g.clave) }} onPointerLeave={() => setEncima(null)} className="absolute -left-5 -top-5 h-10 w-10 cursor-pointer rounded-full" />
                   <button
                     type="button"
+                    tabIndex={tapado(g) ? -1 : undefined}
                     data-ids={g.items.map((i) => i.id).join(' ')}
                     onClick={(e) => tocarGrupo(g, e.detail === 0)}
                     onPointerEnter={(e) => { if (e.pointerType === 'mouse') setEncima(g.clave) }}
@@ -690,12 +703,12 @@ function Tiempos({ recorrido: r }: { recorrido: Recorrido }) {
     <div role="status" className="pv-tiempos pointer-events-none absolute left-3 right-3 top-3 z-40 mx-auto flex w-fit max-w-full items-stretch rounded-2xl bg-white shadow-[0_6px_28px_rgba(0,0,0,.2)] md:left-5 md:right-auto md:top-5 md:mx-0" style={{ fontFamily: POPPINS }}>
       <span className="flex items-center gap-2.5 px-4 py-2.5">
         <Car className="h-6 w-6 flex-shrink-0 text-[#1A6DF0]" aria-hidden />
-        <span><b className="block text-[20px] leading-tight text-gray-900">{r.enAuto} min</b><span className="block whitespace-nowrap text-[12.5px] leading-tight text-gray-600">desde el ingreso</span></span>
+        <span><b className="block text-[20px] leading-tight text-gray-900">{r.enAuto} min</b><span className="block whitespace-nowrap text-[13px] leading-tight text-gray-600">desde el ingreso</span></span>
       </span>
       {r.aLaLaguna && (
         <span className="flex items-center gap-2.5 py-2.5 pl-1 pr-4">
           <Footprints className="h-6 w-6 flex-shrink-0 text-[#17613C]" aria-hidden />
-          <span><b className="block text-[20px] leading-tight text-gray-900">{r.aLaLaguna} min</b><span className="block whitespace-nowrap text-[12.5px] leading-tight text-gray-600">a pie a la laguna</span></span>
+          <span><b className="block text-[20px] leading-tight text-gray-900">{r.aLaLaguna} min</b><span className="block whitespace-nowrap text-[13px] leading-tight text-gray-600">a pie a la laguna</span></span>
         </span>
       )}
     </div>
@@ -765,5 +778,5 @@ const ESTILOS = `
 @keyframes pv-sube { from { transform: translateY(100%) } to { transform: none } }
 @keyframes pv-aparece { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pv-entra { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
-@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control { transition: none } .pv-grupo, .pv-tiempos, .pv-tarjeta, .pv-velo, .pv-hoja { animation: none } }
+@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control, .pv-grupo { transition: none } .pv-grupo, .pv-tiempos, .pv-tarjeta, .pv-velo, .pv-hoja { animation: none } }
 `
