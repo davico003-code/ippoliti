@@ -10,6 +10,7 @@ import {
 import { lotesDePublicacion } from './lotes'
 import { dibujoDe } from './medidas'
 import { getMensura, GIRO_DEL_PLANO } from './mensura'
+import { recorridoHasta, type RedDeCalles } from './recorrido'
 import type { Punto, PlanoBarrioVivo, ItemPlano } from './tipos'
 import vidaLagoon from './datos/vida-lagoon.json'
 import vidaClub from './datos/vida-club-de-campo.json'
@@ -21,6 +22,16 @@ import sanSebastian from './datos/san-sebastian.json'
 import aguadas from './datos/aguadas.json'
 import laFinca from './datos/la-finca-1.json'
 import haras from './datos/haras-de-funes.json'
+import callesAguadas from './calles/aguadas.json'
+import callesLakes from './calles/funes-lakes.json'
+import callesHaras from './calles/haras-de-funes.json'
+import callesFinca from './calles/la-finca-1.json'
+import callesSanSebastian from './calles/san-sebastian.json'
+import callesVida from './calles/vida-barrio-cerrado.json'
+import callesClub from './calles/vida-club-de-campo.json'
+import callesGreen from './calles/vida-green.json'
+import callesJardin from './calles/vida-jardin.json'
+import callesLagoon from './calles/vida-lagoon.json'
 
 type Datos = { w: number; h: number; lotes: Record<string, Punto[]> }
 
@@ -36,6 +47,20 @@ const PLANOS: Record<string, { nombre: string; datos: Datos }> = {
   'la-finca-1': { nombre: 'La Finca 1', datos: laFinca as unknown as Datos },
   'haras-de-funes': { nombre: 'Haras de Funes', datos: haras as unknown as Datos },
 }
+
+/** Barrios con el recorrido desde el ingreso (scripts/plano-vivo/calles.py). */
+const CALLES = {
+  aguadas: callesAguadas,
+  'funes-lakes': callesLakes,
+  'haras-de-funes': callesHaras,
+  'la-finca-1': callesFinca,
+  'san-sebastian': callesSanSebastian,
+  'vida-barrio-cerrado': callesVida,
+  'vida-club-de-campo': callesClub,
+  'vida-green': callesGreen,
+  'vida-jardin': callesJardin,
+  'vida-lagoon': callesLagoon,
+} as unknown as Record<string, RedDeCalles>
 
 export const BARRIOS_CON_PLANO_VIVO = Object.keys(PLANOS)
 
@@ -93,6 +118,7 @@ function aItem(p: TokkoProperty, datos: Datos): ItemPlano {
       ? [centros.reduce((s, c) => s + c[0], 0) / centros.length, centros.reduce((s, c) => s + c[1], 0) / centros.length]
       : null,
     dibujo: null,
+    recorrido: null,
   }
 }
 
@@ -113,6 +139,12 @@ export async function getPlanoVivo(slug: string): Promise<PlanoBarrioVivo | null
     .sort((a, b) => (a.monto ?? Infinity) - (b.monto ?? Infinity))
   const mensura = await getMensura(slug, items.filter((i) => i.esLote).flatMap((i) => i.lotes))
   for (const i of items) if (i.esLote) i.dibujo = dibujoDe(i.lotes, i.m2, mensura, GIRO_DEL_PLANO[slug])
+  const calles = CALLES[slug]
+  if (calles) for (const i of items) {
+    const frentes = i.dibujo?.unidades.flatMap((u) => u.lados.filter((l) => l.frente)) ?? []
+    // En esquina hay dos frentes: se entra por la calle más cercana.
+    if (i.centro) i.recorrido = recorridoHasta(calles, i.centro, i.contornos, i.dibujo && !i.dibujo.esquina ? frentes[0]?.normal ?? null : null)
+  }
   return {
     slug,
     nombre: plano.nombre,
