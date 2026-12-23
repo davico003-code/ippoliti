@@ -172,16 +172,23 @@ test('si algo no cierra no se muestran medidas', () => {
 const leer = async (f) => JSON.parse(await readFile(new URL(f, import.meta.url), 'utf8'))
 const centroDe = (c) => [0, 1].map((i) => c.reduce((s, p) => s + p[i], 0) / c.length)
 
-test('todos los lotes de Vida Lagoon tienen camino por las calles', async () => {
-  const red = await leer('./calles/vida-lagoon.json')
-  const { lotes } = await leer('./datos/vida-lagoon.json')
-  for (const [n, c] of Object.entries(lotes)) {
-    const r = recorridoHasta(red, centroDe(c), [c], null)
-    assert.ok(r, n)
-    assert.deepEqual(r.puntos[0], red.nodos[red.ingreso], n)
-    assert.ok(r.metros > 0 && r.metros < 2300, `${n}: ${r.metros} m`)
-    // Nunca menos tiempo del que lleva a 20 km/h (los metros van redondeados a 10).
-    assert.ok(r.enAuto >= (r.metros - 5) / (20_000 / 60), n)
+test('en los diez barrios los lotes tienen camino por las calles', async () => {
+  // Metros hasta el lote más lejano: si cambia la red o la escala, salta.
+  const tope = { aguadas: 1100, 'funes-lakes': 2100, 'haras-de-funes': 1000, 'la-finca-1': 1400, 'san-sebastian': 1400, 'vida-barrio-cerrado': 1300, 'vida-club-de-campo': 2300, 'vida-green': 1300, 'vida-jardin': 1700, 'vida-lagoon': 2300 }
+  for (const [slug, max] of Object.entries(tope)) {
+    const red = await leer(`./calles/${slug}.json`)
+    const { lotes } = await leer(`./datos/${slug}.json`)
+    const sin = []
+    for (const [n, c] of Object.entries(lotes)) {
+      const r = recorridoHasta(red, centroDe(c), [c], null)
+      if (!r) { sin.push(n); continue }
+      assert.deepEqual(r.puntos[0], red.nodos[red.ingreso], `${slug} ${n}`)
+      assert.ok(r.puntos.length > 1 && r.metros >= 0 && r.metros < max, `${slug} ${n}: ${r.metros} m`)
+      // Nunca menos tiempo del que lleva a 20 km/h (los metros van redondeados a 10).
+      assert.ok(r.enAuto >= (r.metros - 5) / (20_000 / 60), `${slug} ${n}`)
+    }
+    // Los que dan a una calle que el plano no dibuja van sin recorrido: tienen que ser un puñado.
+    assert.ok(sin.length <= Object.keys(lotes).length * 0.05, `${slug} sin recorrido: ${sin.join(', ')}`)
   }
 })
 

@@ -18,6 +18,9 @@ export interface RedDeCalles {
 const AUTO = 20_000 / 60
 const A_PIE = 5_000 / 60
 
+/** Lo máximo, en metros, entre el frente de un lote y el centro de su calle. */
+const VEREDA = 30
+
 const dist = (a: Punto, b: Punto) => Math.hypot(a[0] - b[0], a[1] - b[1])
 const largo = (p: Punto[]) => p.slice(1).reduce((s, q, i) => s + dist(p[i], q), 0)
 /** Siempre para arriba: nunca prometer menos tiempo del que lleva. */
@@ -111,6 +114,8 @@ export function recorridoHasta(red: RedDeCalles, centro: Punto, contornos: Punto
   const bordes = contornos.flatMap((c) => c.map((q, i) => corte(centro, haciaCalle, q, c[(i + 1) % c.length])))
     .filter((t): t is number => t != null && t < l.d)
   const borde = bordes.length ? Math.max(...bordes) : 0
+  // La calle por la que se entra no está en el plano: mejor nada que un tiempo inventado.
+  if ((l.d - borde) * red.metros > VEREDA) return null
   const puntos = [...partes.flat(), [centro[0] + haciaCalle[0] * borde, centro[1] + haciaCalle[1] * borde] as Punto]
     .filter((p, i, todos) => !i || dist(p, todos[i - 1]) > 0.3)
     .map(([x, y]): Punto => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])
