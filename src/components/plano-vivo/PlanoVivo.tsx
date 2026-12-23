@@ -7,7 +7,7 @@
 
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
-import { ArrowRight, LayoutGrid, Minus, Plus, Ruler, Scan, X } from 'lucide-react'
+import { ArrowRight, Car, Footprints, LayoutGrid, Minus, Plus, Ruler, Scan, X } from 'lucide-react'
 import Image from '@/components/Imagen'
 import CompartirPagina from '@/components/CompartirPagina'
 import { trackEvent } from '@/lib/analytics'
@@ -16,7 +16,8 @@ import { agrupar, ubicarCarteles, type Caja, type Desvio, type Grupo } from '@/l
 import { VISTA_LISTA } from '@/lib/plano-vivo/buscar'
 import { metros } from '@/lib/plano-vivo/medidas'
 import LoteConMedidas from './LoteConMedidas'
-import type { ItemPlano, PlanoBarrioVivo } from '@/lib/plano-vivo/tipos'
+import LineaRecorrido from './LineaRecorrido'
+import type { ItemPlano, PlanoBarrioVivo, Recorrido } from '@/lib/plano-vivo/tipos'
 
 const VERDE = '#17613C'
 const NARANJA = '#F0560A'
@@ -62,6 +63,9 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
   const [grandeLista, setGrandeLista] = useState(false)
   /** Celu: la ficha con medidas abierta. */
   const [ficha, setFicha] = useState<number | null>(null)
+  /** El camino que se está mostrando y si ya llegó al lote. `suelto`: movió el plano, vuelven los otros carteles. `ficha`: al llegar, abrir las medidas (celu). */
+  const [viaje, setViaje] = useState<{ id: number; llego: boolean; ficha: boolean; suelto?: boolean } | null>(null)
+  const abrir = useRef<ReturnType<typeof setTimeout>>()
   const cuadro = useRef(0)
   const movido = useRef(false)
   const tiraMandada = useRef(0)
@@ -144,6 +148,20 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     return { k, x: ancho / 2 - it.centro![0] * k, y: m.h / 2 - it.centro![1] * k }
   }, [encuadre])
 
+  /** Todo el camino a la vista: del ingreso al lote, sin quedar abajo de la tarjeta ni del cartel de tiempos. */
+  const vistaDelViaje = useCallback((it: ItemPlano, m: Medida): Vista => {
+    const puntos = [...it.recorrido!.puntos, ...it.contornos.flat()]
+    const xs = puntos.map((p) => p[0]), ys = puntos.map((p) => p[1])
+    const [x0, x1, y0, y1] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)]
+    const enCelu = m.w < 768
+    const [izq, der, arr, aba] = enCelu ? [44, 44, 104, 76] : [70, ANCHO_TARJETA + 80, 120, 60]
+    const w = Math.max(120, m.w - izq - der), h = Math.max(120, m.h - arr - aba)
+    const k = limitar(Math.min(w / Math.max(x1 - x0, 1), h / Math.max(y1 - y0, 1)), encuadre(m).k, K_MAX * 0.4)
+    const y = arr + h / 2 - ((y0 + y1) / 2) * k
+    // Si el plano alcanza a llenar el alto, que no quede una franja blanca.
+    return { k, x: izq + w / 2 - ((x0 + x1) / 2) * k, y: alto * k >= m.h ? limitar(y, m.h - alto * k, 0) : (m.h - alto * k) / 2 }
+  }, [encuadre, alto])
+
   const centrarTira = useCallback((id: number, suave: boolean) => {
     const el = tira.current
     const t = el?.querySelector<HTMLElement>(`[data-id="${id}"]`)
@@ -205,6 +223,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     return out
   }, [grupos, compacto])
 
+  const enViaje = !!viaje && viaje.id === elegido && !viaje.llego
   const tarjetaAbierta = !!item && !celu
   useEffect(() => {
     const v = vistaRef.current
@@ -214,12 +233,21 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     const obstaculos: Caja[] = [{ x: medida.w - cw, y: medida.h - ch, w: cw, h: ch }]
     if (celu) obstaculos.push({ x: 0, y: medida.h - 60, w: 150, h: 60 })
     if (tarjetaAbierta) obstaculos.push({ x: medida.w - ANCHO_TARJETA - 40, y: 0, w: ANCHO_TARJETA + 40, h: medida.h })
+    // El cartel del elegido no tapa su propio camino.
+    const camino = viaje && viaje.id === elegido ? item?.recorrido?.puntos ?? [] : []
+    if (camino.length) obstaculos.push(celu ? { x: 0, y: 0, w: medida.w, h: 92 } : { x: 0, y: 0, w: 370, h: 100 })
+    camino.slice(1).forEach((b, i) => {
+      const a = camino[i]
+      const n = Math.max(1, Math.ceil((Math.hypot(b[0] - a[0], b[1] - a[1]) * v.k) / 14))
+      for (let j = 1; j <= n; j++)
+        obstaculos.push({ x: v.x + (a[0] + ((b[0] - a[0]) * j) / n) * v.k - 5, y: v.y + (a[1] + ((b[1] - a[1]) * j) / n) * v.k - 5, w: 10, h: 10 })
+    })
     setDesvios((previos) =>
       ubicarCarteles(
         grupos.map((g) => ({ clave: g.clave, x: v.x + g.cx * v.k, y: v.y + g.cy * v.k, ...tamanos[g.clave], lotes: cajasDe(g, v.k) })),
         zona, obstaculos, previos,
       ))
-  }, [grupos, tamanos, medida, celu, bajo, tarjetaAbierta, quieto])
+  }, [grupos, tamanos, medida, celu, bajo, tarjetaAbierta, quieto, viaje, elegido, item])
 
   // La imagen de 4000 px solo cuando hace falta (acercó, o pantalla grande).
   useEffect(() => {
@@ -230,12 +258,14 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
   // ── Elegir ─────────────────────────────────────────────────────────────
   const irA = useCallback((it: ItemPlano) => {
     if (!it.centro || !medida) return
-    volar(vistaDe(it, medida))
-  }, [medida, vistaDe, volar])
+    volar(it.recorrido ? vistaDelViaje(it, medida) : vistaDe(it, medida))
+  }, [medida, vistaDe, vistaDelViaje, volar])
 
-  const elegir = useCallback((it: ItemPlano, desdeTira = false) => {
+  const elegir = useCallback((it: ItemPlano, desdeTira = false, conFicha = false) => {
+    clearTimeout(abrir.current)
     elegidoRef.current = it.id
     setElegido(it.id)
+    setViaje(it.recorrido ? { id: it.id, llego: false, ficha: conFicha } : null)
     irA(it)
     trackEvent('plano_vivo_lote', { barrio: plano.slug, property_id: it.id })
     if (desdeTira) return
@@ -246,13 +276,16 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
   const tocarGrupo = useCallback((g: Grupo, conTeclado = false) => {
     if (movido.current || !medida) return
     if (g.items.length === 1) {
-      elegir(g.items[0])
+      const conFicha = celu && !!g.items[0].dibujo
+      elegir(g.items[0], false, conFicha)
       // Deja ver el viaje hasta el lote y recién ahí sube la ficha.
-      if (celu && g.items[0].dibujo) setTimeout(() => { if (elegidoRef.current === g.items[0].id) setFicha(g.items[0].id) }, 520)
+      if (conFicha && !g.items[0].recorrido) setTimeout(() => { if (elegidoRef.current === g.items[0].id) setFicha(g.items[0].id) }, 520)
       if (conTeclado) setTimeout(() => tarjeta.current?.focus({ preventScroll: true }), 60)
       return
     }
     haptico()
+    clearTimeout(abrir.current)
+    setViaje(null)
     elegidoRef.current = null
     setElegido(null)
     setEncima(null)
@@ -268,7 +301,24 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     volar({ k, x: medida.w / 2 - g.cx * k, y: medida.h / 2 - g.cy * k })
   }, [medida, elegir, volar, quieto, celu])
 
+  const alLlegar = useCallback(() => {
+    setViaje((v) => (v ? { ...v, llego: true } : v))
+    haptico()
+  }, [])
+  // Celu: se alcanza a leer el tiempo y sube la ficha. Si mueve el plano, no se la impone.
+  useEffect(() => {
+    if (!viaje?.llego || !viaje.ficha || viaje.suelto) return
+    abrir.current = setTimeout(() => {
+      if (elegidoRef.current === viaje.id && !movido.current) setFicha(viaje.id)
+    }, 1500)
+    return () => clearTimeout(abrir.current)
+  }, [viaje])
+
+  const soltarViaje = useCallback(() => setViaje((v) => (v && !v.suelto ? { ...v, suelto: true } : v)), [])
+
   const verTodo = useCallback((conTeclado = false) => {
+    clearTimeout(abrir.current)
+    setViaje(null)
     if (conTeclado && elegidoRef.current != null) foco.current = { id: elegidoRef.current, desde: quieto }
     elegidoRef.current = null
     setElegido(null)
@@ -289,10 +339,11 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     if (!v || !medida) return
     const x = px ?? medida.w / 2, y = py ?? medida.h / 2
     const k = limitar(v.k * f, encuadre(medida).k, K_MAX)
+    soltarViaje()
     const n = { k, x: x - ((x - v.x) / v.k) * k, y: y - ((y - v.y) / v.k) * k }
     if (suave) volar(n)
     else setVista(contener(n, medida))
-  }, [medida, encuadre, volar, contener, setVista])
+  }, [medida, encuadre, volar, contener, setVista, soltarViaje])
 
   // ── Gestos ─────────────────────────────────────────────────────────────
   const dedos = useRef(new Map<number, { x: number; y: number }>())
@@ -320,6 +371,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     // Ctrl+clic en Mac abre el menú y puede no avisar que se soltó.
     if (e.pointerType === 'mouse' && (e.button !== 0 || e.ctrlKey)) return
     frenar()
+    clearTimeout(abrir.current)
     if (dedos.current.size === 0) { movido.current = false; toque.current = { x: e.clientX, y: e.clientY, t: Date.now() } }
     dedos.current.set(e.pointerId, { x: e.clientX, y: e.clientY })
   }
@@ -333,6 +385,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     if (!movido.current) {
       if (dedos.current.size < 2 && Math.hypot(ahora.x - toque.current.x, ahora.y - toque.current.y) < 6) return
       movido.current = true
+      soltarViaje()
       el.setPointerCapture?.(e.pointerId)
     }
     if (dedos.current.size >= 2) {
@@ -387,6 +440,8 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
     return () => window.removeEventListener('keydown', tecla)
   }, [verTodo, ficha])
 
+  const tapado = (g: Grupo) => !!viaje && viaje.id === elegido && !viaje.suelto && !enGrupo(g)
+  const conCamino = viaje && viaje.id === elegido ? item : null
   const enFicha = celu ? items.find((i) => i.id === ficha && i.dibujo) : undefined
 
   // ── Dibujo ─────────────────────────────────────────────────────────────
@@ -458,6 +513,9 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
             {/* Lotes pintados */}
             <svg className="pointer-events-none absolute left-0 top-0 overflow-visible" width={1000 * vista.k} height={alto * vista.k} viewBox={`0 0 1000 ${alto}`} style={{ transform: `translate(${vista.x}px, ${vista.y}px)` }} aria-hidden>
               <Contornos items={ubicados} elegido={elegido} grosor={2 / vista.k} />
+              {conCamino?.recorrido && (
+                <LineaRecorrido key={conCamino.id} recorrido={conCamino.recorrido} k={vista.k} espera={560} alLlegar={alLlegar} />
+              )}
             </svg>
 
             {/* Zona tocable: el lote entero cuando está cerca, 40 px cuando está lejos */}
@@ -473,7 +531,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
               // El punto solo mientras el lote se ve diminuto (celu, todo el barrio).
               const cerca = vista.k > 0.62
               return (
-                <div key={g.clave} className="pv-grupo absolute left-0 top-0" style={{ transform: `translate(${px}px, ${py}px)`, visibility: aLaVista ? 'visible' : 'hidden', zIndex: activo ? 30 : 10, animationDelay: `${Math.min(i * 45, 500)}ms` }}>
+                <div key={g.clave} className="pv-grupo absolute left-0 top-0" style={{ transform: `translate(${px}px, ${py}px)`, visibility: aLaVista ? 'visible' : 'hidden', opacity: tapado(g) ? 0 : 1, zIndex: activo ? 30 : 10, animationDelay: `${Math.min(i * 45, 500)}ms` }}>
                   <span aria-hidden className="pv-mueve pointer-events-none absolute left-0 top-0 h-[2px] origin-left" style={{ width: largo, transform: `translateY(-1px) rotate(${Math.atan2(d.dy, d.dx)}rad)`, background: VERDE, transformOrigin: '0 1px' }} />
                   {!cerca && g.items.map((it) => (
                     <span key={it.id} aria-hidden className="pv-punto pointer-events-none absolute" style={{ left: (it.centro![0] - g.cx) * vista.k, top: (it.centro![1] - g.cy) * vista.k, background: NARANJA }} />
@@ -491,6 +549,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
                     style={{
                       width: t.w, height: t.h, padding: compacto ? '0 8px' : '0 12px', fontFamily: POPPINS,
                       transform: `translate(${d.dx - t.w / 2}px, ${d.dy - t.h / 2}px)`,
+                      pointerEvents: tapado(g) ? 'none' : undefined,
                       background: activo ? VERDE : '#fff', borderColor: VERDE, color: activo ? '#fff' : '#111',
                     }}
                   >
@@ -503,6 +562,9 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
             })}
           </>
         )}
+
+        {/* Tiempos: aparecen al llegar */}
+        {conCamino?.recorrido && viaje?.llego && <Tiempos recorrido={conCamino.recorrido} />}
 
         {/* Zoom */}
         <div className={`absolute bottom-3 right-3 z-40 flex gap-2 ${bajo ? 'flex-row' : 'flex-col md:bottom-5 md:right-5'}`} onPointerDown={(e) => e.stopPropagation()}>
@@ -544,7 +606,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
         )}
 
         {/* Compu: tarjeta del elegido */}
-        {item && !celu && (
+        {item && !celu && !enViaje && (
           <aside
             key={item.id}
             ref={tarjeta}
@@ -590,7 +652,7 @@ export default function PlanoVivo({ plano }: { plano: PlanoBarrioVivo }) {
               {!i.dibujo && <ArrowRight className="mr-1 h-5 w-5 flex-shrink-0 text-[#17613C]" aria-hidden />}
             </Link>
             {i.dibujo && (
-              <button type="button" onClick={() => { elegir(i); setFicha(i.id) }} className="absolute right-2 top-1/2 flex h-[64px] w-[64px] -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-xl bg-[#17613C] text-[12px] font-semibold text-white" style={{ fontFamily: RALEWAY }}>
+              <button type="button" onClick={() => { elegir(i); setViaje(null); setFicha(i.id) }} className="absolute right-2 top-1/2 flex h-[64px] w-[64px] -translate-y-1/2 flex-col items-center justify-center gap-1 rounded-xl bg-[#17613C] text-[12px] font-semibold text-white" style={{ fontFamily: RALEWAY }}>
                 <Ruler className="h-5 w-5" aria-hidden /> Medidas
               </button>
             )}
@@ -620,6 +682,26 @@ function Datos({ item, chico = false, sinUbicar = false }: { item: ItemPlano; ch
   )
 }
 
+const enPalabras = (r: Recorrido) =>
+  `A ${r.enAuto} min en auto del ingreso${r.aLaLaguna ? ` y a ${r.aLaLaguna} min caminando de la laguna` : ''}.`
+
+function Tiempos({ recorrido: r }: { recorrido: Recorrido }) {
+  return (
+    <div role="status" className="pv-tiempos pointer-events-none absolute left-3 right-3 top-3 z-40 mx-auto flex w-fit max-w-full items-stretch rounded-2xl bg-white shadow-[0_6px_28px_rgba(0,0,0,.2)] md:left-5 md:right-auto md:top-5 md:mx-0" style={{ fontFamily: POPPINS }}>
+      <span className="flex items-center gap-2.5 px-4 py-2.5">
+        <Car className="h-6 w-6 flex-shrink-0 text-[#1A6DF0]" aria-hidden />
+        <span><b className="block text-[20px] leading-tight text-gray-900">{r.enAuto} min</b><span className="block whitespace-nowrap text-[12.5px] leading-tight text-gray-600">desde el ingreso</span></span>
+      </span>
+      {r.aLaLaguna && (
+        <span className="flex items-center gap-2.5 py-2.5 pl-1 pr-4">
+          <Footprints className="h-6 w-6 flex-shrink-0 text-[#17613C]" aria-hidden />
+          <span><b className="block text-[20px] leading-tight text-gray-900">{r.aLaLaguna} min</b><span className="block whitespace-nowrap text-[12.5px] leading-tight text-gray-600">a pie a la laguna</span></span>
+        </span>
+      )}
+    </div>
+  )
+}
+
 /** Lo que el dibujo no dice solo: hacia dónde mira y cuánto hay que dejar libre. */
 function Detalle({ item }: { item: ItemPlano }) {
   const d = item.dibujo!
@@ -646,6 +728,7 @@ function FichaMedidas({ item, ancho, cerrar, alIrse }: { item: ItemPlano; ancho:
         <button type="button" onClick={cerrar} aria-label="Cerrar" className="absolute right-3 top-3 flex h-11 w-11 items-center justify-center rounded-full bg-gray-100 text-gray-900"><X className="h-5 w-5" aria-hidden /></button>
         <div className="mt-2"><LoteConMedidas dibujo={item.dibujo!} ancho={ancho - 40} alto={alto} /></div>
         <Detalle item={item} />
+        {item.recorrido && <p className="mt-1 text-[14px] leading-relaxed text-gray-700" style={{ fontFamily: POPPINS }}>{enPalabras(item.recorrido)}</p>}
         <Link href={item.href} onClick={alIrse} className="mt-4 flex min-h-[50px] items-center justify-center gap-2 rounded-full bg-[#17613C] text-[16px] font-semibold text-white" style={{ fontFamily: RALEWAY }}>
           Ver el lote <ArrowRight className="h-4 w-4" aria-hidden />
         </Link>
@@ -668,7 +751,9 @@ const ESTILOS = `
 .pv-cartel { border-width: 2px; border-style: solid; border-radius: 10px; box-shadow: 0 3px 12px rgba(0,0,0,.16); }
 .pv-cartel:focus-visible { outline: 3px solid ${NARANJA}; outline-offset: 2px; }
 .pv-mueve { transition: transform .28s cubic-bezier(.22,1,.36,1), width .28s cubic-bezier(.22,1,.36,1), background-color .15s, color .15s; }
-.pv-grupo { animation: pv-aparece .35s ease-out both; }
+.pv-tiempos { animation: pv-baja .4s cubic-bezier(.22,1,.36,1) both; }
+@keyframes pv-baja { from { opacity: 0; transform: translateY(-14px) } to { opacity: 1; transform: none } }
+.pv-grupo { transition: opacity .3s; animation: pv-aparece .35s ease-out backwards; }
 .pv-punto { width: 16px; height: 16px; margin: -8px 0 0 -8px; border-radius: 50%; border: 2.5px solid #fff; box-shadow: 0 0 0 5px rgba(240,86,10,.28), 0 1px 4px rgba(0,0,0,.3); }
 .pv-lote { filter: drop-shadow(0 0 1px rgba(150,45,0,.55)); transition: fill-opacity .2s; }
 .pv-control { display: flex; width: 44px; height: 44px; align-items: center; justify-content: center; border-radius: 999px; background: #fff; color: #111; box-shadow: 0 2px 10px rgba(0,0,0,.2); transition: transform .15s; }
@@ -680,5 +765,5 @@ const ESTILOS = `
 @keyframes pv-sube { from { transform: translateY(100%) } to { transform: none } }
 @keyframes pv-aparece { from { opacity: 0 } to { opacity: 1 } }
 @keyframes pv-entra { from { opacity: 0; transform: translateX(24px) } to { opacity: 1; transform: none } }
-@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control { transition: none } .pv-grupo, .pv-tarjeta, .pv-velo, .pv-hoja { animation: none } }
+@media (prefers-reduced-motion: reduce) { .pv-mueve, .pv-control { transition: none } .pv-grupo, .pv-tiempos, .pv-tarjeta, .pv-velo, .pv-hoja { animation: none } }
 `

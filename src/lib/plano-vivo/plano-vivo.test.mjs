@@ -6,6 +6,7 @@ import { lotesEnTexto, lotesDePublicacion } from './lotes.ts'
 import { destinoPlanoVivo } from './buscar.ts'
 import { agrupar, ubicarCarteles } from './carteles.ts'
 import { dibujoDe } from './medidas.ts'
+import { recorridoHasta } from './recorrido.ts'
 
 test('lee el lote de los títulos y direcciones reales', () => {
   assert.deepEqual(lotesEnTexto('Jose Hernandez 1200 - Vida Lagoon Lote 626'), ['626'])
@@ -165,4 +166,28 @@ test('si algo no cierra no se muestran medidas', () => {
   assert.equal(dibujoDe(['1'], 300, null), null)
   const sinCalle = loteDePrueba(0); sinCalle.lados[0].r = 2
   assert.equal(dibujoDe(['1'], 300, { 1: sinCalle }), null)
+})
+
+// ── Recorrido desde el ingreso ──────────────────────────────────────────
+const leer = async (f) => JSON.parse(await readFile(new URL(f, import.meta.url), 'utf8'))
+const centroDe = (c) => [0, 1].map((i) => c.reduce((s, p) => s + p[i], 0) / c.length)
+
+test('todos los lotes de Vida Lagoon tienen camino por las calles', async () => {
+  const red = await leer('./calles/vida-lagoon.json')
+  const { lotes } = await leer('./datos/vida-lagoon.json')
+  for (const [n, c] of Object.entries(lotes)) {
+    const r = recorridoHasta(red, centroDe(c), [c], null)
+    assert.ok(r, n)
+    assert.deepEqual(r.puntos[0], red.nodos[red.ingreso], n)
+    assert.ok(r.metros > 0 && r.metros < 2300, `${n}: ${r.metros} m`)
+    // Nunca menos tiempo del que lleva a 20 km/h (los metros van redondeados a 10).
+    assert.ok(r.enAuto >= (r.metros - 5) / (20_000 / 60), n)
+  }
+})
+
+test('el 912 queda más lejos del ingreso que el 911 y el 910', async () => {
+  const red = await leer('./calles/vida-lagoon.json')
+  const { lotes } = await leer('./datos/vida-lagoon.json')
+  const m = (n) => recorridoHasta(red, centroDe(lotes[n]), [lotes[n]], null).metros
+  assert.ok(m('912') > m('911') && m('911') > m('910'))
 })

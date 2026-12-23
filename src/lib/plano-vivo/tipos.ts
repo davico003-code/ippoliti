@@ -24,6 +24,16 @@ export interface DibujoLote {
   retiros: { frente: number; resto: number } | null
 }
 
+/** El camino desde el ingreso hasta el lote. Ver recorrido.ts. */
+export interface Recorrido {
+  puntos: Punto[]
+  metros: number
+  /** Minutos, a velocidad de barrio. */
+  enAuto: number
+  /** Minutos caminando hasta el predio de la laguna; null si el barrio no tiene. */
+  aLaLaguna: number | null
+}
+
 export interface ItemPlano {
   id: number
   esLote: boolean
@@ -43,6 +53,8 @@ export interface ItemPlano {
   centro: Punto | null
   /** Solo en los barrios con mensura y cuando la superficie coincide. */
   dibujo: DibujoLote | null
+  /** Solo en los barrios con las calles cargadas. */
+  recorrido: Recorrido | null
 }
 
 export interface PlanoBarrioVivo {
