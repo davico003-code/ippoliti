@@ -10,8 +10,8 @@ src/lib/plano-vivo/calles/<slug>.json = { metros, ingreso, laguna, nodos, tramos
 
 `metros` = metros por unidad, medido contra la mensura con los centros de 1.043
 lotes (diferencia mediana 1,4 m). En los demás barrios sale de la superficie
-publicada de los lotes contra el área de su contorno (coincide dentro del 2 %
-con los largos de calle de OpenStreetMap donde figuran).
+publicada de los lotes contra el área de su contorno. Menos firme en Vida Club
+de Campo (un solo lote), Aguadas y La Finca 1 (se tomaron lotes de unos 800 m²).
 
 `ingreso`: el portal dibujado en el plano o la barrera de OpenStreetMap.
 
