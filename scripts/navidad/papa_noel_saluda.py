@@ -1,13 +1,15 @@
 # Pasa el video de Papá Noel (fondo magenta) a láminas de cuadros transparentes.
-# Correr: python3 scripts/navidad/papa_noel_saluda.py <video.mp4> [corte de abajo, 0-1] [segundo final]
+# Correr: python3 scripts/navidad/papa_noel_saluda.py <video.mp4> [corte de abajo, 0-1] [duración en segundos] [segundo inicial]
+# El de 2026 (foto real, sube haciendo fuerza): video de Seedance 2.6 Flash, corte .905, 10.6 s desde 0.9.
 import json, pathlib, subprocess, sys, tempfile
 from concurrent.futures import ThreadPoolExecutor
 import numpy as np
 from PIL import Image
 
-FPS, ALTO, COLS, FILAS = 12, 340, 5, 5
+FPS, ALTO, COLS, FILAS = 10, 380, 5, 5
 video, corte = sys.argv[1], float(sys.argv[2]) if len(sys.argv) > 2 else .765
 fin = ['-t', sys.argv[3]] if len(sys.argv) > 3 else []
+inicio = ['-ss', sys.argv[4]] if len(sys.argv) > 4 else []
 raiz = pathlib.Path(__file__).resolve().parents[2]
 
 def recortar(p):
@@ -15,15 +17,15 @@ def recortar(p):
     a = a[: int(a.shape[0] * corte)]
     fondo = np.median(a[:40, :40].reshape(-1, 3), axis=0)
     k = np.minimum(a[..., 0], a[..., 2]) - a[..., 1]
-    # El fondo del video tiene textura: de .45 para arriba es todo fondo (el personaje no pasa de ~.12).
-    alfa = 1 - np.clip((k - .15) / .3, 0, 1)
+    # El fondo del video tiene textura y viñeta: de .23 para arriba es todo fondo (el personaje no pasa de ~.07).
+    alfa = 1 - np.clip((k - .07) / .16, 0, 1)
     rgb = np.clip((a - (1 - alfa[..., None]) * fondo) / np.maximum(alfa[..., None], .02), 0, 1)
     sobra = np.clip(np.minimum(rgb[..., 0], rgb[..., 2]) - rgb[..., 1], 0, 1) * (alfa < .995)
     rgb[..., 2] -= sobra
     return Image.fromarray((np.dstack([rgb, alfa]) * 255).round().astype('uint8'))
 
 with tempfile.TemporaryDirectory() as t:
-    subprocess.run(['ffmpeg', '-v', 'error', '-i', video, *fin, '-vf', f'fps={FPS}', f'{t}/%03d.png'], check=True)
+    subprocess.run(['ffmpeg', '-v', 'error', *inicio, '-i', video, *fin, '-vf', f'fps={FPS}', f'{t}/%03d.png'], check=True)
     with ThreadPoolExecutor(6) as e:
         cuadros = list(e.map(recortar, sorted(pathlib.Path(t).glob('*.png'))))
 # Un mismo recorte para todos: el que contiene al personaje en cualquier cuadro.

@@ -5,6 +5,7 @@ let sem = 7
 const rnd = () => { sem = (sem * 1664525 + 1013904223) % 4294967296; return sem / 4294967296 }
 const entre = (a, b) => a + rnd() * (b - a)
 // Solo las dos esquinas de arriba (David, 22-dic: "más sutil, solo en las esquinas").
+const GRANDE = 1.2
 const FORMAS = {
   acostada: { w: 1920, h: 330,
     tramos: [
@@ -79,7 +80,11 @@ function mono(mx, my, k) {
 }
 // capa: 'base' o 0/1/2 (cada tercio de las luces, para que titilen por turnos)
 window.dibujar = (forma, capa) => {
-  const F = FORMAS[forma]; c = document.getElementById('c'); c.width = F.w; c.height = F.h; x = c.getContext('2d')
+  const F = FORMAS[forma]; c = document.getElementById('c'); c.width = F.w; c.height = Math.round(F.h * GRANDE); x = c.getContext('2d')
+  // Cada esquina se agranda desde su propia esquina (David, 23-dic: "un poquito más grandes").
+  for (const lado of [0, 1]) {
+  x.save(); x.beginPath(); x.rect(lado * F.w / 2, 0, F.w / 2, c.height); x.clip()
+  x.translate(lado * F.w, 0); x.scale(GRANDE, GRANDE); x.translate(-lado * F.w, 0)
   sem = 7
   if (capa === 'base') {
     x.save(); x.filter = 'blur(12px)'; x.strokeStyle = 'rgba(0,0,0,.3)'; x.lineWidth = 46
@@ -103,6 +108,8 @@ window.dibujar = (forma, capa) => {
         g.addColorStop(0, 'rgba(255,236,190,.95)'); g.addColorStop(.16, 'rgba(255,214,130,.75)'); g.addColorStop(.45, 'rgba(255,190,90,.22)'); g.addColorStop(1, 'rgba(255,180,80,0)')
         x.fillStyle = g; x.beginPath(); x.arc(lx, ly, 26, 0, 7); x.fill()
         x.fillStyle = '#fffaf0'; x.beginPath(); x.arc(lx, ly, 3.6, 0, 7); x.fill() } }
+  }
+  x.restore()
   }
   return c.toDataURL('image/png')
 }
