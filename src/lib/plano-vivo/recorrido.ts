@@ -65,6 +65,13 @@ function corte(p: Punto, n: Punto, a: Punto, b: Punto): number | null {
   return t > 0 && u >= 0 && u <= 1 ? t : null
 }
 
+/** El punto del segmento ab más cercano a p. */
+function sobre(p: Punto, a: Punto, b: Punto): Punto {
+  const [vx, vy] = [b[0] - a[0], b[1] - a[1]]
+  const t = Math.min(1, Math.max(0, ((p[0] - a[0]) * vx + (p[1] - a[1]) * vy) / (vx * vx + vy * vy || 1)))
+  return [a[0] + vx * t, a[1] + vy * t]
+}
+
 interface Llegada { tramo: number; seg: number; punto: Punto; d: number }
 
 /** El punto de la calle frente al lote: derecho por el frente si se sabe cuál es; si no, la calle más cercana. */
@@ -78,9 +85,7 @@ function llegada(red: RedDeCalles, desde: Punto, frente: Punto | null): Llegada 
         const t = corte(desde, frente, a, b)
         if (t != null) probar({ tramo, seg, d: t, punto: [desde[0] + frente[0] * t, desde[1] + frente[1] * t] })
       } else {
-        const [vx, vy] = [b[0] - a[0], b[1] - a[1]]
-        const t = Math.min(1, Math.max(0, ((desde[0] - a[0]) * vx + (desde[1] - a[1]) * vy) / (vx * vx + vy * vy || 1)))
-        const punto: Punto = [a[0] + vx * t, a[1] + vy * t]
+        const punto = sobre(desde, a, b)
         probar({ tramo, seg, punto, d: dist(desde, punto) })
       }
     }
@@ -109,14 +114,15 @@ export function recorridoHasta(red: RedDeCalles, centro: Punto, contornos: Punto
   if (!Number.isFinite(fin.d)) return null
   const partes: Punto[][] = [fin.final]
   for (let n = fin.nodo, v = ingreso.por[n]; v; n = v.de, v = ingreso.por[n]) partes.unshift(v.puntos)
-  // Termina en el borde del lote, no en el medio.
-  const haciaCalle: Punto = [(l.punto[0] - centro[0]) / (l.d || 1), (l.punto[1] - centro[1]) / (l.d || 1)]
-  const bordes = contornos.flatMap((c) => c.map((q, i) => corte(centro, haciaCalle, q, c[(i + 1) % c.length])))
-    .filter((t): t is number => t != null && t < l.d)
-  const borde = bordes.length ? Math.max(...bordes) : 0
+  // Termina en el borde del lote que da a la calle, no en el medio.
+  let borde = centro, falta = l.d
+  for (const c of contornos) c.forEach((a, i) => {
+    const q = sobre(l.punto, a, c[(i + 1) % c.length])
+    if (dist(l.punto, q) < falta) { borde = q; falta = dist(l.punto, q) }
+  })
   // La calle por la que se entra no está en el plano: mejor nada que un tiempo inventado.
-  if ((l.d - borde) * red.metros > VEREDA) return null
-  const puntos = [...partes.flat(), [centro[0] + haciaCalle[0] * borde, centro[1] + haciaCalle[1] * borde] as Punto]
+  if (falta * red.metros > VEREDA) return null
+  const puntos = [...partes.flat(), borde]
     .filter((p, i, todos) => !i || dist(p, todos[i - 1]) > 0.3)
     .map(([x, y]): Punto => [Math.round(x * 10) / 10, Math.round(y * 10) / 10])
   const metros = fin.d * red.metros

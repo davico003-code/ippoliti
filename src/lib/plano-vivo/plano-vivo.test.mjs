@@ -198,3 +198,12 @@ test('el 912 queda más lejos del ingreso que el 911 y el 910', async () => {
   const m = (n) => recorridoHasta(red, centroDe(lotes[n]), [lotes[n]], null).metros
   assert.ok(m('912') > m('911') && m('911') > m('910'))
 })
+
+test('un aviso de dos lotes pegados también tiene recorrido', async () => {
+  const red = await leer('./calles/vida-lagoon.json')
+  const { lotes } = await leer('./datos/vida-lagoon.json')
+  const [a, b] = [lotes['678'], lotes['679']]
+  const medio = [0, 1].map((i) => (centroDe(a)[i] + centroDe(b)[i]) / 2)
+  const r = recorridoHasta(red, medio, [a, b], [1, 0])
+  assert.ok(r && Math.abs(r.metros - 790) < 40, JSON.stringify(r?.metros))
+})
