@@ -30,7 +30,7 @@ export const CSS_NAVIDAD = `
   @keyframes navTitila { 0%, 100% { opacity: 1; } 50% { opacity: .15; } }
 
   /* Un barrio de nombre largo no llega a la ramita de la derecha. */
-  @media (orientation: landscape) { .tv-navidad:not(.tv-modo-vertical) .gal-lugar { margin-right: 2.6vmin; } }
+  @media (orientation: landscape) { .tv-navidad:not(.tv-modo-vertical) .gal-lugar { margin-right: 9vmin; } }
 
   /* El logo de los emprendimientos baja para que no lo tape la guirnalda. */
   .tv-navidad .tv-show-si { top: 24vmin; right: 9vmin; }
