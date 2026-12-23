@@ -35,12 +35,16 @@ x0, y0, x1 = max(0, int(x0)), max(0, int(y0)), min(cuadros[0].width, int(x1))
 ancho = round(ALTO * (x1 - x0) / (y1 - y0))
 cuadros = [c.crop((x0, y0, x1, y1)).resize((ancho, ALTO), Image.LANCZOS) for c in cuadros]
 sale = raiz / 'public/navidad'
-for v in sale.glob('saluda-*.webp'): v.unlink()
+# OJO: cada animación nueva lleva un NOMBRE nuevo (cambiar NOMBRE). Las teles tienen la página
+# vieja abierta por horas y vuelven a pedir las imágenes: si se pisa un archivo, dibujan
+# pedazos sueltos (pasó el 23-dic-2026). Los archivos viejos NO se borran hasta enero.
+NOMBRE = 'noel-foto'
+for v in sale.glob(f'{NOMBRE}-*.webp'): v.unlink()
 n, laminas = COLS * FILAS, []
 for i in range(0, len(cuadros), n):
     lam = Image.new('RGBA', (COLS * ancho, FILAS * ALTO))
     for k, c in enumerate(cuadros[i:i + n]): lam.paste(c, (k % COLS * ancho, k // COLS * ALTO))
-    f = sale / f'saluda-{i // n + 1}.webp'
+    f = sale / f'{NOMBRE}-{i // n + 1}.webp'
     lam.save(f, quality=62, method=4); laminas.append(f'/navidad/{f.name}')
     print(f.name, lam.size, f.stat().st_size // 1024, 'KB')
 datos = dict(ancho=ancho, alto=ALTO, columnas=COLS, porLamina=n, cuadros=len(cuadros), fps=FPS, laminas=laminas)
