@@ -34,7 +34,9 @@ BARRIOS = {
     # `sin`: la franja gris que baja en diagonal es un paso verde, no una calle
     # (en OpenStreetMap las calles 3 a 6 no se cruzan ahí). La 3 sí sale al ingreso.
     'vida-barrio-cerrado': dict(metros=.82, ingreso=(647, 51), imagen=True,
-        sin=[(485, 100), (505, 153), (548, 263), (589, 374), (626, 477)], extra=[[(608, 68), (656, 62)]]),
+        sin=[(485, 100), (505, 153), (548, 263), (589, 374), (626, 477)], extra=[[(608, 68), (656, 62)],
+            # La calle 7 bordea el barrio por afuera del plano; trazado de OpenStreetMap.
+            [(395, 600), (492, 598), (607, 502), (862, 291)], [(604, 490), (607, 502)]]),
     'aguadas': dict(metros=.857, ingreso=(38, 183), imagen=True, extra=[[(82, 50), (82, 332)], [(38, 183), (102, 183)]]),
     'la-finca-1': dict(metros=.787, ingreso=(651, 52), imagen=True, extra=[
         [(651, 52), (644, 90)], [(588, 97), (636, 112)], [(626, 303), (617, 343)], [(632, 292), (664, 320)], [(640, 342), (664, 322)]]),
