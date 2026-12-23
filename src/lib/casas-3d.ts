@@ -63,6 +63,7 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'rrb', web: 7978266, hilo: '12cffe8e-e90c-4f89-b16b-cd5f92dcf6c2', visor: true }, // Río Bermejo 794, Roldán
   { clave: 'rpl', web: 900000413, hilo: 'c22507f2-5b2e-445a-9f09-21c600cdbfc4', visor: true }, // Casa con pileta en terraza, Rosario
   { clave: 'ss41', web: 900000756, hilo: 'dea581b0-b2f7-4810-b2e7-9b9b34775280', visor: true }, // San Sebastián, Funes
+  { clave: 'ci30', web: 900000757, hilo: '560b6c25-9d69-46d1-bf66-0210fbce5650', visor: true }, // El Cielo, Roldán
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
