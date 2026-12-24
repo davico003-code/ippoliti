@@ -64,6 +64,15 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'rpl', web: 900000413, hilo: 'c22507f2-5b2e-445a-9f09-21c600cdbfc4', visor: true }, // Casa con pileta en terraza, Rosario
   { clave: 'ss41', web: 900000756, hilo: 'dea581b0-b2f7-4810-b2e7-9b9b34775280', visor: true }, // San Sebastián, Funes
   { clave: 'ci30', web: 900000757, hilo: '560b6c25-9d69-46d1-bf66-0210fbce5650', visor: true }, // El Cielo, Roldán
+  // Tanda 5 (24-dic-2026): dibujadas a escala desde las cotas del plano, con muebles de las casas ya hechas.
+  { clave: 'cad', web: 900000689, hilo: '7f939450-b9b2-4949-a109-5ee009eaef3a', visor: true }, // Cadaqués, la misma casa publicada en alquiler
+  { clave: 'pdn', web: 7353250, hilo: '49c794d6-4ebd-48e6-8233-c7aa9fafcbd8', visor: true }, // Dúplex Paseo del Norte, el otro aviso (mismas fotos y plano)
+  { clave: 'lri', web: 900000743, hilo: 'a6677d03-81f2-4230-b01e-145aec682e38', visor: true }, // Los Indios, Roldán
+  { clave: 'sar', web: 900000730, hilo: '4ecba83c-255c-45db-8995-dfc4add7d8c8', visor: true }, // Sarratea, barrio Houssay, Funes
+  { clave: 'rcu', web: 900000755, hilo: '00413d2a-cd07-4516-a1f6-ec72f22c236a', visor: true }, // Río Cuarto, Las Tardes, Roldán
+  { clave: 'gal', web: 8163134, hilo: '3edb4756-a293-4997-9167-f60dd4524c61', visor: true }, // Galindo, Funes
+  { clave: 'ale', web: 900000611, hilo: '5b00c5c8-c45d-492c-a004-9a45db88d0c4', visor: true }, // L. N. Alem, Zona 7, Funes
+  { clave: 'ala', web: 900000759, hilo: '6cc57fe0-4f83-43d3-9e0b-945625391f63', visor: true }, // Los Álamos, Funes
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
