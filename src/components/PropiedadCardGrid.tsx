@@ -41,7 +41,7 @@ type WindowWithIdle = Window & {
   cancelIdleCallback?: (id: number) => void
 }
 
-export default function PropiedadCardGrid({ property, isSelected, onClick, variant = 'desktop', priority = false, diferirFoto = false, distanceKm }: {
+export default function PropiedadCardGrid({ property, isSelected, onClick, variant = 'desktop', priority = false, diferirFoto = false, distanceKm, edificio }: {
   property: TokkoProperty
   isSelected: boolean
   /** Si se pasa, se ejecuta antes de la navegación. Llamar e.preventDefault() para
@@ -54,6 +54,9 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
   /** Distancia en km desde la ubicación del usuario (modo "buscar cerca").
    *  Null/undefined → no se muestra. */
   distanceKm?: number | null
+  /** La tarjeta representa varias unidades del mismo edificio (TarjetaEdificio):
+   *  cambia el precio por el "desde", los datos por el rango y saca Compartir. */
+  edificio?: { cantidad: number; desde: string | null; specs: { num: string; label: string }[]; direccion: string }
 }) {
   const router = useRouter()
   const cardRef = useRef<HTMLAnchorElement | null>(null)
@@ -84,7 +87,7 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
   const slug = generatePropertySlug(property)
   const beds = property.suite_amount || property.room_amount
   const baths = property.bathroom_amount
-  const address = property.fake_address || property.address
+  const address = edificio?.direccion || property.fake_address || property.address
   const direccion = formatDireccionCompleta(property, address, ' | ')
   // Zona para el texto de compartir ("precio · Barrio, Ciudad"): sin repetir
   // lo que ya dice la dirección, que va como título.
@@ -108,6 +111,8 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
   if (lot != null && lot > 0 && lot !== total) specs.push({ num: lot.toLocaleString('es-AR'), label: ' m² lote' })
   if (land && lot != null && lot > 0 && specs.length === 0) specs.push({ num: lot.toLocaleString('es-AR'), label: ' m²' })
 
+
+  if (edificio) specs.splice(0, specs.length, ...edificio.specs)
 
   useEffect(() => {
     const el = cardRef.current
@@ -222,7 +227,7 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
               padding: '8px 14px',
               borderRadius: 9999,
             }}>
-              {typeName}
+              {edificio ? `${edificio.cantidad} departamentos` : typeName}
             </span>
           )}
         </div>
@@ -257,12 +262,12 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
             lineHeight: 1.2,
             fontVariantNumeric: 'tabular-nums',
           }}>
-            {price}
+            {edificio?.desde ? <><span style={{ fontFamily: RALEWAY, fontWeight: 600, fontSize: 14 }}>Desde </span>{edificio.desde}</> : price}
           </p>
           )}
         </div>
 
-        {!esOportunidadConsultanos(property.id) && otrosPrecios.map(({ operacion, precio }) => (
+        {!edificio && !esOportunidadConsultanos(property.id) && otrosPrecios.map(({ operacion, precio }) => (
           <p key={operacion} style={{
             fontFamily: RALEWAY,
             fontSize: 13,
@@ -325,12 +330,12 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
       {/* Play arriba-derecha de la foto (solo si hay audio). audioUrl ya viene
           enriquecido en el listado (string = hay audio, null = no hay). Se ve
           de 32 px pero se toca en 44: el ::after estira el área del botón. */}
-      <CardMediaButtons
+      {!edificio && <CardMediaButtons
         propertyId={property.id}
         audioUrl={property.audioUrl ?? null}
         size={32}
         className="absolute top-2.5 right-2.5 z-10 [transform:translateZ(0)] [&_button]:relative [&_button]:after:absolute [&_button]:after:-inset-1.5 [&_button]:after:content-['']"
-      />
+      />}
 
       {/* Compartir, a la derecha de la fila del precio. La foto es 16:9 del
           ancho de la tarjeta y el margin-top en % se mide sobre el ancho, así
@@ -340,8 +345,8 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
         className="absolute z-10 flex items-center gap-2"
         style={{ top: 0, right: 2, marginTop: 'calc(56.25% + 8px)' }}
       >
-        {conCasilla && <CasillaSeguimiento propertyId={property.id} size={34} />}
-        <PropertyShareButton
+        {!edificio && conCasilla && <CasillaSeguimiento propertyId={property.id} size={34} />}
+        {!edificio && <PropertyShareButton
           propertyId={property.id}
           slug={slug}
           title={address || ''}
@@ -352,7 +357,7 @@ export default function PropiedadCardGrid({ property, isSelected, onClick, varia
           size={36}
           popoverDirection="up"
           buttonVariant="card"
-        />
+        />}
       </div>
     </div>
   )

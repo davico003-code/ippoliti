@@ -36,6 +36,8 @@ import {
   limpiarPerfilDeUrl,
 } from '@/lib/smart-profile-url'
 import PropiedadCardGrid from '@/components/PropiedadCardGrid'
+import TarjetaEdificio from '@/components/TarjetaEdificio'
+import { agruparUnidades } from '@/lib/agrupar-unidades'
 import FotosVistaPrevia from '@/components/FotosVistaPrevia'
 import { AgentesPropiedadProvider } from '@/components/AgentesPropiedadContext'
 import { GripVertical } from 'lucide-react'
@@ -1325,11 +1327,17 @@ export default function PropiedadesView({
   const restaurarRef = useRef<PosListado | null>(null)
   const [restaurarTick, setRestaurarTick] = useState(0)
 
-  const renderedProperties = useMemo(
-    () => visibleProperties.slice(0, tandas * CARDS_POR_TANDA),
-    [visibleProperties, tandas],
+  // Las unidades de un mismo edificio van en una tarjeta sola. Con el asistente
+  // no: ahí cada tarjeta explica por qué esa unidad entra en la búsqueda.
+  const tarjetas = useMemo(
+    () => (smartActivo
+      ? visibleProperties.map(p => ({ principal: p, unidades: [p] }))
+      : agruparUnidades(visibleProperties, sortBy === 'precio-asc' || sortBy === 'precio-desc')),
+    [visibleProperties, smartActivo, sortBy],
   )
-  const hayMas = renderedProperties.length < visibleProperties.length
+  const renderedTarjetas = useMemo(() => tarjetas.slice(0, tandas * CARDS_POR_TANDA), [tarjetas, tandas])
+  const renderedProperties = useMemo(() => renderedTarjetas.flatMap(t => t.unidades), [renderedTarjetas])
+  const hayMas = renderedTarjetas.length < tarjetas.length
   // "Avisame cuando entre algo así" (6-nov): con zona elegida, deja el mail y
   // Hilo le manda las nuevas en venta que calcen (ver lib/avisame-nuevas.ts).
   const criteriosAviso = useMemo(
@@ -1416,8 +1424,8 @@ export default function PropiedadesView({
   useIsoLayoutEffect(() => {
     const pos = restaurarRef.current
     if (!pos) return
-    const necesarias = Math.min(pos.tandas * CARDS_POR_TANDA, visibleProperties.length)
-    if (renderedProperties.length < necesarias) return
+    const necesarias = Math.min(pos.tandas * CARDS_POR_TANDA, tarjetas.length)
+    if (renderedTarjetas.length < necesarias) return
     restaurarRef.current = null
     const el = listRef.current
     if (!el) return
@@ -1428,7 +1436,7 @@ export default function PropiedadesView({
     const c = card.getBoundingClientRect()
     const l = el.getBoundingClientRect()
     if (c.bottom < l.top + 48 || c.top > l.bottom - 48) card.scrollIntoView({ block: 'center' })
-  }, [restaurarTick, renderedProperties.length, visibleProperties.length])
+  }, [restaurarTick, renderedTarjetas.length, tarjetas.length])
 
   // Guarda dónde está la persona en esta búsqueda (scroll + tandas + tarjeta
   // tocada). Lista oculta (vista mapa del celu) = scrollTop 0 falso: no se guarda.
@@ -1480,7 +1488,7 @@ export default function PropiedadesView({
     )
     io.observe(el)
     return () => io.disconnect()
-  }, [hayMas, renderedProperties.length])
+  }, [hayMas, renderedTarjetas.length])
 
   // Callback del botón "Centrar" del mapa: setea origen + limpia bounds para
   // que el filtro de radio sea el único activo (sino se acumulan).
@@ -2419,7 +2427,7 @@ export default function PropiedadesView({
                 <div className="hidden md:block">
                   {isDesktopViewport ? (
                     <PropiedadesViewDesktopGrid
-                      properties={renderedProperties}
+                      tarjetas={renderedTarjetas}
                       selectedId={selectedId}
                       onHover={setHoveredId}
                       onCardClick={handleCardClick}
@@ -2432,7 +2440,17 @@ export default function PropiedadesView({
                 </div>
                 {/* Mobile list */}
                 <div className={`md:hidden px-4 ${resultadoBusqueda && filters.search.trim() ? 'pt-3' : 'pt-1'} pb-[100px] space-y-3`} onClick={alTocarTarjeta}>
-                  {renderedProperties.map((p, i) => (
+                  {renderedTarjetas.map(({ principal: p, unidades }, i) => unidades.length > 1 ? (
+                    <TarjetaEdificio
+                      key={`edificio-${p.id}`}
+                      unidades={unidades}
+                      selectedId={selectedId}
+                      variant="mobile"
+                      priority={i < 2}
+                      diferirFoto={i >= 3}
+                      distanceKm={nearbyOrigin ? distanceToProperty(p, nearbyOrigin.lat, nearbyOrigin.lng) : null}
+                    />
+                  ) : (
                     <div key={p.id} data-property-id={p.id}>
                       {/* Mobile: el Link navega solo, sin onClick. El prefetch
                           ocurre cuando la card entra al viewport. El toque se

@@ -1,13 +1,15 @@
 'use client'
 
 import PropiedadCardGrid from '@/components/PropiedadCardGrid'
+import TarjetaEdificio from '@/components/TarjetaEdificio'
+import type { TarjetaListado } from '@/lib/agrupar-unidades'
 import MotivosFit from '@/components/MotivosFit'
 import type { TokkoProperty } from '@/lib/tokko'
 import type { SmartProfile } from '@/lib/property-fit'
 import { distanceToProperty } from '@/lib/geo'
 
 interface Props {
-  properties: TokkoProperty[]
+  tarjetas: TarjetaListado[]
   selectedId: number | null
   onHover: (id: number | null) => void
   onCardClick: (p: TokkoProperty) => void
@@ -28,7 +30,7 @@ function precargarPanel() {
 }
 
 export default function PropiedadesViewDesktopGrid({
-  properties,
+  tarjetas,
   selectedId,
   onHover,
   onCardClick,
@@ -37,7 +39,18 @@ export default function PropiedadesViewDesktopGrid({
 }: Props) {
   return (
     <div className="grid p-4 grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-4">
-      {properties.map((p, i) => (
+      {tarjetas.map(({ principal: p, unidades }, i) => unidades.length > 1 ? (
+        <div key={`edificio-${p.id}`} onMouseEnter={precargarPanel} onFocus={precargarPanel}>
+          <TarjetaEdificio
+            unidades={unidades}
+            selectedId={selectedId}
+            onHover={onHover}
+            onUnidad={onCardClick}
+            priority={i < 2}
+            distanceKm={nearbyOrigin ? distanceToProperty(p, nearbyOrigin.lat, nearbyOrigin.lng) : null}
+          />
+        </div>
+      ) : (
         <div
           key={p.id}
           data-property-id={p.id}
