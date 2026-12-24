@@ -86,6 +86,26 @@ button:focus-visible{outline-color:#16201b}
 .grande b{position:absolute;left:68px;right:68px;bottom:16px;min-height:44px;display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:15px;font-weight:600;pointer-events:none}.grande b span{background:rgba(0,0,0,.6);border-radius:999px;padding:8px 16px}
 @media (max-height:480px) and (min-width:701px){.foto{width:230px}.foto .ver{aspect-ratio:3/2}}
 @media (max-width:700px){.foto{left:10px;right:10px;bottom:10px;width:auto}.foto .ver{aspect-ratio:3/2}}
+/* Adentro del aviso de un portal (/plano-3d/<clave>): el cuadro es bajito (Zonaprop, unos 810 × 430; en el celular, menos). El modelo lo ocupa entero y los botones van encima. El dedo vertical mueve la página del portal. */
+.portal .pag{padding:0;position:relative}
+.portal .esc{border-radius:0;touch-action:pan-y}
+.portal .cab,.portal .ctl{position:absolute;left:12px;right:12px;margin:0;z-index:2;pointer-events:none;flex-wrap:nowrap;justify-content:flex-end}
+.portal .cab{top:12px}.portal .ctl{bottom:12px}
+.portal .pisos{width:auto}.portal .pisos button{flex:none;padding:0 16px}
+.portal .cab button,.portal .ctl button{pointer-events:auto;border-color:transparent;min-height:40px;font-size:14px}
+.portal .ctl .zoom button{width:40px;font-size:20px}
+.portal .bfotos{bottom:12px;height:40px;font-size:14px}
+.portal .cartel{top:18px}
+.portal .esc.confoto~.ctl{display:none}
+@media (max-width:700px){.portal .foto.on{display:flex;flex-direction:column;top:8px;left:8px;right:8px;bottom:8px}.portal .foto .ver{flex:1;min-height:0;aspect-ratio:auto}}
+@media (max-width:600px){
+  .portal .cartel{display:none}
+  .portal .cab,.portal .ctl{left:8px;right:8px;justify-content:center}.portal .cab{top:8px}.portal .ctl{bottom:8px;justify-content:space-between}
+  .portal .ctl .zoom{display:none}
+  .portal .pisos{gap:6px}.portal .pisos button{padding:0 12px;font-size:13px}
+  .portal .ctl button{padding:0 12px;font-size:13px}
+  .portal .bfotos{bottom:8px;padding:0 14px;font-size:13px}
+}
 </style>
 </head>
 <body>
@@ -155,7 +175,10 @@ button:focus-visible{outline-color:#16201b}
   var az=-0.55,pol=0.84,dist=40,tAz=az,tPol=pol,tDist=40,base=40,obj=new THREE.Vector3(),tObj=new THREE.Vector3();
   var lejos=0,eraV=null,crece=0,tCrece=0,rf=1,tRf=1,ancho=0,alto=0,cuadros=0;
   var carga=new THREE.TextureLoader();
-  var B=(location.hash||'#lt').slice(1).replace(/[^a-z0-9-]/gi,'')+'/',KS=['pb'];
+  /* /plano-3d/<clave> = el mismo modelo, para mostrarlo adentro del aviso de un portal (cuadro bajito: botones encima del modelo) */
+  var portal=/^\/plano-3d\/([a-z0-9-]+)/i.exec(location.pathname);
+  if(portal){document.documentElement.classList.add('portal');$('espera').textContent='Armando el plano 3D…'}
+  var B='/casas-3d/'+(portal?portal[1]:(location.hash||'#lt').slice(1).replace(/[^a-z0-9-]/gi,''))+'/',KS=['pb'];
   function tex(n,fin){var t=carga.load(B+n,function(){sucio=true;if(fin)fin()},undefined,falla);t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
 
   function planta(k,d,C){
@@ -195,6 +218,7 @@ button:focus-visible{outline-color:#16201b}
     if(F.pa)F.pa.y=F.pa.ty=ALTO+0.27;setTimeout(function(){destinos();sucio=true},quieto?0:1500)}
 
   fetch(B+'mod.json').then(function(r){return r.json()}).then(function(m){
+    if(m.mpp&&!m.p.pa){var u=m.mpp;m={sobre:m.sobre,titulo:'Casa en '+m.sobre,p:{pb:{L:m.w*u,A:m.h*u,off:0,alt:1,rects:m.p.pb.rects.map(function(q){return['p',q[0]*u,q[1]*u,q[2]*u,q[3]*u]})}}}} // formato viejo (Casa3D), de una planta: medidas en píxeles
     M=m;var pb=m.p.pb,pa=m.p.pa,largo=Math.max(pb.off+pb.L,pa?pa.off+pa.L:0),C=largo/2;
     if(pa){KS=['pb','pa'];faltan=2}else{modo='pb';$('pisos').style.display='none'}
     if(m.sobre)$('sobre').textContent=m.sobre;if(m.titulo){$('titulo').textContent=m.titulo;document.title=m.titulo}
@@ -236,7 +260,7 @@ button:focus-visible{outline-color:#16201b}
     ep.suelo.castShadow=modo==='pa';ep.paredes.forEach(function(p){if(p.material!==ep.vid)p.castShadow=modo==='pa'});
     }
     pb.losa.children.forEach(function(b){b.castShadow=true});pb.suelo.castShadow=true;
-    $('cartel').textContent=plano?'Plano de la propiedad':(modo==='dos'?'Las dos plantas':modo==='pb'?'Planta baja':'Planta alta');
+    $('cartel').textContent=portal?'Plano 3D':plano?'Plano de la propiedad':(modo==='dos'?'Las dos plantas':modo==='pb'?'Planta baja':'Planta alta');
     sucio=true;
   }
   function tam(){

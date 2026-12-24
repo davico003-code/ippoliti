@@ -30,16 +30,31 @@ const nextConfig = {
   poweredByHeader: false,
   async headers() {
     return [
+      // El sitio no se puede mostrar adentro de otra página, salvo /plano-3d/<clave>
+      // (el modelo 3D de una casa, sin formularios ni sesión): Zonaprop lo muestra
+      // en el aviso, en "Recorrido 360°". Solo sus dominios, no los de cualquiera.
+      {
+        source: '/((?!plano-3d/).*)',
+        headers: [
+          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
+          { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
+        ],
+      },
+      {
+        source: '/plano-3d/:clave',
+        headers: [
+          { key: 'Content-Security-Policy', value: "frame-ancestors 'self' https://zonaprop.com.ar https://*.zonaprop.com.ar https://*.navent.com" },
+          { key: 'X-Robots-Tag', value: 'noindex' },
+        ],
+      },
       {
         source: '/(.*)',
         headers: [
-          { key: 'X-Frame-Options', value: 'SAMEORIGIN' },
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'Referrer-Policy', value: 'strict-origin-when-cross-origin' },
           { key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains; preload' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(self)' },
           { key: 'X-DNS-Prefetch-Control', value: 'on' },
-          { key: 'Content-Security-Policy-Report-Only', value: cspReportOnly },
         ],
       },
     ]
@@ -54,6 +69,11 @@ const nextConfig = {
       {
         source: '/ronda',
         destination: '/ronda/index.html',
+      },
+      // El modelo 3D de una casa con dirección propia, para los portales (public/casas-3d/visor.html).
+      {
+        source: '/plano-3d/:clave',
+        destination: '/casas-3d/visor.html',
       },
       // Salas de la Ronda (src/lib/ronda/sala.ts): la misma pantalla, su propia grilla.
       // Los archivos de public/ronda se sirven antes que esta regla; una sala que no existe vuelve a /ronda.
