@@ -4,9 +4,6 @@
 // mod.json (paredes + nombres de ambientes), piso amoblado, plano y relieve
 // por planta. La clave se busca por el id de la propiedad en la web.
 const CASAS_3D: Record<number, string> = {
-  7868679: 'v700', // Vida Barrio Cerrado, 354 m² totales
-  7865564: 'v690', // Vida Barrio Cerrado, 430 m² totales
-  7879685: 'dm', // Don Mateo, 306 m² totales
   7867761: 'v570', // Vida Barrio Cerrado, lote 59, en una planta
   7875941: 'cq', // Cadaqués, lote 231
 }
@@ -74,6 +71,10 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   { clave: 'ale', web: 900000611, hilo: '5b00c5c8-c45d-492c-a004-9a45db88d0c4', visor: true }, // L. N. Alem, Zona 7, Funes
   { clave: 'ala', web: 900000759, hilo: '6cc57fe0-4f83-43d3-9e0b-945625391f63', visor: true }, // Los Álamos, Funes
   { clave: 'fst', web: 7790286, hilo: '590577b0-7a46-4099-b387-bc3ad6973e2c', visor: true }, // San Sebastián 1409, Funes Town
+  // Venían con el modelo viejo dentro de la ficha; pasan al visor común para tener el botón «Ver fotos».
+  { clave: 'v700', web: 7868679, hilo: 'e6707260-ab63-44ed-901e-0a0f89fcdb50', visor: true }, // Vida Barrio Cerrado, 354 m² totales
+  { clave: 'v690', web: 7865564, hilo: 'ca5ce2b1-a4e8-4d27-810f-2e40c1f5391c', visor: true }, // Vida Barrio Cerrado, 430 m² totales
+  { clave: 'dm', web: 7879685, hilo: 'd151554d-ea2a-4699-a50f-3d0b4e45db82', visor: true }, // Don Mateo, 306 m² totales
 ]
 
 /** Dirección del modelo a pantalla completa de un recorrido. */
