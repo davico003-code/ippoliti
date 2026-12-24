@@ -105,7 +105,7 @@ button:focus-visible{outline-color:#16201b}
   var quieto=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
   R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
   R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
-  var escena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1.6,0.5,400);
+  var escena=new THREE.Scene(),cam=new THREE.PerspectiveCamera(30,1.6,2,400);
   escena.add(new THREE.HemisphereLight(0xffffff,0xb9c4c0,0.74));
   var sol=new THREE.DirectionalLight(0xfff4e6,0.5);sol.position.set(9,26,8);sol.castShadow=true;var chico=Math.min(window.innerWidth,window.innerHeight)<700;sol.shadow.mapSize.set(chico?1024:2048,chico?1024:2048);
   var sc=sol.shadow.camera;sc.left=-14;sc.right=14;sc.top=14;sc.bottom=-14;sc.near=1;sc.far=70;sol.shadow.bias=-0.0006;escena.add(sol);
@@ -127,7 +127,7 @@ button:focus-visible{outline-color:#16201b}
     f.mat=new THREE.MeshStandardMaterial({map:f.mTop,roughness:0.94,metalness:0,alphaTest:0.5});
     f.suelo=new THREE.Mesh(f.geo,f.mat);f.suelo.rotation.x=-Math.PI/2;f.suelo.position.set(d.L/2,0,0);f.suelo.receiveShadow=true;f.g.add(f.suelo);
     var ml=new THREE.MeshStandardMaterial({color:0xd6d1c6,roughness:1});
-    var losa=new THREE.Group();(d.losa||[[0,0,d.L,d.A]]).forEach(function(q){var b=new THREE.Mesh(new THREE.BoxGeometry(q[2],0.26,q[3]),ml);b.position.set(q[0]+q[2]/2,-0.135,q[1]+q[3]/2-d.A/2);losa.add(b)});f.g.add(losa);f.losa=losa;f.z0=d.offz||0;
+    var losa=new THREE.Group();(d.losa||[[0,0,d.L,d.A]]).forEach(function(q){var b=new THREE.Mesh(new THREE.BoxGeometry(q[2],0.26,q[3]),ml);b.position.set(q[0]+q[2]/2,-0.145,q[1]+q[3]/2-d.A/2);losa.add(b)});f.g.add(losa);f.losa=losa;f.z0=d.offz||0;
     var mp=new THREE.MeshStandardMaterial({color:0xf4f1ea,roughness:0.9,metalness:0});
     var mm=new THREE.MeshStandardMaterial({color:0xdfe6e8,roughness:0.35,metalness:0.1});
     var mv=new THREE.MeshStandardMaterial({color:0xa9d6de,roughness:0.15,metalness:0,transparent:true,opacity:0.34,depthWrite:false});
