@@ -227,9 +227,9 @@ button:focus-visible{outline-color:#16201b}
     var d=(pb.d.A+SEP)/2;pb.tz=lado?d:0;ep.tz=lado?-d-ep.z0-(ep.d.A-pb.d.A)/2:0;
     var cx=0,cy=0,cz=0,todo=Math.max(pb.d.off+pb.d.L,ep.d.off+ep.d.L);
     /* lote largo: se encuadra la casa (con un poco de jardín), no todo el lote; alejando se ve entero */
-    var fl=todo,fx=0;if(pb.d.L>ep.d.L*1.7&&!lado){fl=ep.d.L*1.55;var ce=ep.x+ep.d.L/2,cp=pb.x+pb.d.L/2;fx=ce+(cp>ce?1:-1)*ep.d.L*0.2}
+    var fl=todo,fx=0;if(pb.d.L>ep.d.L*1.7&&!lado&&!M.entero){fl=ep.d.L*1.55;var ce=ep.x+ep.d.L/2,cp=pb.x+pb.d.L/2;fx=ce+(cp>ce?1:-1)*ep.d.L*0.2}
     lejos=encuadre(todo,pb.d.A,LEV+ALTO)*1.15;
-    if(modo==='dos'){base=lado?encuadre(todo,pb.d.A+ep.d.A+SEP,ALTO):encuadre(fl,pb.d.A,LEV+ALTO);cx=fx;cy=lado?0:LEV*0.5;cz=lado?(pb.d.A-ep.d.A)/4:0}
+    if(modo==='dos'){base=lado?encuadre(todo,pb.d.A+ep.d.A+SEP,ALTO):encuadre(fl,pb.d.A,LEV+ALTO)*(M.entero&&vertical()?0.72:1);cx=fx;cy=lado?0:LEV*0.5;cz=lado?(pb.d.A-ep.d.A)/4:0}
     else if(modo==='pb'){base=encuadre(fl,pb.d.A,ALTO);cx=fl<todo?fx:pb.x+pb.d.L/2;cy=0.3}
     else{base=encuadre(ep.d.L,ep.d.A,ALTO);cx=ep.x+ep.d.L/2;cy=0.3;cz=ep.z0}
     tObj.set(cx,cy,cz);tDist=base;
