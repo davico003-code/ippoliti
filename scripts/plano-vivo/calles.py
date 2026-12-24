@@ -28,7 +28,7 @@ BARRIOS = {
     'vida-club-de-campo': dict(metros=1.14, ingreso=(682, 206), fuera=('0.9 0.45',)),
     'vida-jardin': dict(metros=1.72, ingreso=(914, 69), fuera=('1.414 1.414 0.071 1.414',)),
     'vida-green': dict(metros=.855, ingreso=(772, 392), fuera=('3.463 2.308 0.011 2.308',)),
-    'san-sebastian': dict(metros=.885, ingreso=(92, 93), imagen=True),
+    # San Sebastián: calles/san-sebastian.json se movió junto con el plano nuevo; no regenerar desde el PDF viejo.
     # La calle de abajo, por donde se entra, quedó fuera del plano.
     'haras-de-funes': dict(metros=.803, ingreso=(945, 386), imagen=True, extra=[[(929, 352), (931, 380), (945, 386)]]),
     # `sin`: la franja gris que baja en diagonal es un paso verde, no una calle

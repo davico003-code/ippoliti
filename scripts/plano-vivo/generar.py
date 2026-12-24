@@ -33,7 +33,7 @@ BARRIOS = {
     'vida-jardin': dict(recorte=(0, 250, 1190, 595), linea=lambda c, w: blanco(c) and 0.2 < w < 0.4, area=(60, 900)),
     'vida-green': dict(recorte=(95, 18, 1080, 790), linea=lambda c, w: blanco(c) and 0.2 < w < 0.4, area=(60, 1300)),
     # Planos de agrimensor (cotas, tramas, tachaduras): se pintan con pintar.py.
-    'san-sebastian': dict(recorte=(290, 10, 750, 550), linea=lambda c, w: max(c) < 1 and w < 4, area=(60, 700), interior=212, pintar=True),
+    # San Sebastián NO sale de acá: lo dibuja Hilo (si-crm, scripts/planos-barrio/san-sebastian) con WEB=<este repo>.
     'haras-de-funes': dict(recorte=(80, 60, 3300, 1500), linea=lambda c, w: max(c) < 1 and w in (9, 14), area=(6000, 40000), manzanas=257, pintar=True),
     'vida-barrio-cerrado': dict(recorte=(330, 170, 2650, 1900), linea=lambda c, w: max(c) < 1 and 3.6 < w < 3.7, area=(2500, 14000), pintar=True),
     'aguadas': dict(recorte=(40, 30, 525, 800), linea=lambda c, w: max(c) < 90, area=(250, 1500), manzanas=20, pintar=True, girar=True, tachados=True),
@@ -173,10 +173,6 @@ def procesar(slug, tmp, verificar):
     pdf = f'{ix.FUENTE}/{slug}/plano.pdf'
     x0, y0, x1, y1 = cfg['recorte']
     centros = centros_en_pt(slug, tmp)
-    if slug == 'san-sebastian':  # la primera fila (U001 a U018) quedó fuera del recorte de indexar.py
-        for t, _, caja in ix.palabras(pdf, 72):
-            for m in re.finditer(r'U(\d{3})', t):
-                centros.setdefault(str(int(m.group(1))), ix.centro_del_pedazo(caja, *m.span(), len(t)))
     if ix.BARRIOS.get(slug, {}).get('modo') == 'isla':
         completar_islas(pdf, centros)
     ix.sh('pdftocairo', '-svg', pdf, f'{tmp}/{slug}.svg')
