@@ -58,14 +58,17 @@ html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe
 button:focus-visible{outline-color:#16201b}
 .cartel{color:#16201b}
 
-/* Camaritas: dónde se sacó cada foto. */
+/* Puntos: dónde se sacó cada foto. Aparecen con el botón «Ver fotos» para que el plano se vea limpio (opción F, elegida por David el 24-dic-2026). */
 .cams{position:absolute;inset:0;overflow:hidden;pointer-events:none;opacity:0;transition:opacity .5s}
 .esc.listo .cams{opacity:1}
 .cam{position:absolute;left:0;top:0;width:40px;height:40px;margin:-20px 0 0 -20px;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;touch-action:manipulation;transition:opacity .2s;-webkit-tap-highlight-color:transparent}
-.cam i{position:absolute;left:8px;top:8px;width:24px;height:24px;border-radius:50%;background:#16201b;display:flex;align-items:center;justify-content:center;transition:transform .15s,background-color .15s}
-.cam svg{width:14px;height:14px;display:block}
-.cam:hover i,.cam[aria-pressed=true] i{transform:scale(1.25)}
-.cam[aria-pressed=true]{z-index:2}.cam[aria-pressed=true] i{background:#17613C}
+.cam i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.cam i::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(22,32,27,.35),0 1px 4px rgba(0,0,0,.45);transition:transform .15s}
+.cam:hover i::before{transform:scale(1.4)}
+.cam[aria-pressed=true]{z-index:2}.cam[aria-pressed=true] i::before{background:#17613C;box-shadow:0 0 0 2px #fff;transform:scale(1.25)}
+.cams:not(.on) .cam{opacity:0;pointer-events:none;visibility:hidden}
+.bfotos{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:#16201b;color:#fff;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;z-index:2}
+.esc.listo.hayfotos .bfotos{display:block}.esc.confoto .bfotos,.esc.hayfotos .ayuda{display:none}
 .cam.no{opacity:0;pointer-events:none;visibility:hidden}
 .foto{position:absolute;right:14px;bottom:14px;width:340px;background:#fff;border-radius:14px;overflow:hidden;display:none;z-index:3}
 .foto.on{display:block}.esc.confoto .cartel{opacity:0}
@@ -105,6 +108,7 @@ button:focus-visible{outline-color:#16201b}
     <div class="cartel" id="cartel">Las dos plantas</div>
     <div class="cams" id="cams"></div>
     <div class="ayuda" id="ayuda">Arrastrá para girar</div>
+    <button type="button" class="bfotos" id="bFotos" aria-pressed="false">Ver fotos</button>
     <div class="foto" id="foto" role="group" aria-label="Foto del ambiente">
       <button type="button" class="ver" id="fVer" aria-label="Ver la foto en grande"><img id="fImg" alt=""></button>
       <div class="pie"><b id="fTit" aria-live="polite"></b><button type="button" id="fAnt" aria-label="Foto anterior">‹</button><button type="button" id="fSig" aria-label="Foto siguiente">›</button><button type="button" id="fX" aria-label="Cerrar la foto">×</button></div>
@@ -273,17 +277,17 @@ button:focus-visible{outline-color:#16201b}
     R.render(escena,cam);
   }
 
-  /* fotos: una camarita en el punto desde donde se sacó cada una; al tocarla el modelo gira para mirar hacia el mismo lado */
-  var cams=[],sel=-1,corre={x:0,y:0,tx:0,ty:0},cono=null,pv=new THREE.Vector3();
+  /* fotos: un punto donde se sacó cada una; al tocarlo el modelo gira para mirar hacia el mismo lado. `u` = foto de la ficha en R2 (sin el ancho): si se borra de la ficha, su punto se saca solo */
+  var cams=[],sel=-1,antesFoto=null,corre={x:0,y:0,tx:0,ty:0},cono=null,pv=new THREE.Vector3();
   function ponCams(fs){
     fs.forEach(function(q,i){
       var b=document.createElement('button');b.type='button';b.className='cam no';b.setAttribute('aria-label','Ver foto: '+q.t);b.setAttribute('aria-pressed','false');b.title=q.t;
-      b.innerHTML='<i><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M3 7.5h4L9 5h6l2 2.5h4V19H3z"/><circle cx="12" cy="13" r="3.4"/></svg></i>';
+      b.innerHTML='<i></i>';
       b.addEventListener('click',function(){sel===i?cierraFoto():abreFoto(i)});
       $('cams').appendChild(b);cams.push({q:q,b:b,ve:false});
     });
     if(!fs.length)return;
-    $('ayuda').textContent='Tocá una camarita para ver la foto';
+    esc.classList.add('hayfotos');
     var g=new THREE.BufferGeometry(),v=[],n=14,ab=0.62,l=2.6;
     for(var j=0;j<n;j++){var a=-ab+2*ab*j/n,z=-ab+2*ab*(j+1)/n;v.push(0,0,0,l*Math.cos(z),0,-l*Math.sin(z),l*Math.cos(a),0,-l*Math.sin(a),0,0,0,l*Math.cos(a),0,-l*Math.sin(a),l*Math.cos(z),0,-l*Math.sin(z))}
     g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
@@ -294,8 +298,8 @@ button:focus-visible{outline-color:#16201b}
     if(!cams.length)return;cam.updateMatrixWorld();
     var puestas=[],orden=cams.map(function(_,i){return i});if(sel>=0){orden.splice(sel,1);orden.unshift(sel)}
     orden.forEach(function(i){
-      var c=cams[i],f=F[c.q.k],p=lugar(c.q,1.15).project(cam),x=(p.x+1)*ancho/2,y=(1-p.y)*alto/2;
-      var si=p.z<1&&f.op>0.5&&x>12&&x<ancho-12&&y>12&&y<alto-12,min=c.ve?25:31;
+      var c=cams[i],f=F[c.q.k],p=lugar(c.q,0.9).project(cam),x=(p.x+1)*ancho/2,y=(1-p.y)*alto/2;
+      var si=p.z<1&&f.op>0.5&&x>12&&x<ancho-12&&y>12&&y<alto-12&&!c.rota,min=c.ve?20:25;
       /* si dos se pisan queda la primera; al acercarse aparecen las demás */
       if(si)si=puestas.every(function(o){return Math.abs(o[0]-x)>min||Math.abs(o[1]-y)>min});
       if(si)puestas.push([x,y]);
@@ -304,11 +308,15 @@ button:focus-visible{outline-color:#16201b}
     });
     if(cono&&sel>=0){var q=cams[sel].q,w=lugar(q,0.06);cono.position.copy(w);cono.rotation.y=Math.atan2(-q.dy,q.dx);cono.visible=F[q.k].op>0.5}
   }
-  function abreFoto(i){
-    var n=cams.length;i=(i+n)%n;var q=cams[i].q;if(sel>=0)cams[sel].b.setAttribute('aria-pressed','false');
+  function verFotos(on){$('cams').classList.toggle('on',on);$('bFotos').setAttribute('aria-pressed',on?'true':'false');$('bFotos').textContent=on?'Ocultar fotos':'Ver fotos';sucio=true}
+  $('bFotos').addEventListener('click',function(){verFotos(!$('cams').classList.contains('on'));toca()});
+  function abreFoto(i,atras){
+    var n=cams.length,v=0;i=(i+n)%n;while(cams[i].rota&&v++<n)i=(i+(atras?n-1:1))%n;if(cams[i].rota){cierraFoto();return}
+    if(sel<0)antesFoto=modo;
+    var q=cams[i].q;if(sel>=0)cams[sel].b.setAttribute('aria-pressed','false');
     sel=i;cams[i].b.setAttribute('aria-pressed','true');toca();
-    if(modo!==q.k&&F.pa){var bp=document.querySelector('.pisos button[data-m="'+q.k+'"]');if(bp)bp.click()}
-    $('fImg').src=B+'fotos/'+q.s+'m.webp';$('fImg').alt=q.t;$('fTit').textContent=q.t;$('foto').classList.add('on');esc.classList.add('confoto');
+    ponPiso(q.k);
+    $('fImg').src=q.u+'/828.webp';$('fImg').alt=q.t;$('fTit').textContent=q.t;$('foto').classList.add('on');esc.classList.add('confoto');
     if($('grande').classList.contains('on'))agranda();
     if(arriba)ponArriba(false);
     var a=Math.atan2(-q.dx,-q.dy);tAz=a+Math.round((az-a)/(Math.PI*2))*Math.PI*2;tPol=0.72;
@@ -320,25 +328,32 @@ button:focus-visible{outline-color:#16201b}
   }
   function cierraFoto(){
     if(sel<0)return;var b=cams[sel].b;b.setAttribute('aria-pressed','false');sel=-1;$('foto').classList.remove('on');esc.classList.remove('confoto');if(cono)cono.visible=false;
-    tPol=0.84;if(vertical())tAz=AZ_P+Math.round((az-AZ_P)/(Math.PI*2))*Math.PI*2;encuadraFoto();destinos();
+    if($('grande').classList.contains('on'))achica();
+    /* vuelve al inicio: la vista en perspectiva, entera, con la planta que estaba elegida */
+    var a=vertical()?AZ_P:AZ_L;tPol=0.84;tAz=a+Math.round((az-a)/(Math.PI*2))*Math.PI*2;ponPiso(antesFoto);encuadraFoto();destinos();
   }
-  function agranda(){var q=cams[sel].q;$('gImg').src=B+'fotos/'+q.s+'.webp';$('gImg').alt=q.t;$('gTit').textContent=q.t;if(!$('grande').classList.contains('on')){$('grande').classList.add('on');$('gX').focus()}}
+  function agranda(){var q=cams[sel].q;$('gImg').src=q.u+(Math.max(ancho,alto)*(window.devicePixelRatio||1)>1300?'/1920.webp':'/1080.webp');$('gImg').alt=q.t;$('gTit').textContent=q.t;if(!$('grande').classList.contains('on')){$('grande').classList.add('on');$('gX').focus()}}
   function achica(){$('grande').classList.remove('on');$('fVer').focus()}
   $('fVer').addEventListener('click',agranda);$('gX').addEventListener('click',achica);$('fX').addEventListener('click',cierraFoto);
   $('grande').addEventListener('click',function(e){if(e.target===this)achica()});
-  ['fAnt','gAnt'].forEach(function(n){$(n).addEventListener('click',function(){abreFoto(sel-1)})});
+  ['fAnt','gAnt'].forEach(function(n){$(n).addEventListener('click',function(){abreFoto(sel-1,true)})});
   ['fSig','gSig'].forEach(function(n){$(n).addEventListener('click',function(){abreFoto(sel+1)})});
+  $('fImg').addEventListener('error',function(){if(sel<0)return;cams[sel].rota=true;abreFoto(sel+1)});
   document.addEventListener('keydown',function(e){if(sel<0)return;var g=$('grande').classList.contains('on');
-    if(e.key==='Escape')g?achica():cierraFoto();else if(g&&e.key==='ArrowLeft')abreFoto(sel-1);else if(g&&e.key==='ArrowRight')abreFoto(sel+1)});
+    if(e.key==='Escape')g?achica():cierraFoto();else if(g&&e.key==='ArrowLeft')abreFoto(sel-1,true);else if(g&&e.key==='ArrowRight')abreFoto(sel+1)});
 
   /* arrastre: horizontal gira; vertical inclina solo con mouse (en el celu el dedo vertical mueve la página) */
   var arr=null;
   function toca(){auto=false;esc.classList.add('tocado')}
-  cv.addEventListener('pointerdown',function(e){arr={x:e.clientX,y:e.clientY,t:e.pointerType};toca();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
+  cv.addEventListener('pointerdown',function(e){arr={x:e.clientX,y:e.clientY,t:e.pointerType,x0:e.clientX,y0:e.clientY,h:performance.now()};toca();try{cv.setPointerCapture(e.pointerId)}catch(_){}});
   cv.addEventListener('pointermove',function(e){if(!arr)return;var dx=e.clientX-arr.x,dy=e.clientY-arr.y;arr.x=e.clientX;arr.y=e.clientY;
     tAz-=dx*0.008;if(arr.t==='mouse'&&!arriba){tPol=Math.max(0.15,Math.min(1.35,tPol-dy*0.006))}sucio=true});
   function suelta(){arr=null}
-  cv.addEventListener('pointerup',suelta);cv.addEventListener('pointercancel',suelta);
+  /* toque limpio (sin arrastrar) fuera de la foto: vuelve al inicio. Va en click y no en pointerup para que en el celular el mismo toque no caiga en lo que queda debajo. */
+  var limpio=false;
+  cv.addEventListener('pointerup',function(e){limpio=!!arr&&performance.now()-arr.h<500&&Math.abs(e.clientX-arr.x0)+Math.abs(e.clientY-arr.y0)<10;suelta()});
+  cv.addEventListener('click',function(){if(limpio&&sel>=0)cierraFoto();limpio=false});
+  cv.addEventListener('pointercancel',suelta);
   cv.tabIndex=0;
   cv.addEventListener('keydown',function(e){var k=e.key;if(k==='ArrowLeft'){tAz+=0.2}else if(k==='ArrowRight'){tAz-=0.2}else if(k==='+'||k==='='){zoom(0.82)}else if(k==='-'){zoom(1.22)}else return;toca();e.preventDefault();sucio=true});
   function zoom(f){tDist=Math.max(base*0.3,Math.min(Math.max(base*1.6,lejos),tDist*f));toca();sucio=true}
@@ -351,10 +366,11 @@ button:focus-visible{outline-color:#16201b}
     plano=!plano;this.setAttribute('aria-pressed',plano?'true':'false');this.textContent=plano?'Ver amoblado':'Ver el plano';toca();
     KS.forEach(function(n){var f=F[n];if(plano&&!f.mPlano)f.mPlano=tex('plano-'+n+'.webp');f.mat.map=plano?f.mPlano:f.mTop;f.mat.needsUpdate=true});
     tRf=plano?0:1;destinos()});
-  [].forEach.call(document.querySelectorAll('.pisos button'),function(b){b.addEventListener('click',function(){
-    if(b.dataset.m===modo)return;modo=b.dataset.m;
-    [].forEach.call(document.querySelectorAll('.pisos button'),function(o){o.setAttribute('aria-pressed',o===b?'true':'false')});
-    destinos()})});
+  function ponPiso(m){
+    if(!F.pa||!m||m===modo)return;modo=m;
+    [].forEach.call(document.querySelectorAll('.pisos button'),function(o){o.setAttribute('aria-pressed',o.dataset.m===m?'true':'false')});
+    destinos()}
+  [].forEach.call(document.querySelectorAll('.pisos button'),function(b){b.addEventListener('click',function(){if(sel>=0){antesFoto=b.dataset.m;cierraFoto()}else ponPiso(b.dataset.m)})});
 })();
 </script>
 </body>
