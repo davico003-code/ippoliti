@@ -8,6 +8,9 @@
 // Mismo edificio = misma calle y cuadra Y mismo punto en el mapa. La dirección
 // sola no alcanza ("Salta 2020 - Piso 02" y "Salta al 2000" son el mismo; dos
 // edificios distintos pueden estar en la misma cuadra).
+//
+// `edificios.ts` tiene su propia regla (dirección idéntica) porque de ella salen
+// las direcciones web de /edificios/[slug], que no se mueven.
 
 import { esOportunidadConsultanos, type TokkoProperty } from './tokko'
 
@@ -61,18 +64,32 @@ function metros(a: TokkoProperty, b: TokkoProperty): number {
 const direccionDe = (p: TokkoProperty) => p.fake_address || p.address
 const operacionDe = (p: TokkoProperty) => p.operations?.[0]?.operation_type
 
+/** La altura, solo si es la real: "al 2000" o un número redondo es la cuadra. */
+function alturaExacta(direccion: string | null | undefined): number | null {
+  const m = sinAcentos(String(direccion ?? '')).match(/[a-z.]\s*(\d{3,5})\b/)
+  if (!m || /\bal\s*\d{3,5}\b/.test(m.input ?? '')) return null
+  const n = Number(m[1])
+  return n % 100 === 0 ? null : n
+}
+
 function mismoEdificio(a: TokkoProperty, b: TokkoProperty): boolean {
   if (operacionDe(a) !== operacionDe(b)) return false
+  // Pesos y dólares no se comparan: el "Desde" sería mentira.
+  const [ma, mb] = [precioPublicado(a)?.moneda, precioPublicado(b)?.moneda]
+  if (ma && mb && ma !== mb) return false
+  // "Salta 2020" y "Salta 2044" son vecinos; "Salta al 2000" puede ser cualquiera.
+  const [na, nb] = [alturaExacta(direccionDe(a)), alturaExacta(direccionDe(b))]
+  if (na && nb && na !== nb) return false
   const exacta = sinAcentos(direccionDe(a) ?? '').trim() === sinAcentos(direccionDe(b) ?? '').trim()
   // "Urquiza al 2000" escrito igual en dos avisos puede tener el punto corrido.
   return metros(a, b) <= (exacta ? 500 : METROS_MISMO_PUNTO)
 }
 
-/** Precio en dólares a la vista; null si va "Consultar precio" o está en pesos. */
-export function precioUsd(p: TokkoProperty): number | null {
+/** Precio a la vista; null si va "Consultar precio". */
+export function precioPublicado(p: TokkoProperty): { monto: number; moneda: string } | null {
   if (p.web_price === false) return null
   const pr = p.operations?.[0]?.prices?.[0]
-  return pr && pr.currency === 'USD' && pr.price > 0 ? pr.price : null
+  return pr && pr.price > 0 ? { monto: pr.price, moneda: pr.currency } : null
 }
 
 /**
@@ -87,7 +104,7 @@ export function agruparUnidades(propiedades: TokkoProperty[], porPrecio = false)
     const clave = p.type?.id === TIPO_DEPARTAMENTO && !esOportunidadConsultanos(p.id)
       ? calleYCuadra(direccionDe(p)) : null
     const candidatos = clave ? porCuadra.get(clave) ?? [] : []
-    const grupo = candidatos.find(g => mismoEdificio(g[0], p))
+    const grupo = candidatos.find(g => g.every(u => mismoEdificio(u, p)))
     if (grupo) { grupo.push(p); continue }
     const nuevo = [p]
     grupos.push(nuevo)
@@ -95,7 +112,7 @@ export function agruparUnidades(propiedades: TokkoProperty[], porPrecio = false)
   }
   const tarjetas = grupos.map(g => {
     const unidades = g.length > 1
-      ? g.slice().sort((a, b) => (precioUsd(a) ?? 1e12) - (precioUsd(b) ?? 1e12))
+      ? g.slice().sort((a, b) => (precioPublicado(a)?.monto ?? 1e15) - (precioPublicado(b)?.monto ?? 1e15))
       : g
     return { principal: unidades[0], unidades }
   })

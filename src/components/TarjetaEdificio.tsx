@@ -5,7 +5,7 @@ import Link from 'next/link'
 import { ChevronDown } from 'lucide-react'
 import PropiedadCardGrid from '@/components/PropiedadCardGrid'
 import { CasillaSeguimiento } from '@/components/TandaSeguimiento'
-import { direccionDelEdificio, precioUsd, rango } from '@/lib/agrupar-unidades'
+import { direccionDelEdificio, precioPublicado, rango } from '@/lib/agrupar-unidades'
 import {
   type TokkoProperty,
   formatPrice,
@@ -49,14 +49,16 @@ export default function TarjetaEdificio({
   const [abiertoPorToque, setAbierto] = useState(() => abiertos.has(principal.id))
   // Tocaron una de estas unidades en el mapa: la lista se abre sola.
   const elegida = unidades.some(u => u.id === selectedId)
-  const abierto = abiertoPorToque || elegida
+  const [cerradaEn, setCerradaEn] = useState<number | null>(null)
+  const abierto = abiertoPorToque || (elegida && cerradaEn !== selectedId)
   const listaId = useId()
 
   const alternar = () => {
-    const sigue = !abiertoPorToque
+    const sigue = !abierto
     if (sigue) abiertos.add(principal.id)
     else abiertos.delete(principal.id)
     setAbierto(sigue)
+    setCerradaEn(sigue ? null : selectedId)
   }
 
   const dorms = unidades.map(dormitorios)
@@ -79,13 +81,15 @@ export default function TarjetaEdificio({
         distanceKm={distanceKm}
         edificio={{
           cantidad: unidades.length,
-          desde: precioUsd(principal) ? formatPrice(principal) : null,
+          desde: precioPublicado(principal) ? formatPrice(principal) : null,
           specs,
           direccion: direccionDelEdificio(principal.fake_address || principal.address),
         }}
         onClick={e => {
           if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return
           e.preventDefault()
+          // Desplegar no es salir a una ficha: la lista no lo anota como salida.
+          e.stopPropagation()
           alternar()
         }}
       />
