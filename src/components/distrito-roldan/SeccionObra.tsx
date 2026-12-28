@@ -1,10 +1,11 @@
-// La obra: primero el comparador "hoy / agosto 2027" a lo ancho, después las
+// La obra: primero el comparador "hoy / terminado" a lo ancho, después las
 // fotos reales del mes en grilla grande. Reemplaza a "La obra, mes a mes", que
 // mostraba las fotos en un carrusel de 260 px.
 
 import ComparadorHoy2027 from './ComparadorHoy2027'
 import GaleriaObra from './GaleriaObra'
 import { AVANCES_MES } from './avancesObra'
+import { ENTREGA_ESTIMADA } from '@/lib/distrito-roldan/financiacion'
 
 export default function SeccionObra() {
   return (
@@ -14,7 +15,7 @@ export default function SeccionObra() {
           <div>
             <p className="text-sm font-bold uppercase tracking-[0.14em] text-dr-etiqueta">La obra</p>
             <h2 className="mt-5 text-balance text-[clamp(38px,5.4vw,76px)] font-extrabold leading-[1] tracking-[-0.035em] text-dr-tinta">
-              Así está hoy. Así va a estar en agosto de 2027.
+              Así está hoy. {ENTREGA_ESTIMADA}.
             </h2>
           </div>
           <p className="max-w-[48ch] text-pretty text-lg leading-8 text-dr-tinta/80">

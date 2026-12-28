@@ -17,7 +17,7 @@ export const AVANCES_FOTOS: { src: string; alt: string; aspect: '3/2' | '2/3' }[
   { src: '/images/distrito-roldan/obra-8.webp', alt: 'Retroexcavadora trabajando en la obra de Distrito Roldán durante septiembre de 2026', aspect: '2/3' },
 ]
 
-// Comparador "hoy / agosto 2027": la misma toma de drone dos veces. La de 2027
+// Comparador "hoy / terminado": la misma toma de drone dos veces. La terminada
 // sale de esta foto real con la traza EXACTA del plano (calzadas de
 // public/planos/distrito-roldan.html) proyectada en perspectiva —homografía
 // calibrada con 6 cruces de calles y validada con la satelital del plano— y
@@ -34,7 +34,7 @@ export const COMPARADOR = {
   },
   despues: {
     src: '/images/distrito-roldan/obra-2027-ilustrativa.webp',
-    alt: 'Distrito Roldán en agosto de 2027, desde la misma toma: calles pavimentadas, luminarias y árboles, con los lotes listos para construir. Imagen ilustrativa',
-    rotulo: 'Agosto 2027 · imagen ilustrativa',
+    alt: 'Distrito Roldán con la obra terminada, desde la misma toma: calles pavimentadas, luminarias y árboles, con los lotes listos para construir. Imagen ilustrativa',
+    rotulo: 'Terminado · imagen ilustrativa',
   },
 }

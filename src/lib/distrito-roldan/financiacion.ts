@@ -139,16 +139,7 @@ export function resumirPlano(data: unknown): ResumenPlano | null {
   }
 }
 
-/** Cuándo termina la obra del barrio (dato de David, 11-oct-2026: "entrega
- *  agosto 2027"). Es la obra del barrio —calles, servicios—, no las casas: para
- *  construir hay que terminar de pagar el lote. */
-export const FIN_DE_OBRA = { anio: 2027, mes: 8, texto: 'agosto 2027' }
-
-/** En qué cuota cae el fin de obra para quien firma en el mes de `hoy`: la
- *  primera cuota se paga el mes siguiente (David, 11-oct-2026: firma en
- *  octubre, primera cuota en noviembre). null si ya pasó o cae después de la
- *  última cuota. */
-export function cuotaDelFinDeObra(hoy: Date, cuotas: number): number | null {
-  const n = FIN_DE_OBRA.anio * 12 + (FIN_DE_OBRA.mes - 1) - (hoy.getFullYear() * 12 + hoy.getMonth())
-  return n >= 1 && n <= cuotas ? n : null
-}
+/** Cuándo termina la obra del barrio (calles y servicios, no las casas: para
+ *  construir hay que terminar de pagar el lote). David, 28-dic-2026: sin mes ni
+ *  "en la cuota N el barrio está terminado", porque la obra se puede atrasar. */
+export const ENTREGA_ESTIMADA = 'Entrega estimada: fines de 2027'

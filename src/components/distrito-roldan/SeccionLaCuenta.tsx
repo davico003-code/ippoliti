@@ -9,14 +9,14 @@
 // que usan los anuncios ("se entra con USD 13.680"), así quien llega desde un
 // anuncio encuentra lo que vio.
 //
-// Abajo, las 24 cuotas como una tira con la marca del fin de obra: para quien
-// firma este mes, en qué cuota el barrio ya está terminado. Las fechas se
-// calculan en el navegador (la página es ISR y puede servirse otro mes).
+// Abajo, las 24 cuotas como una tira, para quien firma este mes. Sin marcar en
+// qué cuota termina la obra (28-dic-2026, David: se puede atrasar). Las fechas
+// se calculan en el navegador (la página es ISR y puede servirse otro mes).
 
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { ArrowRight } from 'lucide-react'
-import { FINANCIACION_DEFAULT, FIN_DE_OBRA, cuotaDelFinDeObra } from '@/lib/distrito-roldan/financiacion'
+import { FINANCIACION_DEFAULT } from '@/lib/distrito-roldan/financiacion'
 import { usePlanoVivo } from './usePlanoVivo'
 
 const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic']
@@ -49,7 +49,6 @@ export default function SeccionLaCuenta() {
 
   const [hoy, setHoy] = useState<Date | null>(null)
   useEffect(() => setHoy(new Date()), [])
-  const cuotaFin = hoy ? cuotaDelFinDeObra(hoy, fin.cuotas) : null
 
   return (
     <section id="proyecto" className="relative overflow-hidden bg-dr-fondo px-6 py-20 md:py-32">
@@ -124,46 +123,28 @@ export default function SeccionLaCuenta() {
           </div>
         </div>
 
-        {/* Las cuotas como tira, con el fin de obra marcado. */}
+        {/* Las cuotas como tira. */}
         <div className="mt-20 md:mt-28">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <p className="text-[clamp(22px,2.6vw,34px)] font-bold leading-tight tracking-[-0.02em] text-dr-tinta">
-              {cuotaFin && cuotaFin <= fin.cuotas / 2
-                ? 'Antes de la mitad de las cuotas, el barrio ya está terminado.'
-                : cuotaFin
-                  ? `En la cuota ${cuotaFin}, el barrio ya está terminado.`
-                  : 'Tu plan, mes a mes.'}
+              Tu plan, mes a mes.
             </p>
             <p className="text-sm text-dr-tinta/60">Si firmás este mes</p>
           </div>
 
-          <div className="relative mt-14 flex items-stretch gap-1.5 sm:gap-2">
+          <div className="relative mt-7 flex items-stretch gap-1.5 sm:gap-2">
             <div className="flex w-14 shrink-0 items-center justify-center rounded-lg bg-dr-tinta text-[10px] font-bold uppercase text-dr-fondo sm:w-24 sm:text-xs sm:tracking-wide">
               Entrega
             </div>
             <ol className="relative grid flex-1 gap-[3px] sm:gap-1.5" style={{ gridTemplateColumns: `repeat(${fin.cuotas}, minmax(0, 1fr))` }}>
               {Array.from({ length: fin.cuotas }, (_, i) => {
                 const n = i + 1
-                const esFin = n === cuotaFin
                 return (
                   <li
                     key={n}
-                    aria-label={`Cuota ${n}${hoy ? `, ${mesDe(hoy, n)}` : ''}${esFin ? `: barrio terminado` : ''}`}
-                    className={`relative h-12 rounded-md transition-colors sm:h-16 ${esFin ? 'bg-[#B35E21]' : cuotaFin && n < cuotaFin ? 'bg-dr-tinta/45' : 'bg-dr-tinta/20'}`}
-                  >
-                    {esFin && (
-                      <span
-                        className={`absolute bottom-full mb-2 flex flex-col ${
-                          n <= 4 ? 'left-0 items-start' : n > fin.cuotas - 4 ? 'right-0 items-end' : 'left-1/2 -translate-x-1/2 items-center'
-                        }`}
-                      >
-                        <span className="whitespace-nowrap rounded-full bg-[#B35E21] px-3 py-1.5 text-xs font-bold text-white shadow-lg sm:text-sm">
-                          {FIN_DE_OBRA.texto[0].toUpperCase() + FIN_DE_OBRA.texto.slice(1)} · barrio terminado
-                        </span>
-                        <span className="h-2 w-px bg-[#B35E21]" />
-                      </span>
-                    )}
-                  </li>
+                    aria-label={`Cuota ${n}${hoy ? `, ${mesDe(hoy, n)}` : ''}`}
+                    className="h-12 rounded-md bg-dr-tinta/20 sm:h-16"
+                  />
                 )
               })}
             </ol>

@@ -1,6 +1,6 @@
 'use client'
 
-// Comparador "hoy / agosto 2027": la misma toma de drone, con una barra que se
+// Comparador "hoy / terminado": la misma toma de drone, con una barra que se
 // arrastra. A la izquierda la foto real de la obra; a la derecha, cómo queda el
 // barrio con la obra terminada (imagen ilustrativa, ver COMPARADOR).
 //
@@ -103,7 +103,7 @@ export default function ComparadorHoy2027() {
       <div
         role="slider"
         tabIndex={0}
-        aria-label="Comparar la obra hoy con el barrio terminado en agosto 2027"
+        aria-label="Comparar la obra hoy con el barrio terminado"
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={Math.round(pos)}

@@ -1,7 +1,7 @@
 // Correr: npx tsx --test src/lib/distrito-roldan/financiacion.test.mjs
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { loteTipico, resumirPlano, cuotaDelFinDeObra } from './financiacion.ts'
+import { loteTipico, resumirPlano, ENTREGA_ESTIMADA } from './financiacion.ts'
 
 const RES = { anticipoPct: 30, cuotas: 24 }
 
@@ -43,8 +43,6 @@ test('resumirPlano no expone ningún "desde"', () => {
   assert.equal(r.vendidos, 2)
 })
 
-test('agosto 2027 cae en la cuota 10 para quien firma en octubre 2026', () => {
-  assert.equal(cuotaDelFinDeObra(new Date(2026, 9, 22), 24), 10)
-  assert.equal(cuotaDelFinDeObra(new Date(2027, 0, 5), 24), 7)
-  assert.equal(cuotaDelFinDeObra(new Date(2027, 7, 1), 24), null)
+test('la entrega es estimada y no promete un mes', () => {
+  assert.equal(ENTREGA_ESTIMADA, 'Entrega estimada: fines de 2027')
 })

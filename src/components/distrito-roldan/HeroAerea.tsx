@@ -12,6 +12,7 @@
 import Image from '@/components/Imagen'
 import Link from 'next/link'
 import { ArrowRight, Check, ChevronDown, Compass, MapPin } from 'lucide-react'
+import { ENTREGA_ESTIMADA } from '@/lib/distrito-roldan/financiacion'
 
 interface Props {
   /** Tour 360° externo. */
@@ -23,7 +24,7 @@ interface Props {
 }
 
 // Cuatro datos confirmados por David (11-oct-2026). Sin precios "desde".
-const DATOS = ['30\u00a0% + 24 cuotas fijas en USD', 'Sin expensas', 'Luz, agua, gas y pavimento', 'Obras terminadas en agosto 2027']
+const DATOS = ['30\u00a0% + 24 cuotas fijas en USD', 'Sin expensas', 'Luz, agua, gas y pavimento', ENTREGA_ESTIMADA]
 
 const NAV = [
   { href: '#proyecto', label: 'La cuenta' },
