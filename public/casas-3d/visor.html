@@ -209,7 +209,7 @@ button:focus-visible{outline-color:#16201b}
     }
     return f;
   }
-  /* muebles 3D (muebles.js): la casa que trae la lista `mu` en su mod.json usa piso liso + muebles; las demás siguen con el piso con relieve */
+  /* muebles 3D (muebles.js): la casa que trae la lista `mu` en su mod.json usa piso liso + muebles; las demás (y todas, si muebles.js no llega a bajar) siguen con el piso con relieve */
   var kit=null;
   function amoblar(f){
     if(!kit){kit=KitMuebles(R);kit.tono(M.tono)}
@@ -229,7 +229,7 @@ button:focus-visible{outline-color:#16201b}
 
   fetch(B+'mod.json').then(function(r){return r.json()}).then(function(m){
     if(!m.p.pb.mu||window.KitMuebles)return m;
-    return new Promise(function(si,no){var s=document.createElement('script');s.src=B+'../muebles.js';s.onload=function(){si(m)};s.onerror=no;document.head.appendChild(s)});
+    return new Promise(function(si,no){var s=document.createElement('script');s.src=B+'../muebles.js';s.onload=function(){si(m)};s.onerror=function(){for(var k in m.p)delete m.p[k].mu;si(m)};document.head.appendChild(s)});
   }).then(function(m){
     if(m.mpp&&!m.p.pa){var u=m.mpp;m={sobre:m.sobre,titulo:'Casa en '+m.sobre,p:{pb:{L:m.w*u,A:m.h*u,off:0,alt:1,rects:m.p.pb.rects.map(function(q){return['p',q[0]*u,q[1]*u,q[2]*u,q[3]*u]})}}}} // formato viejo (Casa3D), de una planta: medidas en píxeles
     M=m;var pb=m.p.pb,pa=m.p.pa,largo=Math.max(pb.off+pb.L,pa?pa.off+pa.L:0),C=largo/2;
