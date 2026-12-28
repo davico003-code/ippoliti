@@ -4,12 +4,11 @@
 // mod.json (paredes + nombres de ambientes), piso amoblado, plano y relieve
 // por planta. La clave se busca por el id de la propiedad en la web.
 const CASAS_3D: Record<number, string> = {
-  7867761: 'v570', // Vida Barrio Cerrado, lote 59, en una planta
   7875941: 'cq', // Cadaqués, lote 231
 }
 
 /** Casas de una sola planta: el visor no muestra el selector de planta. */
-export const CASAS_UNA_PLANTA = new Set(['v570'])
+export const CASAS_UNA_PLANTA = new Set<string>()
 
 /** Carpeta del modelo 3D de la propiedad, o null si no tiene. */
 export function casa3dDe(propertyId: number | string | null | undefined): string | null {
@@ -26,7 +25,7 @@ export function casa3dDe(propertyId: number | string | null | undefined): string
 // Las que llevan `visor` usan el visor común (/casas-3d/visor.html#<clave>): tanda
 // del 8-dic-2026, imagen clara + 3D para las propiedades con plano.
 const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[] = [
-  { clave: 'duplex-ep', web: 900000736, hilo: 'ff81f271-5184-4c01-8389-2d677bec47ee' },
+  { clave: 'duplex-ep', web: 900000736, hilo: 'ff81f271-5184-4c01-8389-2d677bec47ee', visor: true },
   { clave: 'lt', web: 900000642, hilo: '4b028c7c-4d40-4d5e-b995-d5504f7e00d5', visor: true }, // Los Troncos
   { clave: 'pv', web: 900000540, hilo: 'dc39e849-6b4e-4ad2-8372-47d92bc8a858', visor: true }, // Palos Verdes
   { clave: 'vl', web: 900000449, hilo: '425f3ec8-06b6-43dc-8120-eaf5d18a9799', visor: true }, // Vida Lagoon
@@ -74,6 +73,7 @@ const RECORRIDOS_3D: { clave: string; web: number; hilo: string; visor?: true }[
   // Venían con el modelo viejo dentro de la ficha; pasan al visor común para tener el botón «Ver fotos».
   { clave: 'v700', web: 7868679, hilo: 'e6707260-ab63-44ed-901e-0a0f89fcdb50', visor: true }, // Vida Barrio Cerrado, 354 m² totales
   { clave: 'v690', web: 7865564, hilo: 'ca5ce2b1-a4e8-4d27-810f-2e40c1f5391c', visor: true }, // Vida Barrio Cerrado, 430 m² totales
+  { clave: 'v570', web: 7867761, hilo: '72f0e742-da08-4829-8a80-805ce5aebac4', visor: true }, // Vida Barrio Cerrado, lote 59, en una planta
   { clave: 'dm', web: 7879685, hilo: 'd151554d-ea2a-4699-a50f-3d0b4e45db82', visor: true }, // Don Mateo, 306 m² totales
 ]
 
