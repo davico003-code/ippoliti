@@ -66,12 +66,13 @@ button:focus-visible{outline-color:#16201b}
 .cam i::before{content:"";width:11px;height:11px;border-radius:50%;background:#fff;box-shadow:0 0 0 1px rgba(22,32,27,.35),0 1px 4px rgba(0,0,0,.45);transition:transform .15s}
 .cam:hover i::before{transform:scale(1.4)}
 .cam[aria-pressed=true]{z-index:2}.cam[aria-pressed=true] i::before{background:#17613C;box-shadow:0 0 0 2px #fff;transform:scale(1.25)}
+.enplano .cam i::before{background:#17613C;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}.enplano .cam[aria-pressed=true] i::before{transform:scale(1.6)}
 .cams:not(.on) .cam{opacity:0;pointer-events:none;visibility:hidden}
 .bfotos{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:#16201b;color:#fff;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;z-index:2}
 .esc.listo.hayfotos .bfotos{display:block}.esc.confoto .bfotos,.esc.hayfotos .ayuda{display:none}
 .cam.no{opacity:0;pointer-events:none;visibility:hidden}
 .foto{position:absolute;right:14px;bottom:14px;width:340px;background:#fff;border-radius:14px;overflow:hidden;display:none;z-index:3}
-.foto.on{display:block}.esc.confoto .cartel{opacity:0}
+.foto.on{display:block}.esc.confoto .cartel,.esc.dearriba .cartel{opacity:0}
 .foto .ver{display:block;width:100%;padding:0;border:0;background:#e7ece9;cursor:zoom-in;aspect-ratio:4/3}
 .foto img{display:block;width:100%;height:100%;object-fit:cover}
 .foto .pie{display:flex;align-items:center;gap:2px;padding:2px 4px 2px 14px;min-height:48px}
@@ -173,7 +174,7 @@ button:focus-visible{outline-color:#16201b}
   var ALTO=1.05,RELIEVE=1.15,LEV=4.7,SEP=0.7;
   var M=null,F={},modo='dos',arriba=false,plano=false,sucio=true,auto=true,visible=true,listo=false,t0=0;
   var az=-0.55,pol=0.84,dist=40,tAz=az,tPol=pol,tDist=40,base=40,obj=new THREE.Vector3(),tObj=new THREE.Vector3();
-  var lejos=0,eraV=null,crece=0,tCrece=0,rf=1,tRf=1,ancho=0,alto=0,cuadros=0;
+  var pP=0,tP=0,pie=1,lejos=0,eraV=null,crece=0,tCrece=0,rf=1,tRf=1,ancho=0,alto=0,cuadros=0;
   var carga=new THREE.TextureLoader();
   /* /plano-3d/<clave> = el mismo modelo, para mostrarlo adentro del aviso de un portal (cuadro bajito: botones encima del modelo) */
   var portal=/^\/plano-3d\/([a-z0-9-]+)/i.exec(location.pathname);
@@ -181,12 +182,46 @@ button:focus-visible{outline-color:#16201b}
   var B='/casas-3d/'+(portal?portal[1]:(location.hash||'#lt').slice(1).replace(/[^a-z0-9-]/gi,''))+'/',KS=['pb'];
   function tex(n,fin){var t=carga.load(B+n,function(){sucio=true;if(fin)fin()},undefined,falla);t.encoding=THREE.sRGBEncoding;t.anisotropy=R.capabilities.getMaxAnisotropy();return t}
 
+  /* «Ver el plano»: líneas del plano original bien marcadas sobre un lavado claro del piso real (pasto, agua, madera), para que se entienda qué es cada cosa. `suave` en mod.json = el plano trae cotas y textos de obra: van más tenues. uP va de 0 (amoblado) a 1 (plano). */
+  function papel(f){
+    f.mat.onBeforeCompile=function(sh){
+      sh.uniforms.uP=f.uP;sh.uniforms.uL=f.uL;sh.uniforms.uT={value:M.suave?0.6:0.27};sh.uniforms.uR={value:new THREE.Vector2(0.11/f.d.L,0.11/f.d.A)};
+      sh.fragmentShader='uniform float uP;uniform float uT;uniform vec2 uR;uniform sampler2D uL;vec3 papel=vec3(1.0);\n'+sh.fragmentShader.replace('#include <map_fragment>',[
+        '#include <map_fragment>',
+        'if(uP>0.001){',
+        '  vec3 K=vec3(0.3,0.59,0.11);float lu=dot(texture2D(uL,vUv).rgb,K),fo=lu;',
+        '  for(int i=0;i<8;i++){float an=float(i)*0.7854;fo=max(fo,dot(texture2D(uL,vUv+vec2(cos(an),sin(an))*uR).rgb,K));}', // brillo del papel alrededor: si el plano venía pintado, quedan solo sus líneas
+        '  lu=pow(clamp(lu/max(fo,0.12)*1.02,0.0,1.0),2.8);',
+        '  vec3 co=pow(mapTexelToLinear(texture2D(map,vUv,2.0)).rgb,vec3(0.4545));co/=max(max(max(co.r,co.g),co.b),0.05);',
+        '  float ag=smoothstep(0.22,0.29,co.b-co.r),pa=smoothstep(0.06,0.2,co.g-max(co.r,co.b))*(1.0-ag),ma=smoothstep(0.1,0.42,co.r-co.b)*(1.0-pa);',
+        '  vec3 la=mix(mix(mix(vec3(0.985),vec3(0.965,0.925,0.868),ma),vec3(0.862,0.915,0.812),pa),vec3(0.715,0.882,0.93),ag);',
+        '  vec3 pl=la*mix(vec3(uT),vec3(1.0),lu);',
+        '  papel=pow(pl,vec3(2.2));',
+        '}'].join('\n')).replace(/gl_FragColor\s*=\s*vec4\(\s*outgoingLight\s*,/,[
+        'if(uP>0.001){', // el papel no se quema con la luz: solo recibe, suave, la sombra de las paredes
+        '  float so=clamp(dot(outgoingLight,vec3(0.333))/max(dot(diffuseColor.rgb,vec3(0.333))*1.1,0.001),0.0,1.0);',
+        '  outgoingLight=mix(outgoingLight,papel*mix(1.0,so,0.5),uP);',
+        '}','gl_FragColor=vec4(outgoingLight,'].join('\n'));
+    };
+  }
+  /* tapa oscura de las paredes: es lo que hace que el plano se lea como un plano */
+  var tinta=new THREE.Color(0x26302b).convertSRGBToLinear();
+  function tapas(f){
+    var v=[];f.d.rects.forEach(function(q){
+      if(q[0]==='g'||q[0]==='r')return;
+      var cx=q[1]+q[3]/2,cz=q[2]+q[4]/2-f.d.A/2,a=q[5]||0,c=Math.cos(a),s=Math.sin(a),e=[[-1,-1],[-1,1],[1,1],[1,-1]].map(function(w){var x=w[0]*q[3]/2,z=w[1]*q[4]/2;return[cx+x*c+z*s,0,cz-x*s+z*c]});
+      [0,1,2,0,2,3].forEach(function(i){v.push(e[i][0],0,e[i][2])});
+    });
+    var g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
+    f.mt=new THREE.MeshBasicMaterial({color:tinta,transparent:true,opacity:0});f.tapa=new THREE.Mesh(g,f.mt);f.tapa.visible=false;f.tapa.renderOrder=2;f.g.add(f.tapa);
+  }
+
   function planta(k,d,C){
     var f={k:k,d:d,g:new THREE.Group(),y:0,ty:0,z:0,tz:0,op:1,top:1,mats:[],paredes:[],alt:null};
     var sx=d.mu?1:Math.round(d.L*26),sy=d.mu?1:Math.round(d.A*26);f.sx=sx;f.sy=sy;
     f.geo=new THREE.PlaneGeometry(d.L,d.A,sx,sy);
     f.mTop=tex((d.mu?'piso-':'top-')+k+'.webp',cuenta);f.mPlano=null;
-    f.mat=new THREE.MeshStandardMaterial({map:f.mTop,roughness:0.94,metalness:0,alphaTest:0.5});
+    f.mat=new THREE.MeshStandardMaterial({map:f.mTop,roughness:0.94,metalness:0,alphaTest:0.5});f.uP={value:0};f.uL={value:null};papel(f);
     f.suelo=new THREE.Mesh(f.geo,f.mat);f.suelo.rotation.x=-Math.PI/2;f.suelo.position.set(d.L/2,0,0);f.suelo.receiveShadow=true;f.g.add(f.suelo);
     var ml=new THREE.MeshStandardMaterial({color:0xd6d1c6,roughness:1});
     var losa=new THREE.Group();
@@ -200,7 +235,7 @@ button:focus-visible{outline-color:#16201b}
       var m=new THREE.Mesh(new THREE.BoxGeometry(q[3],h,q[4]),vid?mv:(mue?mm:mp));
       m.position.set(q[1]+q[3]/2,h/2,q[2]+q[4]/2-d.A/2);if(q[5])m.rotation.y=q[5];m.userData.h=h;m.castShadow=!vid;m.receiveShadow=!vid;f.g.add(m);f.paredes.push(m);
     });
-    f.mats=[f.mat,ml,mp,mm];f.vid=mv;
+    f.mats=[f.mat,ml,mp,mm];f.vid=mv;tapas(f);
     f.x=d.off-C;f.g.position.x=f.x;
     escena.add(f.g);
     if(d.mu)amoblar(f);else if(d.alt){
@@ -245,12 +280,13 @@ button:focus-visible{outline-color:#16201b}
 
   var AZ_L=-0.55,AZ_P=Math.PI/2-0.25,VAIVEN=0.25;
   function vertical(){return ancho/Math.max(alto,1)<1}
+  var AIRE=portal?[56,56]:[16,68]; // desde arriba: píxeles libres arriba y abajo, para que los botones no tapen la casa
   function encuadre(L,A,H){ // distancia para que entre el modelo, según el ángulo desde el que se lo mira
-    var a=ancho/Math.max(alto,1),v=15*Math.PI/180,h=Math.atan(Math.tan(v)*a),p=arriba?0.02:0.84,Wh,Vh;
+    var a=ancho/Math.max(alto,1),v=15*Math.PI/180,h=Math.atan(Math.tan(v)*a),p=arriba?0.02:0.84,Wh,Vh,lib=arriba?Math.max(0.6,1-(AIRE[0]+AIRE[1])/Math.max(alto,1)):1;
     if(arriba){var ver=vertical();Wh=(ver?A:L)/2;Vh=(ver?L:A)/2}
     else if(vertical()){var a1=AZ_P-VAIVEN;Wh=(L*Math.abs(Math.cos(a1))+A*Math.abs(Math.sin(a1)))/2;Vh=(L*Math.cos(p)+H*Math.sin(p))/2}
     else{Wh=Math.sqrt(L*L+A*A)/2;Vh=(L*Math.cos(p)+H*Math.sin(p))/2}
-    return Math.max((Wh+0.5)/Math.tan(h),(Vh+0.4)/Math.tan(v))*1.15;
+    return Math.max((Wh+0.5)/Math.tan(h)*(arriba?1.06:1.15),(Vh+0.4)/Math.tan(v)*(arriba?1/lib:1.15));
   }
   function destinos(primera){
     if(!F.pb)return;
@@ -263,10 +299,10 @@ button:focus-visible{outline-color:#16201b}
     if(primera){ep.y=ep.ty;pb.y=pb.ty}
     var d=(pb.d.A+SEP)/2;pb.tz=lado?d:0;ep.tz=lado?-d-ep.z0-(ep.d.A-pb.d.A)/2:0;
     var cx=0,cy=0,cz=0,todo=Math.max(pb.d.off+pb.d.L,ep.d.off+ep.d.L);
-    /* lote largo: se encuadra la casa (con un poco de jardín), no todo el lote; alejando se ve entero */
-    var fl=todo,fx=0;if(pb.d.L>ep.d.L*1.7&&!lado&&!M.entero){fl=ep.d.L*1.55;var ce=ep.x+ep.d.L/2,cp=pb.x+pb.d.L/2;fx=ce+(cp>ce?1:-1)*ep.d.L*0.2}
+    /* lote largo: se encuadra la casa (con un poco de jardín), no todo el lote; alejando, o desde arriba, se ve entero */
+    var fl=todo,fx=0;if(pb.d.L>ep.d.L*1.7&&!arriba&&!M.entero){fl=ep.d.L*1.55;var ce=ep.x+ep.d.L/2,cp=pb.x+pb.d.L/2;fx=ce+(cp>ce?1:-1)*ep.d.L*0.2}
     lejos=encuadre(todo,pb.d.A,LEV+ALTO)*1.15;
-    if(modo==='dos'){base=lado?encuadre(todo,pb.d.A+ep.d.A+SEP,ALTO):encuadre(fl,pb.d.A,LEV+ALTO)*(M.entero&&vertical()?0.72:1);cx=fx;cy=lado?0:LEV*0.5;cz=lado?(pb.d.A-ep.d.A)/4:0}
+    if(modo==='dos'){base=lado?encuadre(todo,pb.d.A+ep.d.A+SEP,ALTO):encuadre(fl,pb.d.A,LEV+ALTO)*(M.entero&&vertical()?0.72:1);cx=fx;cy=lado?0:LEV*0.5;cz=lado?(pb.d.A-ep.d.A)/2:0}
     else if(modo==='pb'){base=encuadre(fl,pb.d.A,ALTO);cx=fl<todo?fx:pb.x+pb.d.L/2;cy=0.3}
     else{base=encuadre(ep.d.L,ep.d.A,ALTO);cx=ep.x+ep.d.L/2;cy=0.3;cz=ep.z0}
     tObj.set(cx,cy,cz);tDist=base;
@@ -299,8 +335,11 @@ button:focus-visible{outline-color:#16201b}
       var tr=o<0.995;f.mats.forEach(function(m){if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=o});f.vid.opacity=0.34*o;
       if(f.mm)f.mm.forEach(function(m){var u=m.userData;if(u.sin){m.opacity=u.op*o;return}if(m.transparent!==tr){m.transparent=tr;m.needsUpdate=true}m.opacity=o});
     });
-    var c=va(crece,tCrece,quieto?1:0.06);if(c!==crece){crece=c;mov=true;
-      KS.forEach(function(n){F[n].paredes.forEach(function(p){var s=Math.max(c,0.001);p.scale.y=s;p.position.y=p.userData.h*s/2});if(F[n].mu)F[n].mu.scale.y=Math.max(c,0.001)})}
+    var c=va(crece,tCrece,quieto?1:0.06),pi=va(pie,tP&&arriba?0.02:1,quieto?1:0.1),pp=va(pP,tP,quieto?1:0.1);
+    if(c!==crece||pi!==pie){crece=c;pie=pi;mov=true;
+      KS.forEach(function(n){F[n].paredes.forEach(function(p){var s=Math.max(c*pi,0.001);p.scale.y=s;p.position.y=p.userData.h*s/2});F[n].tapa.position.y=ALTO*c*pi+0.006;if(F[n].mu)F[n].mu.scale.y=Math.max(c,0.001)})}
+    if(pp!==pP){pP=pp;mov=true}
+    KS.forEach(function(n){var f=F[n];f.uP.value=pP;f.mt.opacity=pP*f.op;f.tapa.visible=pP>0.01});
     var r=va(rf,tRf,quieto?1:0.1);if(r!==rf){rf=r;mov=true}
     cuadros++;
     KS.forEach(function(n){var f=F[n];if(f.alt&&f.rfPuesto!==rf)relieve(f,rf===tRf||cuadros%3===0)});
@@ -362,7 +401,7 @@ button:focus-visible{outline-color:#16201b}
   }
   function encuadraFoto(){
     var r=$('foto').getBoundingClientRect(),on=sel>=0;
-    corre.tx=on&&ancho>700?(r.width+14)/2:0;corre.ty=on&&ancho<=700?(r.height+10)/2:0;sucio=true;
+    corre.tx=on&&ancho>700?(r.width+14)/2:0;corre.ty=on?(ancho<=700?(r.height+10)/2:0):arriba?(AIRE[1]-AIRE[0])/2:0;sucio=true;
   }
   function cierraFoto(){
     if(sel<0)return;var b=cams[sel].b;b.setAttribute('aria-pressed','false');sel=-1;$('foto').classList.remove('on');esc.classList.remove('confoto');if(cono)cono.visible=false;
@@ -397,13 +436,17 @@ button:focus-visible{outline-color:#16201b}
   function zoom(f){tDist=Math.max(M.p.pb.mu?Math.min(7,base*0.3):base*0.3,Math.min(Math.max(base*1.6,lejos),tDist*f));toca();sucio=true}
   $('zMas').addEventListener('click',function(){zoom(0.8)});
   $('zMenos').addEventListener('click',function(){zoom(1.25)});
-  function ponArriba(on){if(on&&sel>=0)cierraFoto();arriba=on;$('bArriba').setAttribute('aria-pressed',on?'true':'false');
-    if(on){tPol=0.02;tAz=Math.round(az/(Math.PI*2))*Math.PI*2+(vertical()?Math.PI/2:0)}else{tPol=0.84;tAz=vertical()?AZ_P:az-0.55}destinos()}
+  function ponArriba(on){if(on&&sel>=0)cierraFoto();arriba=on;esc.classList.toggle('dearriba',on);$('bArriba').setAttribute('aria-pressed',on?'true':'false');
+    if(on){tPol=0.002;tAz=Math.round(az/(Math.PI*2))*Math.PI*2+(vertical()?Math.PI/2:0)}else{tPol=0.84;tAz=vertical()?AZ_P:az-0.55}encuadraFoto();destinos()}
   $('bArriba').addEventListener('click',function(){toca();ponArriba(!arriba)});
   $('bPlano').addEventListener('click',function(){
     plano=!plano;this.setAttribute('aria-pressed',plano?'true':'false');this.textContent=plano?'Ver amoblado':'Ver el plano';toca();
-    KS.forEach(function(n){var f=F[n];if(plano&&!f.mPlano)f.mPlano=tex('plano-'+n+'.webp');f.mat.map=plano?f.mPlano:f.mTop;f.mat.needsUpdate=true;if(f.mu)f.mu.visible=!plano});
-    tRf=plano?0:1;destinos()});
+    esc.classList.toggle('enplano',plano);
+    if(plano)KS.forEach(function(n){var f=F[n];if(!f.mPlano)f.mPlano=tex('plano-'+n+'.webp',function(){f.uL.value=f.mPlano;ponPlano()})});
+    ponPlano();destinos()});
+  function ponPlano(){
+    var ya=plano&&KS.every(function(n){return F[n].uL.value});if(plano&&!ya)return;
+    tP=ya?1:0;tRf=ya?0:1;KS.forEach(function(n){if(F[n].mu)F[n].mu.visible=!ya});sucio=true}
   function ponPiso(m){
     if(!F.pa||!m||m===modo)return;modo=m;
     [].forEach.call(document.querySelectorAll('.pisos button'),function(o){o.setAttribute('aria-pressed',o.dataset.m===m?'true':'false')});
