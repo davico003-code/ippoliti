@@ -510,7 +510,7 @@ export default function PropertyDetailBody({
         <SectionBoundary name="casa-3d">
           <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
             <TituloSeccion>Recorrela en 3D</TituloSeccion>
-            <Recorrido3D clave={recorrido3d} />
+            <Recorrido3D clave={recorrido3d} propertyId={property.id} />
           </section>
         </SectionBoundary>
       )}

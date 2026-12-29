@@ -8,9 +8,12 @@
 import { useEffect, useRef, useState } from 'react'
 import { Rotate3d, X } from 'lucide-react'
 import { recorrido3dSrc } from '@/lib/casas-3d'
+import { trackEvent } from '@/lib/analytics'
+import { contarEnHilo } from '@/lib/contar-ficha'
 import { LINEA, TINTA } from './estilos'
 
-export default function Recorrido3D({ clave }: { clave: string }) {
+/** `propertyId`: solo en la ficha de la web, para contar quién lo abre. La ficha para compartir no mide nada. */
+export default function Recorrido3D({ clave, propertyId }: { clave: string; propertyId?: number }) {
   const [abierto, setAbierto] = useState(false)
   const cerrarRef = useRef<HTMLButtonElement>(null)
   const abrirRef = useRef<HTMLButtonElement>(null)
@@ -38,7 +41,12 @@ export default function Recorrido3D({ clave }: { clave: string }) {
       <button
         ref={abrirRef}
         type="button"
-        onClick={() => setAbierto(true)}
+        onClick={() => {
+          setAbierto(true)
+          if (!propertyId) return
+          trackEvent('casa_3d_girar', { casa: clave, property_id: String(propertyId) })
+          contarEnHilo(propertyId, 'plano3d')
+        }}
         className="vf-3d-portada"
         style={{
           position: 'relative',
