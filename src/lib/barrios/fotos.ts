@@ -11,7 +11,7 @@ export function getBarrioFotos(slug: string): string[] {
 // Las imágenes achicadas quedan guardadas 31 días por dirección
 // (minimumCacheTTL): al cambiar los planos, subir este número o se sigue viendo
 // el viejo.
-const VERSION_PLANOS = 2
+const VERSION_PLANOS = 3
 
 // Preview del plano (imagen) si fue generado junto al plano.pdf.
 export function getPlanoPreviewUrl(slug: string): string | null {
