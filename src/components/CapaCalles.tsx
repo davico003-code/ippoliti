@@ -5,7 +5,6 @@
 // Si ese no puede dibujarse (sin WebGL o servidor caído), Dark Matter de CARTO
 // como antes. La foto satelital no pasa por acá.
 
-import '@/lib/leaflet-safari'
 import { useLayoutEffect, useState } from 'react'
 import dynamic from 'next/dynamic'
 import { TileLayer, useMap } from 'react-leaflet'
