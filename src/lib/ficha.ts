@@ -3,7 +3,8 @@
 // Cada ficha es un snapshot inmutable de una propiedad de Tokko, accesible vía
 // un slug público de 8 chars. La ficha vive 60 días en Redis y NO se refetchea
 // Tokko en cada view: el snapshot es la fuente de verdad mientras la ficha
-// está activa.
+// está activa. Excepción (29-dic-2026): las fotos de una propiedad nuestra son
+// las de hoy (ver conMediosVigentes).
 //
 // Keys en Redis:
 //   ficha:{slug}             → JSON Ficha (TTL 60d)
@@ -189,8 +190,16 @@ function parseNum(v: unknown): number | null {
   return Number.isFinite(n) && n > 0 ? n : null
 }
 
+// El plano del barrio que suma Hilo (archivo `plano-barrio-<barrio>-<fecha>.jpg`)
+// lleva el logo de SI estampado desde el 29-dic-2026: en una ficha neutra no va.
+// Don Mateo es el único sin logo.
+const PLANO_CON_SELLO = /\/plano-barrio-(?!don-mateo-)[^/]*$/
+
 function extractBlueprints(property: TokkoProperty): string[] {
-  return getBlueprintPhotos(property).filter(u => u.startsWith('https://'))
+  const sinSello = (property.photos || []).filter(
+    (p) => ![p.original, p.image].some((u) => PLANO_CON_SELLO.test((u || '').split('?')[0])),
+  )
+  return getBlueprintPhotos({ ...property, photos: sinSello }).filter(u => u.startsWith('https://'))
 }
 
 interface ExtraAttribute { name?: string; value?: string | number; is_expenditure?: boolean; is_measure?: boolean }
@@ -527,6 +536,41 @@ export async function getFicha(slug: string): Promise<Ficha | null> {
   const raw = await redis.get<string>(KEY(slug))
   if (!raw) return null
   return typeof raw === 'string' ? JSON.parse(raw) : (raw as Ficha)
+}
+
+// Cuánto se espera a Hilo antes de mostrar la ficha con lo guardado. La respuesta
+// queda en cache una hora, así que casi siempre es instantánea.
+const ESPERA_MEDIOS_MS = 2500
+
+/**
+ * La ficha con las fotos de HOY, si la propiedad es nuestra y sigue publicada (y
+ * con los planos de hoy, si se compartió antes de que tuviera). El snapshot
+ * guarda direcciones de fotos: cuando en Hilo se cambia una foto, la vieja se
+ * borra y la ficha ya compartida quedaba con cuadros rotos (29-dic-2026: 63
+ * fichas, 19 con la portada caída). Precio, textos y datos siguen siendo los del
+ * día en que se mandó. Si Hilo no contesta, la propiedad se bajó o es de un
+ * colega, queda lo guardado.
+ */
+export async function conMediosVigentes(ficha: Ficha): Promise<Ficha> {
+  if (!ficha.propertyId || ficha.propertyId <= 0 || ficha.revokedAt) return ficha
+  let reloj: ReturnType<typeof setTimeout> | undefined
+  try {
+    const property = await Promise.race([
+      getPropertyById(ficha.propertyId),
+      new Promise<null>((ok) => {
+        reloj = setTimeout(() => ok(null), ESPERA_MEDIOS_MS)
+      }),
+    ])
+    if (!property) return ficha
+    const { fotos, blueprints, ogImage } = buildSnapshotFromTokko(property)
+    if (!fotos.length) return ficha
+    const planos = ficha.snapshot.blueprints?.length ? ficha.snapshot.blueprints : blueprints
+    return { ...ficha, snapshot: { ...ficha.snapshot, fotos, blueprints: planos, ogImage } }
+  } catch {
+    return ficha
+  } finally {
+    clearTimeout(reloj)
+  }
 }
 
 export async function getFichaStats(slug: string): Promise<FichaStats> {

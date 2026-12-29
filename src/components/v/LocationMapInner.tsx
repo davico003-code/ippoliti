@@ -77,6 +77,8 @@ export default function LocationMapInner({ lat, lng }: { lat: number; lng: numbe
           top: 12,
           right: 12,
           zIndex: 1000,
+          // Capa propia: si no, Safari puede pintar el mapa encima (ver globals.css).
+          transform: 'translateZ(1px)',
           background: '#fff',
           border: '1px solid #E5E7EB',
           borderRadius: 8,
