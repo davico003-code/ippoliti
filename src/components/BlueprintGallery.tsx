@@ -146,7 +146,7 @@ function CarruselParado({ imagenes, onAbrir }: { imagenes: string[]; onAbrir: (i
         aria-hidden
         className="pointer-events-none absolute right-6 top-3 flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white/95 shadow-sm"
       >
-        <Maximize2 size={15} color="#111" />
+        <Maximize2 size={15} className="text-gray-900" />
       </span>
 
       {imagenes.length > 1 && (
@@ -155,7 +155,7 @@ function CarruselParado({ imagenes, onAbrir }: { imagenes: string[]; onAbrir: (i
             <span
               key={i}
               className="h-1.5 rounded-full transition-all duration-200"
-              style={{ width: i === activo ? 18 : 6, background: i === activo ? '#1A1A1A' : '#D4D4D4' }}
+              style={{ width: i === activo ? 18 : 6, background: 'var(--foreground)', opacity: i === activo ? 1 : 0.19 }}
             />
           ))}
         </div>
