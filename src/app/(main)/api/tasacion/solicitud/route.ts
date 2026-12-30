@@ -183,7 +183,8 @@ export async function POST(request: NextRequest) {
     phone,
     origen: 'tasacion',
     message: brief,
-    tasacion,
+    // Hilo arma el aviso del corredor con estos datos, no con `message`.
+    tasacion: { ...tasacion, antiguedad, mirando },
     sourceUrl: tasacion.paginaUrl || null,
     attribution,
   })

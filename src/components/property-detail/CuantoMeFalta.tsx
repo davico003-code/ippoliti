@@ -54,6 +54,15 @@ function guardar(mia: Mia, r: Resultado): void {
   }
 }
 
+/** Cambió a un lugar sin número: el botón no puede seguir mostrando el anterior. */
+function olvidar(): void {
+  try {
+    window.localStorage.removeItem(CLAVE)
+  } catch {
+    /* sin almacenamiento no había nada guardado */
+  }
+}
+
 // Una sola vez por visita, y recién cuando alguien abre la hoja.
 let pedido: Promise<Datos> | null = null
 function traerDatos(): Promise<Datos> {
@@ -154,7 +163,9 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
   }, [datos, mia.clave, tipo])
   const p = zona?.params[tipo] ?? null
   const metros = Number(mia.m2) || 0
-  const lote = tipo === 'casa' ? Number(mia.lote) || null : null
+  // El terreno se pregunta solo donde mueve el valor: uno cargado antes, en otro barrio, no viaja.
+  const pideTerreno = tipo === 'casa' && !!zona?.mixto && p?.tierraM2 != null
+  const lote = pideTerreno ? Number(mia.lote) || null : null
   const r = useMemo(() => {
     if (!datos || !zona || !p?.daNumero || !(metros > 0)) return null
     const ant = tipo === 'lote' || mia.edad == null ? null : EDADES[mia.edad].anios
@@ -217,6 +228,7 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
     }
     ;(document.activeElement as HTMLElement | null)?.blur?.()
     if (r) guardar(mia, r)
+    else olvidar()
     setPaso('respuesta')
     trackEvent('cuanto_me_falta_ve', { propiedad: propertyId, barrio: zona.nombre, tipo, con_numero: r ? 'si' : 'no' })
     // Hilo lo cuenta como un valor calculado del tasador, con el modo aparte.
@@ -338,10 +350,10 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
 
               {zona && !eligiendo && (
                 <>
-                  <div className={tipo === 'casa' && zona.mixto && p?.tierraM2 != null ? 'mt-5 grid grid-cols-2 gap-3' : 'mt-5'}>
+                  <div className={pideTerreno ? 'mt-5 grid grid-cols-2 gap-3' : 'mt-5'}>
                     <Metros id={ids.m2} etiqueta={tipo === 'lote' ? 'Metros del lote' : 'Metros cubiertos'} valor={mia.m2} ejemplo={p ? String(p.m2Tipico) : ''} onChange={(v) => setMia((x) => ({ ...x, m2: v, m2Propio: true }))} />
-                    {tipo === 'casa' && zona.mixto && p?.tierraM2 != null && (
-                      <Metros id={ids.lote} etiqueta="Metros del terreno" valor={mia.lote} ejemplo={p.loteTipico ? String(p.loteTipico) : ''} onChange={(v) => setMia((x) => ({ ...x, lote: v }))} />
+                    {pideTerreno && (
+                      <Metros id={ids.lote} etiqueta="Metros del terreno" valor={mia.lote} ejemplo={p?.loteTipico ? String(p.loteTipico) : ''} onChange={(v) => setMia((x) => ({ ...x, lote: v }))} />
                     )}
                   </div>
                   {tocado && p?.daNumero && !(metros > 0) && <p className="mt-2 text-[14px] font-semibold text-[#C2410C]">Poné los metros, aunque sea aproximado.</p>}

@@ -87,4 +87,8 @@ export interface TasacionLead {
   paginaUrl: string
   /** Cuándo piensa vender. null en pedidos del flujo viejo con rango. */
   plazo: PlazoVenta | null
+  /** El tramo que eligió en el tasador ("3 a 10 años"). Hilo lo suma al aviso del corredor. */
+  antiguedad?: string | null
+  /** Pedido hecho desde una ficha: la propiedad que quiere comprar. Hilo lo suma al aviso. */
+  mirando?: string | null
 }
