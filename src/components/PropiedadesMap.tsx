@@ -24,6 +24,8 @@ import PropertyShareButton from './PropertyShareButton'
 import { trackEvent } from '@/lib/analytics'
 import CapaCalles from './CapaCalles'
 import FotosVistaPrevia from './FotosVistaPrevia'
+import CapaColegios, { BotonColegios } from './CapaColegios'
+import { hayColegiosCerca } from '@/lib/colegios-mapa'
 
 // ─── Development grouping ─────────────────────────────────────────────────────
 
@@ -997,9 +999,15 @@ interface Props {
   nearbyActive?: boolean
   /** Texto buscado: al cambiar, el mapa encuadra los resultados. */
   busqueda?: string
+  /** Cuántas propiedades del filtro actual quedan cerca de un colegio. */
+  contarCercaDeColegio?: (lat: number, lng: number) => number
+  /** Al tocar "Ver propiedades cerca" en el globo de un colegio. */
+  onCercaDeColegio?: (lat: number, lng: number, nombre: string) => void
+  /** Colegio desde el que se están viendo propiedades cerca. */
+  colegioActivo?: string
 }
 
-export default function PropiedadesMap({ properties, selectedId, hoveredId, onSelect, onDeselect, onOpenDetail, flyToCenter, onZonaChange, zonaDelMapa, pantallaCompleta, activeZona, onMapMove, onNearbyOrigin, nearbyActive, busqueda }: Props) {
+export default function PropiedadesMap({ properties, selectedId, hoveredId, onSelect, onDeselect, onOpenDetail, flyToCenter, onZonaChange, zonaDelMapa, pantallaCompleta, activeZona, onMapMove, onNearbyOrigin, nearbyActive, busqueda, contarCercaDeColegio, onCercaDeColegio, colegioActivo }: Props) {
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768
   // Con el dedo se hace zoom pellizcando (como en Mapas del iPhone): los +/-
   // de Leaflet medían 30 px y solo sumaban ruido en la esquina.
@@ -1013,6 +1021,7 @@ export default function PropiedadesMap({ properties, selectedId, hoveredId, onSe
   const [satellite, setSatellite] = useState(false)
   // true una vez que el usuario eligió capa a mano: el auto-switch deja de decidir
   const satManualRef = useRef(false)
+  const [colegios, setColegios] = useState(false)
   const mapped = useMemo(() =>
     properties.filter(p => {
       if (!p.geo_lat || !p.geo_long) return false
@@ -1023,6 +1032,7 @@ export default function PropiedadesMap({ properties, selectedId, hoveredId, onSe
   const { standalone, devGroups } = useMemo(() => groupByDevelopment(mapped), [mapped])
   const [zoom, setZoom] = useState(DEFAULT_ZOOM)
   const devCerca = zoom >= DEV_ZOOM_CERCA
+  const ofreceColegios = useMemo(() => hayColegiosCerca(mapped), [mapped])
   const devIcons = useMemo(() => new Map(devGroups.map(g => [g.devId, devCerca ? createDevPill(g.devName) : createDevCircle()])), [devGroups, devCerca])
 
 
@@ -1073,6 +1083,19 @@ export default function PropiedadesMap({ properties, selectedId, hoveredId, onSe
       {activeZona && <ZonaFlyTo zona={activeZona} properties={mapped} vistaPropiaRef={vistaPropiaRef} />}
       <EncuadreBusqueda busqueda={busqueda ?? ''} properties={mapped} />
       {onMapMove && <MapMoveListener onMove={onMapMove} />}
+
+      {contarCercaDeColegio && onCercaDeColegio && (
+        <>
+          {colegios && <CapaColegios zoom={zoom} celu={isMobile} activo={colegioActivo} contar={contarCercaDeColegio} onVerCerca={onCercaDeColegio} />}
+          {(ofreceColegios || colegios) && (
+            <BotonColegios
+              activo={colegios}
+              lugar={isMobile ? 'celu' : pantallaCompleta ? 'completo' : 'compu'}
+              onToggle={() => { if (!colegios) trackEvent('mapa_colegios'); setColegios(v => !v) }}
+            />
+          )}
+        </>
+      )}
 
       {/* Legend — hidden on mobile */}
       <div style={{ position: 'absolute', bottom: 12, left: 12, zIndex: 1000, background: 'var(--theme-surface, white)', borderRadius: 8, padding: '6px 10px', boxShadow: '0 1px 4px rgba(0,0,0,0.12)', fontSize: 11, display: isMobile ? 'none' : 'flex', flexDirection: 'column', gap: 4 }}>

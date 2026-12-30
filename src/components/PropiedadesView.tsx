@@ -78,6 +78,7 @@ import {
   tituloVisible,
 } from '@/lib/tokko'
 import { filterPropertiesByRadius, GEO_NEARBY_RADIUS_KM, distanceToProperty } from '@/lib/geo'
+import { RADIO_COLEGIO_KM } from '@/lib/colegios-mapa'
 // Constantes del mapa desde @/lib/map-config (módulo sin leaflet): un import
 // estático de PropiedadesMap acá anularía el dynamic() de abajo y metería
 // leaflet en el First Load JS de /propiedades.
@@ -820,6 +821,9 @@ function PriceFilterDropdown({
 
 // ─── PropiedadesView ──────────────────────────────────────────────────────────
 
+/** Desde dónde se mide "cerca": la ubicación de la persona o un colegio del mapa. */
+type OrigenCercania = { lat: number; lng: number; colegio?: string }
+
 export default function PropiedadesView({
   properties,
   initialPropertyId,
@@ -955,7 +959,8 @@ export default function PropiedadesView({
   // de geolocalización, guardamos el origen acá. El listado y el mapa pasan a
   // mostrar SOLO propiedades dentro de GEO_NEARBY_RADIUS_KM (5 km por default).
   // El chip flotante permite cerrar el modo y volver al estado anterior.
-  const [nearbyOrigin, setNearbyOrigin] = useState<{ lat: number; lng: number } | null>(null)
+  const [nearbyOrigin, setNearbyOrigin] = useState<OrigenCercania | null>(null)
+  const radioCercania = nearbyOrigin?.colegio ? RADIO_COLEGIO_KM : GEO_NEARBY_RADIUS_KM
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
   const [mobileSortOpen, setMobileSortOpen]       = useState(false)
   const [searchSuggestions, setSearchSuggestions] = useState(false)
@@ -1231,13 +1236,13 @@ export default function PropiedadesView({
   // que "buscar cerca" priorice cercanía por encima de destacadas/precio.
   const propertiesForMap = useMemo(() => {
     if (!nearbyOrigin) return filtered
-    const within = filterPropertiesByRadius(filtered, nearbyOrigin.lat, nearbyOrigin.lng)
+    const within = filterPropertiesByRadius(filtered, nearbyOrigin.lat, nearbyOrigin.lng, radioCercania)
     return within.slice().sort((a, b) => {
       const da = distanceToProperty(a, nearbyOrigin.lat, nearbyOrigin.lng) ?? Infinity
       const db = distanceToProperty(b, nearbyOrigin.lat, nearbyOrigin.lng) ?? Infinity
       return da - db
     })
-  }, [filtered, nearbyOrigin])
+  }, [filtered, nearbyOrigin, radioCercania])
 
   // Filtros de la barra (toggle, tipología, dormitorios, ubicación, precio).
   // Si la búsqueda escrita tiene resultados pero estos filtros la dejan en cero,
@@ -1498,6 +1503,19 @@ export default function PropiedadesView({
     setFilters(prev => ({ ...prev, search: '', location: 'todos' }))
     setNearbyOrigin({ lat, lng })
     setMapBounds(null)
+  }, [])
+
+  // Cercanía a un colegio: acá sí se respetan la búsqueda y los filtros ("casa
+  // con pileta hasta 250 mil" + cerca del colegio elegido).
+  const contarCercaDeColegio = useCallback(
+    (lat: number, lng: number) => filterPropertiesByRadius(filtered, lat, lng, RADIO_COLEGIO_KM).length,
+    [filtered],
+  )
+  const handleCercaDeColegio = useCallback((lat: number, lng: number, colegio: string) => {
+    setNearbyOrigin({ lat, lng, colegio })
+    setMapBounds(null)
+    setFlyToCenter([lat, lng, 14])
+    trackEvent('mapa_colegio_ver_cerca', { colegio })
   }, [])
 
   // Al cerrar el chip "menos de 1 km", limpiamos el filtro Y mandamos al mapa
@@ -2321,7 +2339,7 @@ export default function PropiedadesView({
                 ) : nearbyOrigin ? (
                   <>
                     <p className="text-gray-700 font-semibold text-sm mb-1">
-                      No hay propiedades a {GEO_NEARBY_RADIUS_KM} km de tu ubicación.
+                      No hay propiedades a {radioCercania} km {nearbyOrigin.colegio ? `de ${nearbyOrigin.colegio}` : 'de tu ubicación'}.
                     </p>
                     <p className="text-gray-600 text-xs mb-4 max-w-[260px]">
                       Probá ampliar la búsqueda o navegá el mapa.
@@ -2531,8 +2549,11 @@ export default function PropiedadesView({
               activeZona={activeZona}
               onMapMove={closeBottomSheet}
               onNearbyOrigin={handleNearbyOrigin}
-              nearbyActive={nearbyOrigin != null}
+              nearbyActive={nearbyOrigin != null && !nearbyOrigin.colegio}
               busqueda={busquedaDiferida}
+              contarCercaDeColegio={contarCercaDeColegio}
+              onCercaDeColegio={handleCercaDeColegio}
+              colegioActivo={nearbyOrigin?.colegio}
             />
           )}
           {/* Chip "modo cercanía" — cerrable, sobre el mapa, no tapa el contador. */}
@@ -2540,7 +2561,8 @@ export default function PropiedadesView({
             <div
               className="absolute z-[1000] flex items-center gap-2 bg-[#1A5C38] text-white shadow-lg"
               style={{
-                top: 12,
+                // Con un colegio va un renglón más abajo: el contador y el botón quedan a la vista.
+                top: nearbyOrigin.colegio ? 60 : 12,
                 left: '50%',
                 transform: 'translateX(-50%)',
                 padding: '8px 12px 8px 14px',
@@ -2553,7 +2575,7 @@ export default function PropiedadesView({
             >
               <Locate className="w-3.5 h-3.5 flex-shrink-0" />
               <span className="truncate">
-                Mostrando propiedades a menos de <span style={{ fontVariantNumeric: 'tabular-nums' }}>{GEO_NEARBY_RADIUS_KM}</span> km de tu ubicación
+                {nearbyOrigin.colegio ? <>Cerca de: {nearbyOrigin.colegio}</> : <>Mostrando propiedades a menos de <span style={{ fontVariantNumeric: 'tabular-nums' }}>{GEO_NEARBY_RADIUS_KM}</span> km de tu ubicación</>}
               </span>
               <button
                 onClick={clearNearby}
