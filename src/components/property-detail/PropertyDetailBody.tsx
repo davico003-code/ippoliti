@@ -179,6 +179,12 @@ export default function PropertyDetailBody({
   const condTemp = opTemporaria
     ? condicionesTemporario(descripcionCompleta, opTemporaria.temporada, tienePrecio ? montoOperacion(opTemporaria) : null)
     : null
+  // En el celu el precio sube arriba del título (en la compu queda debajo de la
+  // dirección). No suben el botón "Consultar precio" ni el alquiler temporario solo,
+  // que trae varios precios y el calendario: taparían el título. Con dos operaciones
+  // sube la principal (la primera de preciosPorOperacion) y las demás quedan abajo.
+  const PRECIO_ARRIBA = 'max-md:order-first max-md:mb-3'
+  const precioArriba = tienePrecio && !condTemp ? PRECIO_ARRIBA : ''
   const description = condTemp ? condTemp.descripcion : descripcionCompleta
   // Mes completo ("del 5 al 31 de enero"): el período reemplaza al cuadro de quincenas.
   const periodoMes = condTemp ? periodoMesCompleto(condTemp) : null
@@ -269,7 +275,11 @@ export default function PropertyDetailBody({
         {/* 21-oct-2026 (David: "que se entienda todo perfectamente"): el precio es lo
             primero que se busca. En el celu el título va a 24 px para que el precio
             entre en la primera pantalla, y el precio sube a 32/36 px sin el rótulo
-            "PRECIO" (el número en USD ya dice qué es). */}
+            "PRECIO" (el número en USD ya dice qué es).
+            30-dic-2026 (David: "el precio, apenas entran"): con el título a 24 px igual
+            quedaba tapado por la barra de "Pedir visita" (0 de 16 casas en un iPhone 13).
+            En el celu el precio va ARRIBA del título; en la compu sigue abajo. */}
+        <div className="flex flex-col">
         <h1 className="text-[24px] lg:text-[30px]" style={{ fontFamily: R, fontWeight: 800, color: 'var(--foreground)', lineHeight: 1.18, letterSpacing: '-0.01em', marginBottom: 8 }}>
           {tituloVisible(property) || address}
         </h1>
@@ -284,11 +294,11 @@ export default function PropertyDetailBody({
           </span>
         </div>
         {dobleOperacion ? (
-          <div className="flex flex-wrap gap-x-10 gap-y-4">
-            {precios.map(({ operacion, precio }) => {
+          <div className="max-md:contents flex flex-wrap gap-x-10 gap-y-4">
+            {precios.map(({ operacion, precio }, i) => {
               const mes = operacion === 'Alquiler temporario' ? condTemp?.precios.find((x) => x.periodo === 'mes') : undefined
               return (
-                <div key={operacion}>
+                <div key={operacion} className={i === 0 ? PRECIO_ARRIBA : i > 1 ? 'max-md:mt-4' : undefined}>
                   <span className="text-[11px] text-gray-500 font-medium uppercase tracking-wide block mb-0.5">{operacion}</span>
                   <span className="text-[28px] lg:text-[32px]" style={{ fontFamily: P, fontWeight: 800, fontVariantNumeric: 'tabular-nums', color: 'var(--foreground)', lineHeight: 1 }}>
                     {precio}
@@ -302,13 +312,13 @@ export default function PropertyDetailBody({
               )
             })}
             {condTemp && (
-              <div className="basis-full max-w-md">
+              <div className="basis-full max-w-md max-md:mt-4">
                 {disponibilidad}
               </div>
             )}
           </div>
         ) : (
-        <div>
+        <div className={precioArriba}>
           {tienePrecio && condTemp && condTemp.precios.length > 0 ? (
             <div className="space-y-4">
               <TemporarioPrecios precios={condTemp.precios} />
@@ -341,6 +351,7 @@ export default function PropertyDetailBody({
           )}
         </div>
         )}
+        </div>
         {/* Debajo del precio NO va un renglón con dormitorios, baños y metros (estuvo
             del 7 al 10-nov-2026): son los mismos datos de las tarjetas de Características,
             acá abajo, y se leían dos veces seguidas (David, 10-nov: "se repite dos veces"). */}
