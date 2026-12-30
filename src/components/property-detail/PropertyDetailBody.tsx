@@ -131,6 +131,7 @@ export default function PropertyDetailBody({
   showMobileContact = false,
   cercanos = null,
   tiempos = null,
+  despuesDelResumen = null,
   despuesDeDatos = null,
 }: {
   property: TokkoProperty
@@ -144,6 +145,8 @@ export default function PropertyDetailBody({
   tiempos?: Tiempos | null
   /** If true, render a mobile-only contact card after the title (used inside the modal). */
   showMobileContact?: boolean
+  /** Va justo debajo de precio + título + dirección (la ficha del celu pone ahí el cartel del edificio). */
+  despuesDelResumen?: React.ReactNode
   /** Va justo después de las tarjetas de datos (la ficha del celu pone ahí el audio). */
   despuesDeDatos?: React.ReactNode
 }) {
@@ -358,6 +361,8 @@ export default function PropertyDetailBody({
         {/* David 4-oct: "Avisame si baja" — solo venta con precio en dólares a la vista. */}
         {avisarSiBaja && <AvisameSiBaja propertyId={property.id} />}
       </section>
+
+      {despuesDelResumen}
 
       {/* CONDICIONES — solo alquiler temporario que las tenga cargadas */}
       {condTemp && tieneCondiciones(condTemp) && (
