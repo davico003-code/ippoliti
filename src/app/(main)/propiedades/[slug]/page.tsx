@@ -501,22 +501,24 @@ export default async function PropertyPage({ params }: Props) {
 
         {/* Contenido compartido */}
         <div className="px-4 py-4">
-          {edificioInfo && (
-            <div className="mb-4">
-              <EdificioBanner
-                nombre={edificioInfo.nombre}
-                slug={edificioInfo.slug}
-                otrasUnidades={edificioInfo.otras}
-                desde={edificioInfo.desde}
-              />
-            </div>
-          )}
           <PropertyDetailBody
             property={property}
             whatsappUrl={whatsappUrl}
             showMobileContact
             cercanos={cercanos?.ficha ?? null}
             tiempos={tiempos}
+            // "Parte de Edificio…" debajo del precio y el título: arriba los empujaba
+            // y la barra de "Pedir visita" tapaba el precio (David, 30-dic-2026).
+            despuesDelResumen={
+              edificioInfo && (
+                <EdificioBanner
+                  nombre={edificioInfo.nombre}
+                  slug={edificioInfo.slug}
+                  otrasUnidades={edificioInfo.otras}
+                  desde={edificioInfo.desde}
+                />
+              )
+            }
             // Audio narrado: debajo de los datos, no arriba del título (el precio
             // tiene que entrar en la primera pantalla). Se auto-oculta sin audio.
             despuesDeDatos={
