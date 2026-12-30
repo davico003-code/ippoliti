@@ -2,55 +2,60 @@
 
 // La portada del 3D en movimiento: una foto real cae en el lugar de la casa
 // donde se sacó. Va encima de la foto quieta, que es su primer cuadro, así que
-// si el video no baja o el celular no lo deja arrancar (poca batería, ahorro de
-// datos) queda esa imagen y no se nota. Se baja recién cuando se ve.
+// si no baja queda esa imagen y no se nota. Se baja recién cuando se ve.
+//
+// Con el modo de bajo consumo (iPhone con poca batería, Mac sin enchufar)
+// Safari no deja arrancar solo a ningún video, pero sí a las imágenes
+// animadas, y acepta el mismo mp4 como imagen: se cambia a eso.
 
 import { useEffect, useRef, useState } from 'react'
 
+const ENCIMA = { position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', pointerEvents: 'none' } as const
+
 export default function PortadaViva({ src, pausa }: { src: string; pausa: boolean }) {
-  const ref = useRef<HTMLVideoElement>(null)
+  const caja = useRef<HTMLSpanElement>(null)
+  const video = useRef<HTMLVideoElement>(null)
+  const [seVe, setSeVe] = useState(false)
+  const [comoImagen, setComoImagen] = useState(false)
   const [anda, setAnda] = useState(false)
+  const corre = seVe && !pausa
 
   useEffect(() => {
-    const v = ref.current
-    if (!v || pausa) return
     const red = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection
-    if (red?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    if (!caja.current || red?.saveData || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const mira = new IntersectionObserver(([e]) => setSeVe(e.isIntersecting), { threshold: 0.25 })
+    mira.observe(caja.current)
+    return () => mira.disconnect()
+  }, [])
+
+  useEffect(() => {
+    const v = video.current
+    if (!v) return
+    if (!corre) return v.pause()
     v.muted = true // React no lo escribe en el HTML y sin esto Safari no lo deja arrancar solo
-    let seVe = false
-    const seguir = () => {
-      if (seVe && v.paused) v.play().catch(() => {})
-    }
-    const mira = new IntersectionObserver(
-      ([e]) => {
-        seVe = e.isIntersecting
-        if (!seVe) return v.pause()
-        if (!v.src) v.src = src
-        seguir()
-      },
-      { threshold: 0.25 },
-    )
-    mira.observe(v)
-    document.addEventListener('touchend', seguir, { passive: true })
-    return () => {
-      mira.disconnect()
-      document.removeEventListener('touchend', seguir)
-      v.pause()
-    }
-  }, [src, pausa])
+    if (!v.src) v.src = src
+    v.play().catch((e: unknown) => {
+      if ((e as DOMException)?.name === 'NotAllowedError') setComoImagen(true)
+    })
+  }, [corre, src])
 
   return (
-    <video
-      ref={ref}
-      muted
-      loop
-      playsInline
-      preload="none"
-      disablePictureInPicture
-      aria-hidden="true"
-      tabIndex={-1}
-      onPlaying={() => setAnda(true)}
-      style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', opacity: anda ? 1 : 0, pointerEvents: 'none' }}
-    />
+    <span ref={caja} aria-hidden="true" style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {!comoImagen && (
+        <video
+          ref={video}
+          muted
+          loop
+          playsInline
+          preload="none"
+          disablePictureInPicture
+          tabIndex={-1}
+          onPlaying={() => setAnda(true)}
+          style={{ ...ENCIMA, opacity: anda ? 1 : 0 }}
+        />
+      )}
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      {comoImagen && corre && <img src={src} alt="" style={ENCIMA} />}
+    </span>
   )
 }
