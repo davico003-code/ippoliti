@@ -5,16 +5,9 @@ import { useEffect, useRef, useMemo } from 'react'
 import { MapContainer, Marker, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import CapaCalles from './CapaCalles'
+import { crearPin } from '@/lib/pin-mapa'
 
-const markerIcon = L.divIcon({
-  className: '',
-  html: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="45" viewBox="0 0 30 42" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))">
-    <path d="M15 0C6.716 0 0 6.716 0 15c0 10.444 15 27 15 27S30 25.444 30 15C30 6.716 23.284 0 15 0z" fill="#1A5C38" stroke="white" stroke-width="2.5"/>
-    <circle cx="15" cy="15" r="6" fill="white"/>
-  </svg>`,
-  iconSize: [32, 45],
-  iconAnchor: [16, 45],
-})
+const markerIcon = crearPin()
 
 function FlyTo({ center }: { center: [number, number] }) {
   const map = useMap()

@@ -21,7 +21,7 @@ import { notFound } from 'next/navigation'
 import { headers } from 'next/headers'
 import { cache } from 'react'
 
-import { getFicha, isLikelyBot, trackView } from '@/lib/ficha'
+import { conMediosVigentes, getFicha, isLikelyBot, trackView } from '@/lib/ficha'
 import { publicImageUrl } from '@/lib/external-images'
 import { titularDeDescripcion } from '@/lib/ficha-titular'
 import { limpiarTextoNeutro } from '@/lib/texto-neutro'
@@ -51,7 +51,7 @@ const getFichaCached = cache(async (slug: string) => {
   const f = await getFicha(slug)
   if (!f) return null
   if (f.revokedAt && f.revokedReason !== 'no_disponible') return null
-  return f
+  return conMediosVigentes(f)
 })
 
 function NoDisponible({ titulo, zona }: { titulo: string; zona: string }) {

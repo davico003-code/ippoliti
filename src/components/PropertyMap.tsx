@@ -6,26 +6,16 @@ import { createPortal } from 'react-dom'
 import { MapContainer, Marker, useMap } from 'react-leaflet'
 import { Crosshair, Maximize2, X } from 'lucide-react'
 import CapaCalles from './CapaCalles'
-import L from 'leaflet'
 import type { BaseTiles } from '@/lib/map-tiles'
+import { crearPin } from '@/lib/pin-mapa'
+
+const pin = crearPin()
 
 // En modo claro la ficha sigue con OpenStreetMap; en oscuro, la capa oscura.
 const OSM_CLARAS: BaseTiles = {
   url: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
   attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
   maxNativeZoom: 19,
-}
-
-function createMainMarker() {
-  return L.divIcon({
-    className: '',
-    html: `<svg xmlns="http://www.w3.org/2000/svg" width="32" height="45" viewBox="0 0 30 42" style="filter:drop-shadow(0 3px 6px rgba(0,0,0,.35))">
-      <path d="M15 0C6.716 0 0 6.716 0 15c0 10.444 15 27 15 27S30 25.444 30 15C30 6.716 23.284 0 15 0z" fill="#1A5C38" stroke="white" stroke-width="2.5"/>
-      <circle cx="15" cy="15" r="6" fill="white"/>
-    </svg>`,
-    iconSize: [32, 45],
-    iconAnchor: [16, 45],
-  })
 }
 
 function SetView({ center }: { center: [number, number] }) {
@@ -139,7 +129,7 @@ export default function PropertyMap({ lat, lng, address }: Props) {
       >
         <CapaCalles claras={OSM_CLARAS} maxZoom={19} />
         <SetView center={coords} />
-        <Marker position={coords} icon={createMainMarker()} />
+        <Marker position={coords} icon={pin} />
       </MapContainer>
       <button
         type="button"
@@ -154,7 +144,7 @@ export default function PropertyMap({ lat, lng, address }: Props) {
         <div role="dialog" aria-modal="true" aria-label="Mapa de la propiedad" className="fixed inset-0 z-[10500] bg-black">
           <MapContainer center={coords} zoom={15} style={{ height: '100%', width: '100%' }} zoomControl>
             <CapaCalles claras={OSM_CLARAS} maxZoom={19} />
-            <Marker position={coords} icon={createMainMarker()} />
+            <Marker position={coords} icon={pin} />
             <Recentrar center={coords} />
           </MapContainer>
           <button
