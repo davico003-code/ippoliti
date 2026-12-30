@@ -7,11 +7,12 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { Rotate3d, X } from 'lucide-react'
-import { recorrido3dSrc } from '@/lib/casas-3d'
+import { portadaViva, recorrido3dSrc } from '@/lib/casas-3d'
 import TextoCon3D from '@/components/TextoCon3D'
 import { trackEvent } from '@/lib/analytics'
 import { contarEnHilo } from '@/lib/contar-ficha'
 import { LINEA, TINTA } from './estilos'
+import PortadaViva from './PortadaViva'
 
 /** `propertyId`: solo en la ficha de la web, para contar quién lo abre. La ficha para compartir no mide nada. */
 export default function Recorrido3D({ clave, propertyId }: { clave: string; propertyId?: number }) {
@@ -19,6 +20,7 @@ export default function Recorrido3D({ clave, propertyId }: { clave: string; prop
   const cerrarRef = useRef<HTMLButtonElement>(null)
   const abrirRef = useRef<HTMLButtonElement>(null)
   const base = `/casas-3d/${clave}/`
+  const viva = portadaViva(clave)
 
   useEffect(() => {
     if (!abierto) return
@@ -64,13 +66,14 @@ export default function Recorrido3D({ clave, propertyId }: { clave: string; prop
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src={`${base}portada.webp`}
+          src={`${base}${viva ? 'portada-viva' : 'portada'}.webp`}
           alt="La propiedad vista en 3D"
           width={1100}
           height={750}
           loading="lazy"
           style={{ display: 'block', width: '100%', height: 'auto' }}
         />
+        {viva && <PortadaViva src={`${base}portada-viva.mp4`} pausa={abierto} />}
         <span
           style={{
             position: 'absolute',
