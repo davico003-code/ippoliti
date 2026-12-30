@@ -43,7 +43,7 @@ button:focus-visible{outline:3px solid #17613C;outline-offset:2px}
   .datos{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ctl button{padding:0 14px;font-size:14px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 
 /* Versión para abrir a pantalla completa desde la ficha: solo el modelo y sus botones. */
 html,body{height:100%;overflow:hidden;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
@@ -68,8 +68,15 @@ button:focus-visible{outline-color:#16201b}
 .cam[aria-pressed=true]{z-index:2}.cam[aria-pressed=true] i::before{background:#17613C;box-shadow:0 0 0 2px #fff;transform:scale(1.25)}
 .enplano .cam i::before{background:#17613C;box-shadow:0 0 0 2px #fff,0 1px 4px rgba(0,0,0,.45)}.enplano .cam[aria-pressed=true] i::before{transform:scale(1.6)}
 .cams:not(.on) .cam{opacity:0;pointer-events:none;visibility:hidden}
-.bfotos{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;height:44px;padding:0 20px;border:0;border-radius:999px;background:#16201b;color:#fff;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;z-index:2}
-.esc.listo.hayfotos .bfotos{display:block}.esc.confoto .bfotos,.esc.hayfotos .ayuda{display:none}
+.bfotos{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);display:none;align-items:center;gap:9px;height:44px;padding:0 20px;border:0;border-radius:999px;background:#16201b;color:#fff;font:inherit;font-size:15px;font-weight:600;white-space:nowrap;cursor:pointer;touch-action:manipulation;z-index:2}
+.esc.listo.hayfotos .bfotos{display:flex}.esc.confoto .bfotos,.esc.hayfotos .ayuda{display:none}
+/* «Ver fotos» late hasta que lo tocan, para que se note que ahí hay algo más (David, 30-dic-2026). Al tocarlo se queda quieto y laten dos veces los puntos: ahora hay que tocar uno. Sin color de marca: este visor también va en la ficha para compartir y en los portales. */
+.bfotos svg{width:20px;height:20px;flex:none}
+.bfotos::after{content:"";position:absolute;inset:0;border-radius:inherit;background:#16201b;z-index:-1;opacity:0;animation:late 2.4s ease-out infinite}
+.bfotos.visto::after{animation:none}
+@keyframes late{0%{transform:scale(1);opacity:.55}65%,100%{transform:scale(var(--lx,1.15),var(--ly,1.6));opacity:0}}
+.cams.on .cam i::after{content:"";position:absolute;left:50%;top:50%;width:11px;height:11px;margin:-5.5px 0 0 -5.5px;border-radius:50%;background:#fff;opacity:0;animation:punto 1.3s ease-out .15s 2}
+@keyframes punto{0%{transform:scale(1);opacity:.9}100%{transform:scale(3.4);opacity:0}}
 .cam.no{opacity:0;pointer-events:none;visibility:hidden}
 .foto{position:absolute;right:14px;bottom:14px;width:340px;background:#fff;border-radius:14px;overflow:hidden;display:none;z-index:3}
 .foto.on{display:block}.esc.confoto .cartel,.esc.dearriba .cartel{opacity:0}
@@ -105,7 +112,7 @@ button:focus-visible{outline-color:#16201b}
   .portal .ctl .zoom{display:none}
   .portal .pisos{gap:6px}.portal .pisos button{padding:0 12px;font-size:13px}
   .portal .ctl button{padding:0 12px;font-size:13px}
-  .portal .bfotos{bottom:8px;padding:0 14px;font-size:13px}
+  .portal .bfotos{bottom:8px;padding:0 14px;font-size:13px;--lx:1.12;--ly:1.4}.portal .bfotos svg{display:none}
 }
 </style>
 </head>
@@ -129,7 +136,7 @@ button:focus-visible{outline-color:#16201b}
     <div class="cartel" id="cartel">Las dos plantas</div>
     <div class="cams" id="cams"></div>
     <div class="ayuda" id="ayuda">Arrastrá para girar</div>
-    <button type="button" class="bfotos" id="bFotos" aria-pressed="false">Ver fotos</button>
+    <button type="button" class="bfotos" id="bFotos" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg><span id="bFotosT">Ver fotos</span></button>
     <div class="foto" id="foto" role="group" aria-label="Foto del ambiente">
       <button type="button" class="ver" id="fVer" aria-label="Ver la foto en grande"><img id="fImg" alt=""></button>
       <div class="pie"><b id="fTit" aria-live="polite"></b><button type="button" id="fAnt" aria-label="Foto anterior">‹</button><button type="button" id="fSig" aria-label="Foto siguiente">›</button><button type="button" id="fX" aria-label="Cerrar la foto">×</button></div>
@@ -385,7 +392,7 @@ button:focus-visible{outline-color:#16201b}
     });
     if(cono&&sel>=0){var q=cams[sel].q,w=lugar(q,0.06);cono.position.copy(w);cono.rotation.y=Math.atan2(-q.dy,q.dx);cono.visible=F[q.k].op>0.5}
   }
-  function verFotos(on){$('cams').classList.toggle('on',on);$('bFotos').setAttribute('aria-pressed',on?'true':'false');$('bFotos').textContent=on?'Ocultar fotos':'Ver fotos';sucio=true}
+  function verFotos(on){$('cams').classList.toggle('on',on);$('bFotos').setAttribute('aria-pressed',on?'true':'false');$('bFotosT').textContent=on?'Ocultar fotos':'Ver fotos';$('bFotos').classList.add('visto');sucio=true}
   $('bFotos').addEventListener('click',function(){verFotos(!$('cams').classList.contains('on'));toca()});
   function abreFoto(i,atras){
     var n=cams.length,v=0;i=(i+n)%n;while(cams[i].rota&&v++<n)i=(i+(atras?n-1:1))%n;if(cams[i].rota){cierraFoto();return}

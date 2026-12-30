@@ -55,6 +55,7 @@ import AvisameSiBaja from './AvisameSiBaja'
 import ListaCercanos, { hayCercanos } from '../ListaCercanos'
 import type { LugarFicha } from '@/lib/cercanos'
 import { casa3dDe, recorrido3dDe } from '@/lib/casas-3d'
+import TextoCon3D from '@/components/TextoCon3D'
 import Recorrido3D from '@/components/v/Recorrido3D'
 import TiemposViaje from './TiemposViaje'
 import type { TiemposViaje as Tiempos } from '@/lib/tiempos-viaje'
@@ -500,7 +501,7 @@ export default function PropertyDetailBody({
       {casa3d && (
         <SectionBoundary name="casa-3d">
           <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
-            <TituloSeccion>Recorré la casa en 3D</TituloSeccion>
+            <TituloSeccion><TextoCon3D texto="Recorré la casa en 3D" /></TituloSeccion>
             <Casa3D key={casa3d} clave={casa3d} />
           </section>
         </SectionBoundary>
@@ -509,7 +510,7 @@ export default function PropertyDetailBody({
       {recorrido3d && (
         <SectionBoundary name="casa-3d">
           <section id="casa-3d" className={`${CARD} scroll-mt-40`}>
-            <TituloSeccion>Recorrela en 3D</TituloSeccion>
+            <TituloSeccion><TextoCon3D texto="Recorrela en 3D" /></TituloSeccion>
             <Recorrido3D clave={recorrido3d} propertyId={property.id} />
           </section>
         </SectionBoundary>

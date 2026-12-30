@@ -11,6 +11,7 @@
 // derecha) y al tocar una pestaña la pastilla va directo a ella: antes recorría
 // Resumen, Características, Descripción… mientras la página bajaba.
 import { useEffect, useRef, useState } from 'react'
+import TextoCon3D from '@/components/TextoCon3D'
 import { findPropertySection } from './propertySectionTarget'
 
 /** 'smooth' salvo para quien pidió menos movimiento (el behavior de JS ignora el reset de CSS). */
@@ -18,7 +19,8 @@ function scrollSuave(): ScrollBehavior {
   return typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'
 }
 
-type Section = { id: string; label: string }
+/** `nuevo`: lleva al lado la marca "Nuevo", para que se vea que es una novedad. */
+type Section = { id: string; label: string; nuevo?: boolean }
 
 /**
  * Alto FIJO de la barra (px). Lo que se pega debajo (la columna de contacto de
@@ -188,7 +190,15 @@ export default function PropertyStickyNav({
                       isActive ? 'bg-[#e7f2eb] text-[#1A5C38]' : 'text-gray-500 hover:bg-gray-100 hover:text-gray-800 active:opacity-70'
                     }`}
                   >
-                    {s.label}
+                    <span><TextoCon3D texto={s.label} /></span>
+                    {s.nuevo && (
+                      <span
+                        className="ml-2 rounded-full px-2 text-[11px] font-bold leading-[18px]"
+                        style={{ background: 'var(--brand)', color: 'var(--card-surface)' }}
+                      >
+                        Nuevo
+                      </span>
+                    )}
                   </span>
                 </button>
               </li>
