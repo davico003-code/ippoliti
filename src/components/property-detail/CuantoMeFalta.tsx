@@ -174,7 +174,14 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
     cuerpo.current?.scrollTo({ top: 0 })
   }, [paso])
 
-  const lista = datos ? (texto.trim() ? filtrarOpciones(datos.opciones, tipo, texto, 6) : sugeridas(datos.opciones, tipo, 3)) : []
+  // Sin escribir nada, solo las tres ciudades: los barrios con más avisos son todos de
+  // Rosario y no orientan a nadie.
+  const ORDEN = ['Funes', 'Roldán', 'Rosario']
+  const lista = !datos
+    ? []
+    : texto.trim()
+      ? filtrarOpciones(datos.opciones, tipo, texto, 6)
+      : sugeridas(datos.opciones, tipo, 0).sort((a, b) => ORDEN.indexOf(a.nombre) - ORDEN.indexOf(b.nombre))
 
   const elegir = (o: OpcionTasar) => {
     const po = o.params[tipo]
@@ -287,7 +294,7 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
                         elegir(lista[0])
                       }
                     }}
-                    placeholder="Escribí tu barrio o ciudad"
+                    placeholder="Escribí tu barrio"
                     autoComplete="off"
                     enterKeyHint="search"
                     role="combobox"
@@ -309,6 +316,7 @@ function Hoja({ propertyId, precio, esta, titulo, inicial, onClose }: Props & { 
                     </p>
                   ) : (
                     <>
+                      {!texto.trim() && <p className="mt-3 text-[15px] text-[#5B6B62]">O elegí la ciudad:</p>}
                       <ul id={ids.lista} role="listbox" aria-label="Barrios" className="mt-1">
                         {lista.map((o) => (
                           <li key={o.clave} role="option" aria-selected={mia.clave === o.clave}>
@@ -461,7 +469,7 @@ function Renglon({ texto, valor, verde = false }: { texto: string; valor: string
     <div className="flex items-center justify-between gap-3">
       <dt className="flex min-w-0 items-center gap-2.5 font-medium text-[#121A15]">
         <span aria-hidden="true" className={`h-3 w-3 flex-none rounded-full ${verde ? 'bg-[#17613C]' : ''}`} style={verde ? undefined : { background: 'color-mix(in srgb, currentColor 26%, transparent)' }} />
-        <span className="truncate">{texto}</span>
+        <span className="leading-snug">{texto}</span>
       </dt>
       <dd className="font-numeric flex-none font-semibold text-[#121A15]">{valor}</dd>
     </div>

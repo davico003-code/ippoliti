@@ -178,9 +178,9 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
   }
 
   const enFicha = modo === 'comprar'
-  const titulo = enFicha ? (rango ? `¿Querés saberlo con más precisión?` : `Te la tasamos nosotros`) : modo === 'vender' ? `Vendé ${t.tu} con nosotros` : `¿Pensás vender ${t.tu}?`
+  const titulo = enFicha ? (rango ? 'Te la tasamos rápido, para que lo sepas bien' : 'Te la tasamos nosotros') : modo === 'vender' ? `Vendé ${t.tu} con nosotros` : `¿Pensás vender ${t.tu}?`
   const bajada = enFicha
-    ? `Un corredor matriculado tasa ${t.tu} con lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'} y te dice cuánto te falta de verdad. Te escribimos por WhatsApp en menos de 24 h.`
+    ? `Un corredor matriculado mira ${t.tu} y lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'}, y te dice cuánto te falta de verdad. Te escribimos por WhatsApp en menos de 24 h.`
     : modo === 'vender'
       ? `Empezamos por la tasación: un corredor matriculado la hace con lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'} y te recomienda a qué precio salir. Sin compromiso.`
       : `Un corredor matriculado te la tasa con lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'}. Te escribimos por WhatsApp en menos de 24 h. Sin compromiso.`
