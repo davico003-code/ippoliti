@@ -45,7 +45,7 @@ function seccionesDe(property: TokkoProperty) {
     { id: 'caracteristicas', label: 'Características' },
     ...(videosPropios(property.videos).length > 0 ? [{ id: 'video', label: 'Video' }] : []),
     ...(getDescription(property) ? [{ id: 'descripcion', label: 'Descripción' }] : []),
-    ...(casa3dDe(property.id) || recorrido3dDe(property.id, null) ? [{ id: 'casa-3d', label: 'Casa en 3D' }] : []),
+    ...(casa3dDe(property.id) || recorrido3dDe(property.id, null) ? [{ id: 'casa-3d', label: 'Casa en 3D', nuevo: true }] : []),
     ...(getBlueprintPhotos(property).length > 0 ? [{ id: 'planos', label: 'Planos' }] : []),
     { id: 'ubicacion', label: 'Ubicación' },
     { id: 'similares', label: 'Similares' },

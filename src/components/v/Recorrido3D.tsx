@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Rotate3d, X } from 'lucide-react'
 import { recorrido3dSrc } from '@/lib/casas-3d'
+import TextoCon3D from '@/components/TextoCon3D'
 import { trackEvent } from '@/lib/analytics'
 import { contarEnHilo } from '@/lib/contar-ficha'
 import { LINEA, TINTA } from './estilos'
@@ -91,7 +92,7 @@ export default function Recorrido3D({ clave, propertyId }: { clave: string; prop
           }}
         >
           <Rotate3d size={20} aria-hidden="true" />
-          Girarlo en 3D
+          <span><TextoCon3D texto="Girarlo en 3D" /></span>
         </span>
       </button>
 
@@ -103,7 +104,7 @@ export default function Recorrido3D({ clave, propertyId }: { clave: string; prop
           style={{ position: 'fixed', inset: 0, zIndex: 1000, background: '#fff', display: 'flex', flexDirection: 'column', overscrollBehavior: 'contain' }}
         >
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 10px 0 16px', paddingTop: 'max(8px, env(safe-area-inset-top))' }}>
-            <span style={{ fontSize: 16, fontWeight: 700, color: TINTA }}>Recorrelo en 3D</span>
+            <span style={{ fontSize: 16, fontWeight: 700, color: TINTA }}><TextoCon3D texto="Recorrelo en 3D" /></span>
             <button
               ref={cerrarRef}
               type="button"
