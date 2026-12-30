@@ -52,6 +52,7 @@ import CostosIngresoMini from '../propiedades/CostosIngresoMini'
 import NearbyPropertiesMapClient from './NearbyPropertiesMapClient'
 import FeedbackDetalle from '../feedback/FeedbackDetalle'
 import AvisameSiBaja from './AvisameSiBaja'
+import CuantoMeFalta from './CuantoMeFalta'
 import ListaCercanos, { hayCercanos } from '../ListaCercanos'
 import type { LugarFicha } from '@/lib/cercanos'
 import { casa3dDe, recorrido3dDe } from '@/lib/casas-3d'
@@ -120,6 +121,10 @@ function TituloSeccion({ children, mb = 14 }: { children: React.ReactNode; mb?: 
   return <h2 className={TITULO_SECCION} style={{ ...ESTILO_TITULO_SECCION, marginBottom: mb }}>{children}</h2>
 }
 
+// "Si vendo la mía, ¿cuánto me falta?": solo donde se muda alguien (tipos de Tokko
+// lote, departamento, casa y PH); en locales, galpones y cocheras no va.
+const ESTA_PROPIEDAD: Record<number, string> = { 1: 'Este lote', 2: 'Este departamento', 3: 'Esta casa', 13: 'Esta casa' }
+
 export default function PropertyDetailBody({
   property: propertyOriginal,
   // Compat: PropertyPanel todavía pasa allProperties. Lo aceptamos pero
@@ -166,10 +171,10 @@ export default function PropertyDetailBody({
   // Venta Y alquiler a la vez: se muestran los dos valores, cada uno con su cartel.
   const precios = preciosPorOperacion(property)
   const dobleOperacion = precios.length > 1
-  const avisarSiBaja =
-    tienePrecio &&
-    !esTemporario(property) &&
-    (property.operations ?? []).some((o) => o.operation_type === 'Sale' && (o.prices ?? []).some((x) => x.currency === 'USD' && x.price > 0))
+  // El precio de VENTA en dólares (en una venta + alquiler, el de la venta).
+  const ventaUsd =
+    (property.operations ?? []).filter((o) => o.operation_type === 'Sale').flatMap((o) => o.prices ?? []).find((x) => x.currency === 'USD' && x.price > 0)?.price ?? null
+  const avisarSiBaja = tienePrecio && !esTemporario(property) && ventaUsd != null
   const roofedArea = getRoofedArea(property)
   const area = getTotalSurface(property)
   const lotSurface = getLotSurface(property)
@@ -360,6 +365,12 @@ export default function PropertyDetailBody({
             acá abajo, y se leían dos veces seguidas (David, 10-nov: "se repite dos veces"). */}
         {/* David 4-oct: "Avisame si baja" — solo venta con precio en dólares a la vista. */}
         {avisarSiBaja && <AvisameSiBaja propertyId={property.id} />}
+        {/* David 30-dic: "la página te va llevando a conocer el valor de la tuya". */}
+        {avisarSiBaja && ventaUsd && ESTA_PROPIEDAD[property.type?.id ?? 0] && (
+          <div>
+            <CuantoMeFalta propertyId={property.id} precio={ventaUsd} esta={ESTA_PROPIEDAD[property.type?.id ?? 0]} titulo={tituloVisible(property) || address} />
+          </div>
+        )}
       </section>
 
       {despuesDelResumen}
