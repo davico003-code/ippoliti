@@ -79,13 +79,15 @@ function leerTasacion(raw: unknown): TasacionLead | null {
 }
 
 /** Resumen corto para el inbox de Hilo (lo lee el agente de un vistazo). */
-function armarBrief(t: TasacionLead, antiguedad: string | null): string {
+function armarBrief(t: TasacionLead, antiguedad: string | null, mirando: string | null): string {
   const tipo = TEXTO_TIPO[t.tipo].singular
   const Tipo = tipo[0].toUpperCase() + tipo.slice(1)
   const partes = [`Tasación web · ${Tipo} en ${t.barrioNombre}${t.ciudad ? ` (${t.ciudad})` : ''}`]
   if (t.m2Lote) partes.push(`lote ${fmtMiles(t.m2Lote)} m²`)
   if (t.m2Cubiertos) partes.push(`${fmtMiles(t.m2Cubiertos)} m² cub.`)
   if (antiguedad) partes.push(antiguedad.toLowerCase())
+  // Vino de "Si vendo la mía, ¿cuánto me falta?": además de vender, quiere comprar.
+  if (mirando) partes.push(`quiere venderla para comprar: ${mirando}`)
   if (t.rangoVisto) {
     const unidad = t.tipo === 'lote' && t.rangoVisto.max < 5000 ? '/m²' : ''
     partes.push(`vio USD ${fmtMiles(t.rangoVisto.min)}–${fmtMiles(t.rangoVisto.max)}${unidad} (nivel ${t.nivel}, ${t.n} comparables)`)
@@ -149,9 +151,10 @@ export async function POST(request: NextRequest) {
   }
   const raw = body.tasacion && typeof body.tasacion === 'object' ? (body.tasacion as Record<string, unknown>) : {}
   const antiguedad = str(raw.antiguedad, 40) || null
+  const mirando = str(raw.mirando, 160).replace(/\s+/g, ' ') || null
 
   const phone = `+549${celular}`
-  const brief = armarBrief(tasacion, antiguedad)
+  const brief = armarBrief(tasacion, antiguedad, mirando)
 
   // Respaldo en Redis: si Hilo falla, el pedido no se pierde igual.
   try {
@@ -180,7 +183,8 @@ export async function POST(request: NextRequest) {
     phone,
     origen: 'tasacion',
     message: brief,
-    tasacion,
+    // Hilo arma el aviso del corredor con estos datos, no con `message`.
+    tasacion: { ...tasacion, antiguedad, mirando },
     sourceUrl: tasacion.paginaUrl || null,
     attribution,
   })

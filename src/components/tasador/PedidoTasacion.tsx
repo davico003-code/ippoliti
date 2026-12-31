@@ -6,6 +6,8 @@
 // persona ya cargó (barrio, metros, antigüedad y el rango que vio) y le llega
 // al corredor en el lead de Hilo. Nombre y WhatsApp; el plazo es opcional.
 // Misma medición que /tasaciones: Lead SOLO cuando el servidor confirmó.
+// En la ficha ("Si vendo la mía, ¿cuánto me falta?", modo 'comprar') va sin la
+// tarjeta verde y le dice al corredor qué propiedad está mirando la persona.
 
 import { useEffect, useId, useRef, useState } from 'react'
 import { trackEvent, trackFbCustomEvent, trackFbEvent } from '@/lib/analytics'
@@ -17,7 +19,7 @@ import type { PlazoVenta, UtmTasacion } from '@/lib/tasacion/types'
 import { TEXTO_TIPO, TIPO_PEDIDO, type OpcionTasar, type TipoTasar } from '@/lib/tasador/opciones'
 
 type Props = {
-  modo: 'tasar' | 'vender'
+  modo: 'tasar' | 'vender' | 'comprar'
   tipo: TipoTasar
   zona: OpcionTasar | null
   m2: number | null
@@ -27,6 +29,10 @@ type Props = {
   avisos: number
   /** Sin barrio elegido: llevar a la persona al buscador. */
   onSinBarrio: () => void
+  /** En la ficha: la propiedad que quiere comprar ("Casa en Vida Lagoon (USD 455.000)"). */
+  mirando?: string | null
+  /** El formulario a la vista, sin el botón previo (cuando no hay número que mostrar). */
+  abiertoDeEntrada?: boolean
 }
 
 type Estado = 'cerrado' | 'abierto' | 'listo'
@@ -41,9 +47,9 @@ function leerUtm(): UtmTasacion | null {
 const input =
   'h-[54px] w-full rounded-2xl border-[1.5px] border-[#E1E6E1] bg-white px-4 text-[16px] font-medium text-[#121A15] placeholder:text-[#A6AFAA] focus:border-[#17613C] focus:outline-none focus:ring-4 focus:ring-[#17613C]/10 aria-[invalid=true]:border-[#C2410C]'
 
-export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad, rango, avisos, onSinBarrio }: Props) {
+export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad, rango, avisos, onSinBarrio, mirando = null, abiertoDeEntrada = false }: Props) {
   const t = TEXTO_TIPO[tipo]
-  const [estado, setEstado] = useState<Estado>('cerrado')
+  const [estado, setEstado] = useState<Estado>(abiertoDeEntrada ? 'abierto' : 'cerrado')
   const [nombre, setNombre] = useState('')
   const [whatsapp, setWhatsapp] = useState('')
   const [plazo, setPlazo] = useState<PlazoVenta | null>(null)
@@ -82,7 +88,12 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
     trackFbCustomEvent('TasacionContacto', { barrio: zona.nombre, tipo, origen: modo })
     trackEvent('tasacion_contacto', { barrio: zona.nombre, tipo, origen: `tasador-${modo}` })
     anotarPaso('tasador_formulario', { barrio: zona.nombre, tipo, origen: `tasador-${modo}` })
-    requestAnimationFrame(() => document.getElementById(ids.nombre)?.focus({ preventScroll: true }))
+    requestAnimationFrame(() => {
+      const campo = document.getElementById(ids.nombre)
+      campo?.focus({ preventScroll: true })
+      // En la hoja de la ficha el formulario se abre debajo de lo que se ve: se lo trae a la vista.
+      if (modo === 'comprar') campo?.scrollIntoView({ block: 'center', behavior: 'smooth' })
+    })
   }
 
   const irA = (id: string) => {
@@ -130,6 +141,7 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
             lng: null,
             plazo,
             antiguedad,
+            mirando,
             utm: leerUtm(),
             paginaUrl: window.location.href.slice(0, 500),
           },
@@ -170,23 +182,25 @@ export default function PedidoTasacion({ modo, tipo, zona, m2, lote, antiguedad,
     )
   }
 
-  const titulo = modo === 'vender' ? `Vendé ${t.tu} con nosotros` : `¿Pensás vender ${t.tu}?`
-  const bajada =
-    modo === 'vender'
+  const enFicha = modo === 'comprar'
+  const titulo = enFicha ? (rango ? 'Te la tasamos rápido, para que lo sepas bien' : 'Te la tasamos nosotros') : modo === 'vender' ? `Vendé ${t.tu} con nosotros` : `¿Pensás vender ${t.tu}?`
+  const bajada = enFicha
+    ? `Un corredor matriculado mira ${t.tu} y lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'}, y te dice con cuánto contás de verdad. Te escribimos por WhatsApp en menos de 24 h.`
+    : modo === 'vender'
       ? `Empezamos por la tasación: un corredor matriculado la hace con lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'} y te recomienda a qué precio salir. Sin compromiso.`
       : `Un corredor matriculado te la tasa con lo que se vendió${lugar ? ` en ${lugar}` : ' en tu barrio'}. Te escribimos por WhatsApp en menos de 24 h. Sin compromiso.`
 
   return (
-    <div className="mt-4 rounded-[20px] bg-[#17613C] p-5 text-white sm:p-6">
+    <div className={enFicha ? 'mt-7 text-[#121A15]' : 'mt-4 rounded-[20px] bg-[#17613C] p-5 text-white sm:p-6'}>
       <p className="font-raleway text-[20px] font-extrabold leading-tight">{titulo}</p>
-      <p className="mt-1.5 text-[15px] leading-snug text-white/85">{bajada}</p>
+      <p className={`mt-1.5 text-[15px] leading-snug ${enFicha ? 'text-[#3C4A42]' : 'text-white/85'}`}>{bajada}</p>
 
       {estado === 'cerrado' ? (
-        <button type="button" onClick={abrir} className="si-tap mt-4 inline-flex h-12 w-full items-center justify-center rounded-full bg-white px-6 text-[16px] font-bold text-[#17613C] sm:w-auto">
-          {modo === 'vender' ? 'Quiero vender' : 'Quiero la tasación'}
+        <button type="button" onClick={abrir} className={`si-tap mt-4 inline-flex w-full items-center justify-center px-6 font-bold ${enFicha ? 'h-[54px] rounded-2xl bg-[#17613C] text-[17px] text-white' : 'h-12 rounded-full bg-white text-[16px] text-[#17613C] sm:w-auto'}`}>
+          {enFicha ? 'Quiero que me la tasen' : modo === 'vender' ? 'Quiero vender' : 'Quiero la tasación'}
         </button>
       ) : (
-        <form onSubmit={enviar} noValidate className="mt-4 rounded-2xl bg-white p-4 text-[#121A15] sm:p-5">
+        <form onSubmit={enviar} noValidate className={enFicha ? 'mt-4' : 'mt-4 rounded-2xl bg-white p-4 text-[#121A15] sm:p-5'}>
           <p className="mb-3 rounded-xl bg-[#F3F7F4] px-3.5 py-2.5 text-[14px] font-semibold text-[#3C4A42]">
             {t.corto} en {lugar}
             {m2 ? <span className="font-numeric"> · {m2.toLocaleString('es-AR')} m²</span> : null}
